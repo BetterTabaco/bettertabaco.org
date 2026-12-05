@@ -1,13 +1,23 @@
 # DEVLOG
 
+## 2026-12-05 — Deployment guide; loose ends
+
+- **`docs/DEPLOY.md`:** step-by-step Cloudflare Pages setup, the custom domain, the Cloudflare features to keep off (they inject scripts the CSP blocks), live-site checks, previews, rollback and troubleshooting. The README's Deploy section points to it.
+- **Open questions for the owner:**
+  - Is `bettertabaco.org` registered, and on Cloudflare DNS?
+  - Branch rules for `main`: possible now that the repo is public (free plan). Proposed: block deletion and force pushes, require a PR with the **check** status, admin bypass.
+  - The old personal repo `juuerlrsr/BetterTabaco` still has issue #1 open, and PR pages with the old author email. Archive or delete it?
+  - What "sulo" and "dismayo" should find in the emergency search.
+  - A simpler favicon for 16 px tabs, if the owner wants to draw one.
+
 ## 2026-12-05 — Moved to the BetterTabaco organization
 
-- The project now lives at **BetterTabaco/bettertabaco.org** (private). `main` and `site-v1` were pushed there with full history, into the empty repo the owner had created.
+- The project now lives at **BetterTabaco/bettertabaco.org** (private at the move; since made public by the owner). `main` and `site-v1` were pushed there with full history, into the empty repo the owner had created.
 - The owner's personal repo `juuerlrsr/BetterTabaco` stays as their own copy, with PRs #2 and #3. The launch follow-ups issue was recreated as issue #1 in the new repo.
 - **Before the move:**
   - all commits were rewritten to the owner's GitHub no-reply address (from their personal email);
   - every mention of the local assistant-notes file was removed from history (its ignore rule now lives in `.git/info/exclude`).
-- **Links:** every link to the repo now points to the new address, including the footer buttons, "Tell us" and "Have a public source?". They only work for visitors once the repo is public.
+- **Links:** every link to the repo now points to the new address, including the footer buttons, "Tell us" and "Have a public source?". They work for visitors now that the repo is public.
 
 ## 2026-12-05 — Header fixed; blue logo; logo on the home banner
 

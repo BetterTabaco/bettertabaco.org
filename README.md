@@ -209,7 +209,7 @@ When you fix a bug, add a check that would have caught it.
 
 ## Deploy
 
-The site is hosted on **Cloudflare Pages**, connected to this repo. Every push to `main` deploys the live site. Other branches and pull requests get their own preview address.
+The site is hosted on **Cloudflare Pages**, connected to this repo. **Step-by-step setup, checks, rollback and troubleshooting: [docs/DEPLOY.md](docs/DEPLOY.md).** Every push to `main` deploys the live site. Other branches and pull requests get their own preview address.
 
 | Setting | Value |
 |---|---|
