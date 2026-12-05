@@ -1,5 +1,14 @@
 # DEVLOG
 
+## 2026-12-05 — Moved to the BetterTabaco organization
+
+- The project now lives at **BetterTabaco/bettertabaco.org** (private). `main` and `site-v1` were pushed there with full history, into the empty repo the owner had created.
+- The owner's personal repo `juuerlrsr/BetterTabaco` stays as their own copy, with PRs #2 and #3. The launch follow-ups issue was recreated as issue #1 in the new repo.
+- **Before the move:**
+  - all commits were rewritten to the owner's GitHub no-reply address (from their personal email);
+  - every mention of the local assistant-notes file was removed from history (its ignore rule now lives in `.git/info/exclude`).
+- **Links:** every link to the repo now points to the new address, including the footer buttons, "Tell us" and "Have a public source?". They only work for visitors once the repo is public.
+
 ## 2026-12-05 — Header fixed; blue logo; logo on the home banner
 
 - **Header:** the wider logo pushed "BetterTabaco" under the menu between 1240 and about 1500 px (cut to "BetterTabac"). The logo and name no longer shrink, and the header logo is 30 px tall (22–24 px on small phones).

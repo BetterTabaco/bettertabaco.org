@@ -64,7 +64,7 @@ These rules decide what goes on the site. Every change is reviewed against them.
 You need [Node.js](https://nodejs.org/) 18 or newer. Python 3 is used only by `npm run dev` to serve the files locally. There is nothing to install: no `npm install` step.
 
 ```sh
-git clone https://github.com/juuerlrsr/BetterTabaco.git
+git clone https://github.com/BetterTabaco/bettertabaco.org.git
 cd BetterTabaco
 npm run dev        # builds into dist/ and serves it at http://127.0.0.1:8790
 ```
@@ -227,7 +227,7 @@ These are the main things that are missing. Each is either an issue or listed in
 - an official go-bag checklist on the Hazards page
 - native-speaker review of the Filipino and Bikol pages
 
-See the [open issues](https://github.com/juuerlrsr/BetterTabaco/issues) and [DEVLOG.md](DEVLOG.md).
+See the [open issues](https://github.com/BetterTabaco/bettertabaco.org/issues) and [DEVLOG.md](DEVLOG.md).
 
 ## License
 

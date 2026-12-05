@@ -287,7 +287,7 @@ ${call('Philippine Red Cross', '143', 'Emergency hotline')}
 <footer><div class="wrap">
 <p><strong>Not official.</strong> BetterTabaco.org is volunteer-run and not part of the City Government of Tabaco. Numbers checked ${dateLong(D.CHECKED)}; this page was built ${dateLong(BUILT)}. Official site: <a href="https://tabacocity.com.ph/">tabacocity.com.ph</a>.</p>
 <p class="src">Sources: ${SRC_LIST.map(s => `<a href="${s.url}">${esc(s.name)}</a>`).join('; ')}; <a href="https://tabacocity.com.ph/cdrrmo-cdu/">tabacocity.com.ph — CDRRMO</a>.</p>
-<p>Wrong number? <a href="https://github.com/juuerlrsr/BetterTabaco/issues/new">Tell us</a>.</p>
+<p>Wrong number? <a href="https://github.com/BetterTabaco/bettertabaco.org/issues/new">Tell us</a>.</p>
 </div></footer>
 ${printCard}
 <template id="card-svg">${cardSvg}</template>

@@ -5,7 +5,7 @@ import { writeFile } from 'node:fs/promises';
 
 const API = 'https://tabacocity.com.ph/wp-json/wp/v2/posts';
 const CAT = 6; // "bac" category id on tabacocity.com.ph
-const UA = { 'User-Agent': 'BetterTabaco data refresh (+https://github.com/juuerlrsr/BetterTabaco)' };
+const UA = { 'User-Agent': 'BetterTabaco data refresh (+https://github.com/BetterTabaco/bettertabaco.org)' };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const text = h => h.replace(/<[^>]+>/g, ' ').replace(/&#8211;|&ndash;/g, '–').replace(/&#8217;|&rsquo;/g, '’').replace(/&#038;|&amp;/g, '&')
   .replace(/&#8220;|&#8221;|&quot;/g, '"').replace(/&nbsp;|&#160;/g, ' ').replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n)).replace(/\s+/g, ' ').trim();
