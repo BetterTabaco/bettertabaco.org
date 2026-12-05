@@ -86,7 +86,7 @@ a:hover{text-decoration-thickness:2px}
 .bar{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--page) 94%,transparent);backdrop-filter:saturate(1.4) blur(8px);border-bottom:1px solid var(--rule);view-transition-name:bar}
 .bar .wrap{display:flex;align-items:center;gap:12px;min-height:64px}
 .logo{display:inline-flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-weight:800;font-size:19px;letter-spacing:-.02em;min-height:var(--tap);margin-right:auto}
-.logo svg.mark{width:auto;height:36px;aspect-ratio:70.68/43.05;transition:transform .5s var(--ease-spring);transform-origin:50% 80%}
+.logo svg.mark{flex-shrink:0;width:auto;height:36px;aspect-ratio:70.68/43.05;transition:transform .5s var(--ease-spring);transform-origin:50% 80%}
 .logo:hover svg.mark{transform:rotate(-4deg) scale(1.05)}
 .logo span{color:var(--color-primary-500)}
 .nav{display:none}
@@ -645,5 +645,5 @@ html.map-open{overflow:hidden}
 .map-legend .k-hl{background:light-dark(#ffd98a,#7a5a0f)}
 .map-legend .k-pdz{border:2px dashed #c8102e;border-radius:50%;width:14px;height:14px}
 .map-legend .k-pin{width:12px;height:12px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#c8102e;border:0}
-.skip-map{position:absolute;left:8px;top:40px;z-index:3;padding:6px 10px;border-radius:6px;background:var(--surface);transform:translateY(-200%);opacity:0}
-.skip-map:focus{transform:none;opacity:1}
+.skip-map{position:absolute;left:8px;top:40px;z-index:3;padding:6px 10px;border-radius:6px;background:var(--surface);transform:translateY(-200%);opacity:0;pointer-events:none}
+.skip-map:focus{transform:none;opacity:1;pointer-events:auto}
