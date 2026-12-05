@@ -97,7 +97,34 @@ footer{margin:40px 0 0;padding:20px 0 32px;border-top:1px solid var(--line);font
 footer .src a{word-break:break-word}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 [hidden]{display:none!important}
-@media print{header a,.save,.status,.skip,.find{display:none!important}body{font-size:14px}.call{min-height:0;break-inside:avoid}.call.big .num{font-size:24px}h2{break-after:avoid}}
+.pc{display:none}
+@media print{
+@page{size:auto;margin:12mm}
+body>*:not(.pc){display:none!important}
+body{background:#fff;color:#000;font:9pt/1.3 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.pc{display:block}
+.pc-card{position:relative;width:128mm;padding:4mm 5mm 3mm;border:1.2pt dashed #555;border-radius:3mm;break-inside:avoid}
+.pc-card::before{content:"✂";position:absolute;top:-3.2mm;left:6mm;background:#fff;padding:0 1mm;font-size:10pt;color:#555}
+.pc-h{display:flex;justify-content:space-between;align-items:baseline;gap:3mm;border-bottom:2pt solid #b00020;padding-bottom:1.5mm;margin-bottom:2mm}
+.pc-h b{font-size:12pt;letter-spacing:.06em;color:#b00020}
+.pc-h span{font-size:8pt;color:#333}
+.pc-911{display:flex;justify-content:space-between;align-items:center;border:1.5pt solid #b00020;border-radius:2mm;padding:1mm 3mm;margin-bottom:2mm}
+.pc-911 span{font-weight:700;font-size:9.5pt}
+.pc-911 b{font-size:20pt;line-height:1;color:#b00020}
+.pc-rescue{margin-bottom:2mm}
+.pc-rescue>span{display:block;font-weight:700;font-size:8.5pt;text-transform:uppercase;letter-spacing:.03em}
+.pc-rescue b{font-size:11pt}
+.pc-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 5mm;border-top:.6pt solid #999;padding-top:1mm}
+.pc-r{display:flex;justify-content:space-between;align-items:baseline;gap:2mm;padding:.8mm 0;border-bottom:.4pt dotted #aaa}
+.pc-r span:first-child{font-size:8.5pt;white-space:nowrap}
+.pc-r span:last-child{text-align:right}
+.pc-r span:last-child b{display:block}
+.pc b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pc i{font-style:normal;color:#777}
+.pc-r b{font-size:9.5pt}
+.pc-tip{margin:2mm 0 1.5mm;font-size:8pt}
+.pc-f{display:flex;justify-content:space-between;margin:0;font-size:7pt;color:#555;border-top:.6pt solid #999;padding-top:1mm}
+}
 `;
 
 export const emergencyPage = ({ D, SRC_LIST, BUILT, JS_URL }) => {
@@ -110,6 +137,23 @@ export const emergencyPage = ({ D, SRC_LIST, BUILT, JS_URL }) => {
   const group = list => list.map(h => multi(h.name, h.phones, h.note || h.where || '', h.check ? `<span class="tag">Unconfirmed</span>` : '')).join('');
   const em = H.emergency, cdrrmo = em.find(h => h.name.startsWith('CDRRMO'));
   const trunk = D.OFFICES.find(o => o.name === 'City Hall trunk line');
+  // Print-only wallet card: every number, short labels, no sources or disclaimers.
+  const find = (list, key) => list.find(h => h.name.includes(key));
+  const nums = h => h ? h.phones.map(p => `<b>${esc(p)}</b>`).join('<i> · </i>') : '';
+  const row = (label, h) => h ? `<div class="pc-r"><span>${label}</span><span>${h.phones.map(p => `<b>${esc(p)}</b>`).join('')}</span></div>` : '';
+  const printCard = `<section class="pc" aria-hidden="true">
+<div class="pc-card">
+<div class="pc-h"><b>TABACO CITY</b><span>Emergency numbers · keep this by the phone</span></div>
+<div class="pc-911"><span>Police · Fire · Medical</span><b>911</b></div>
+<div class="pc-rescue"><span>Rescue &amp; disasters (CDRRMO)</span><div>${nums(cdrrmo)}</div></div>
+<div class="pc-grid">
+<div>${row('Police (PNP)', find(em, 'PNP'))}${row('Fire (BFP)', find(em, 'BFP'))}${row('Coast Guard', find(em, 'Coast Guard'))}${row('Public Safety', find(em, 'Public Safety'))}${row('Red Cross', { phones: ['143'] })}</div>
+<div>${row('Hospital (Ziga)', find(H.health, 'Ziga'))}${row('City Health', find(H.health, 'City Health'))}${row('Power (ALECO)', find(H.utilities, 'ALECO'))}${row('Water District', find(H.utilities, 'Water'))}${row('City Hall', { phones: [trunk.phone] })}</div>
+</div>
+<p class="pc-tip"><b>Mayon:</b> the 6-km danger zone is closed at every alert level. <b>Evacuating?</b> Go where CDRRMO or your barangay tells you.</p>
+<p class="pc-f"><span>bettertabaco.org/emergency</span><span>Checked ${dateLong(D.CHECKED)}</span></p>
+</div>
+</section>`;
   const desc = 'Tabaco City emergency numbers, Mayon alert levels, typhoon signals and evacuation centers. Works offline once saved.';
   return `<!doctype html>
 <html lang="en">
@@ -154,7 +198,7 @@ ${call('Philippine Red Cross', '143', 'Emergency hotline')}
 <section class="save" data-save aria-labelledby="save-h">
 <h2 id="save-h">Save this page for emergencies</h2>
 <p>Once saved, it opens even with <strong>no internet or signal</strong>. Add it to your home screen so it’s one tap away.</p>
-<div class="btns"><button type="button" data-install hidden>Add to Home screen</button><button type="button" class="alt" data-print>Print a copy</button></div>
+<div class="btns"><button type="button" data-install hidden>Add to Home screen</button><button type="button" class="alt" data-print>Print a wallet card</button></div>
 <details><summary>How to add it to your home screen</summary>
 <ul class="plain">
 <li><strong>Android (Chrome):</strong> tap the ⋮ menu, then <em>Add to Home screen</em> or <em>Install app</em>.</li>
@@ -197,6 +241,7 @@ ${call('Philippine Red Cross', '143', 'Emergency hotline')}
 <p class="src">Sources: ${SRC_LIST.map(s => `<a href="${s.url}">${esc(s.name)}</a>`).join('; ')}; <a href="https://tabacocity.com.ph/cdrrmo-cdu/">tabacocity.com.ph — CDRRMO</a>.</p>
 <p>Wrong number? <a href="https://github.com/juuerlrsr/BetterTabaco/issues/new">Tell us</a>.</p>
 </div></footer>
+${printCard}
 </body>
 </html>`;
 };
