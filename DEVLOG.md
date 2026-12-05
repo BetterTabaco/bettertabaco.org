@@ -1,5 +1,12 @@
 # DEVLOG
 
+## 2026-12-05 — bettertabaco.org is live
+
+- **https://bettertabaco.org** is live: custom domain active with its certificate; `http://` redirects to `https://`. PR #3 merged, and production built from `8737902`.
+- **The build command was reset to empty** a second time (probably the dashboard settings form saved with a blank command), so builds failed with "Output directory dist not found". Set back to `node build.mjs`. If builds fail again, check **Settings → Builds & deployments** first.
+- **Owner to do:** turn off Web Analytics for the `bettertabaco.org` zone. Cloudflare injects its beacon on the custom domain (not on pages.dev). The CSP blocks it, so nothing is sent, but every page view logs a CSP error. Also optional: `www.bettertabaco.org` plus a redirect to the bare domain.
+- **Mistake, fixed:** the `.wrangler/` cache (Cloudflare account ID, and an account name containing the owner's email) was committed to `site-v1` in `2036e88` and pushed. It was removed from the branch within a minute and is now ignored. The old commit stays viewable on GitHub by its ID until GitHub Support purges it.
+
 ## 2026-12-05 — Live on Cloudflare Pages
 
 - **https://bettertabaco-org.pages.dev** is live. Pages project `bettertabaco-org`, Git-connected to BetterTabaco/bettertabaco.org; `main` is production, other branches get previews.
