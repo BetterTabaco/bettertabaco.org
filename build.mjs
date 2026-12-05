@@ -418,7 +418,7 @@ ${cite(['ra9020', 'wiki', 'philatlas', 'city'])}</section>
 <ol class="timeline">${D.HISTORY.map(h => `<li><b>${h.y}</b><p>${esc(h.t)}${h.info ? note(`History, ${h.y}`, h.info, h.src) : ''}</p>${cite(h.src)}</li>`).join('')}</ol>
 </section>
 <section aria-labelledby="lore-h" style="margin-top:48px" id="lore"><h2 id="lore-h">How Tabaco got its name: the folk stories</h2>
-<p class="prose">Nobody knows for sure where the name comes from. People in Tabaco tell several <i>osipon</i> (folk stories), and most of them turn on the cry <i lang="bcl">“Tabak ko!”</i>, “My bolo!”. Knives and bolos still appear on the city seal as a symbol of Tabaco’s metalcraft. These are legends, not history.</p>${cite(['openInfo'])}
+<p class="prose">Nobody knows for sure where the name comes from. People in Tabaco tell several <i>osipon</i> (folk stories), and most of them turn on the cry <i lang="bcl">“Tabak ko!”</i>, “My bolo!”. The oldest written explanation we found says something else: tobacco. Knives and bolos still appear on the city seal as a symbol of Tabaco’s metalcraft. These are legends, not history.</p>${cite(['openInfo'])}
 <ul class="lore">${D.LORE.map(l => `<li><span class="lore-k">${esc(l.by)}</span><h3>${esc(l.t)}${l.info ? note(l.t, l.info, l.src) : ''}</h3><p>${esc(l.text)}</p>${cite(l.src)}</li>`).join('')}</ul>
 </section>
 <section aria-labelledby="visit-h" style="margin-top:48px"><h2 id="visit-h">Places to visit</h2>

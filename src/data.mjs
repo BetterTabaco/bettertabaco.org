@@ -22,6 +22,7 @@ export const SRC = {
   bske: { name: 'GMA News — the law moving the BSKE to 2028', url: 'https://www.gmanetwork.com/news/topstories/nation/1003757/explainer-what-to-know-about-the-new-law-moving-the-bske-to-2028/story/' },
   phivolcs: { name: 'PHIVOLCS contact information', url: 'https://www.phivolcs.dost.gov.ph/announcement-phivolcs-contact-information/' },
   wiki: { name: 'Wikipedia — Tabaco', url: 'https://en.wikipedia.org/wiki/Tabaco' },
+  alvarezGuerra: { name: 'Juan Álvarez Guerra, Viajes por Filipinas: De Manila á Albay (Madrid, 1887), ch. XIII — Project Gutenberg', url: 'https://www.gutenberg.org/ebooks/12275' },
   bske23: { name: 'Manila Bulletin — law moving the BSKE to November 2026 (RA 12232)', url: 'https://mb.com.ph/2025/08/13/marcos-signs-law-postponing-bske-polls-to-nov-2026-extends-bsk-officials-term-to-4-years' },
   bskeSC: { name: 'Manila Bulletin — Supreme Court upholds the BSKE reset', url: 'https://mb.com.ph/2025/11/11/sc-declares-constitutional-bskes-resetting-from-dec-1-2025-to-november-2026' },
   bicolmail: { name: 'Bicol Mail — PSA 2024 POPCEN results for Albay', url: 'https://www.bicolmail.net/single-post/albay-population-now-close-to-1-4-million-jovellar-is-the-least-populated' },
@@ -414,13 +415,14 @@ export const GAPS = [
   'Barangay PSGC codes, urban/rural classification and 2024 POPCEN counts per barangay',
   'The 2025 and 2026 annual budgets (appropriation ordinances) and the per-city NTA for 2025–2027',
   'Whether Tabaco adopted the full national salary schedule',
-  'A reliable source for the claim that the name comes from tobacco (Spanish “tabaco”), and for when the city seal was adopted',
+  'When the city seal was adopted (Wikipedia says Municipal Council Resolution No. 29, 23 February 1966, without a source)',
 ];
 
 // Brief history. Only events stated by the city's own History page and/or Wikipedia (which cites it);
 // disagreements are explained in `info`. Wikipedia-only items without a visible citation are left out.
 // Folk stories (osipon) about the name, retold in our own words from the city's Open Information
-// page. They are legends, not history; keep them labelled that way. Add others only with a source.
+// page, plus Wikipedia's version and the 1887 tobacco explanation. Legends, not history; keep them
+// labelled that way. Add others only with a public source (anonymous blog comments don't count).
 export const LORE = [
   {
     t: 'The angry father',
@@ -441,6 +443,13 @@ export const LORE = [
     text: 'A lost foreigner asks a local what the place is called. Not understanding him and afraid, the local cries “Tabak ko!”, meaning he should grab his bolo. The foreigner thinks he has his answer: Tabaco.',
     src: ['wiki'],
     info: 'Wikipedia calls this the “Legend of Tabaco” and attributes it to native stories, but its Etymology section cites no source.',
+  },
+  {
+    t: 'Named after tobacco',
+    by: 'A Spanish writer, 1887',
+    text: 'Not a folk tale but the oldest written explanation we found. Juan Álvarez Guerra, a Spanish official who travelled through Albay, wrote that the town got its name because many tobacco plants (tabaco, in Spanish) grew in its area.',
+    src: ['alvarezGuerra'],
+    info: 'His exact words: “El nombre de Tabaco es originario de haberse criado en su jurisdicción muchas plantas de tabaco.” He cites no source, and gives a name origin for most towns in the book. In the same chapter, his list of Tabaco’s main crops (abacá, rice, coffee, cacao) does not include tobacco.',
   },
 ];
 

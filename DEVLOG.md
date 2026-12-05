@@ -1,5 +1,19 @@
 # DEVLOG
 
+## 2026-12-05 — Hotline bar, one more name story
+
+- **Hotline bar:** full width and always one line (owner: the second line wasted space at the top).
+  - Lower-priority items drop out as the screen narrows: City Hall, then Coast Guard, Fire, Police, All hotlines.
+  - Phones get short labels: "Call 911 · Rescue 0995 290 5288 · Offline page →".
+  - Priorities are in `HOTBAR` in `build.mjs`; breakpoints are `.hotlines .p*` in `site.css`, with wider ones for Filipino and Bikol.
+  - Tested at 15 widths in all three languages.
+- **Folk stories:** added the oldest written explanation found: Juan Álvarez Guerra, *Viajes por Filipinas* (1887), says the name comes from tobacco plants. The passage was read in the Project Gutenberg text. The note says he cites no source and his crop list for Tabaco has no tobacco.
+- **Researched but not used** (sources too weak):
+  - "Ata bako ako" ("it's not me"), from anonymous blog comments.
+  - Pagkamoot as a woman healer, from a 2008 travel-agency blog. The city's Local Tourism Plan 2020–2025 reportedly has this version; if someone finds a public copy, it can be added.
+  - The "tobacco" claim on blogs and Wikivoyage, which have nothing cited.
+  - No local historian, academic or news source on the name was found.
+
 ## 2026-12-05 — Printable wallet card
 
 - Printing /emergency/ (owner request) now gives one compact cut-out card, about 128 × 97 mm, on a single page.
