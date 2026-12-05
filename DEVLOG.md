@@ -1,5 +1,9 @@
 # DEVLOG
 
+## 2026-12-05 — Footer buttons fixed
+
+- "Report a data issue" and "Contribute code" lost their side padding and icon gap: the general footer-link rule (`.foot a`: inline-block, `padding:4px 0`) out-ranked `.btn-foot`. The rule is now `.foot .btn-foot` (44px tall, 16px padding).
+
 ## 2026-12-05 — Punta Beach and Beauyon pinned exactly
 
 - **Punta Beach:** from its Google Maps listing (plus code CQ48+C23, i.e. 7Q55CQ48+C23), at the northwest tip of San Miguel Island, in Barangay Rawis. Google lists it as a resort; the popover says so.

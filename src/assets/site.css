@@ -465,8 +465,8 @@ a.svc-card:hover{border-color:var(--color-primary-500);box-shadow:var(--shadow);
 .foot{background:linear-gradient(180deg,#1a1a1a 0%,#111 100%)!important}
 .foot .disclaim{font-size:14px;color:rgb(255 255 255/.75)}
 .foot-cta{display:flex;flex-wrap:wrap;gap:10px}
-.btn-foot{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border:1px solid rgb(255 255 255/.35);border-radius:var(--r);font-weight:700;font-size:14.5px;text-decoration:none}
-.btn-foot:hover{background:rgb(255 255 255/.1)}
+.foot .btn-foot{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;line-height:1.2;text-align:left;border:1px solid rgb(255 255 255/.35);border-radius:var(--r);font-weight:700;font-size:14.5px;text-decoration:none}
+.foot .btn-foot:hover{background:rgb(255 255 255/.1)}
 @media(min-width:900px){.foot-grid{grid-template-columns:1.6fr 1fr 1fr 1fr}.foot .about{grid-column:auto}}
 
 .svc-grid.contact{grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}
