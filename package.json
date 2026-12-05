@@ -5,13 +5,21 @@
   "description": "Volunteer-run, open-source guide to Tabaco City, Albay. Not an official government website.",
   "license": "MIT",
   "type": "module",
-  "engines": { "node": ">=18" },
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
     "build": "node build.mjs",
     "test": "node --test \"test/*.test.mjs\"",
     "check:a11y": "node scripts/check-a11y.mjs",
     "check:ui": "node scripts/check-ui.mjs",
-    "check": "npm test && npm run check:ui && npm run check:a11y",
+    "check": "npm run format:check && npm test && npm run check:ui && npm run check:a11y",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "dev": "node build.mjs && python -m http.server 8790 --directory dist"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "prettier": "3.10.2"
   }
 }

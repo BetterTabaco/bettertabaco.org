@@ -12,8 +12,9 @@ export const EMG_PATH = '/emergency/';
 // Not added: kawat (in Bikol it means a play or game), lunop and nalumos (no source found). Matched against
 // office names; used by the emergency page's own search and by the site search index.
 export const EMG_KW = {
-  '911': 'emergency saklolo tulong tabang tabangi help police fire medical ambulance ambulansya ambulansiya disgrasya',
-  CDRRMO: 'rescue sagip saklolo tabang disaster kalamidad calamidad flood baha bagyo typhoon earthquake lindol linog landslide guho pagguho evacuation lumikas likas bakwit ambulance ambulansya nalunod lunod butod',
+  911: 'emergency saklolo tulong tabang tabangi help police fire medical ambulance ambulansya ambulansiya disgrasya',
+  CDRRMO:
+    'rescue sagip saklolo tabang disaster kalamidad calamidad flood baha bagyo typhoon earthquake lindol linog landslide guho pagguho evacuation lumikas likas bakwit ambulance ambulansya nalunod lunod butod',
   PNP: 'police pulis polis crime krimen holdap holdup hold-up snatcher snatch nakaw nakawan magnanakaw kidnap away riot gulo patay pinatay',
   BFP: 'fire sunog nasusunog bumbero bombero kalayo',
   'Coast Guard': 'sea dagat boat bangka barko drowning nalunod lunod butod ferry port pantalan',
@@ -28,7 +29,8 @@ export const EMG_KW = {
 export const EMG_SECTIONS = {
   calls: 'call help emergency hotline tawag saklolo tulong tabang',
   health: 'hospital health ospital kalusugan doctor doktor sakit hilang',
-  mayon: 'mayon volcano bulkan lava ash abo ashfall phivolcs alert level eruption pagputok bulkan danger zone lahar',
+  mayon:
+    'mayon volcano bulkan lava ash abo ashfall phivolcs alert level eruption pagputok bulkan danger zone lahar',
   typhoon: 'typhoon bagyo signal wind hangin pagasa storm unos',
   evac: 'evacuation center evacuate lumikas likas paglikas bakwit shelter',
   utilities: 'power water city hall kuryente tubig brownout',
@@ -36,8 +38,17 @@ export const EMG_SECTIONS = {
 
 // Loose spelling for search: Bikol and Filipino spellings vary (polis/pulis, linog/lenog,
 // calamidad/kalamidad, ambulansiya/ambulansya). Apply to both the query and the text.
-export const loose = t => t.replace(/iy/g, 'y').replace(/c([aou])/g, 'k$1').replace(/u/g, 'o').replace(/i/g, 'e');
-const kw = name => Object.entries(EMG_KW).filter(([k]) => name.includes(k)).map(([, v]) => v).join(' ');
+export const loose = t =>
+  t
+    .replace(/iy/g, 'y')
+    .replace(/c([aou])/g, 'k$1')
+    .replace(/u/g, 'o')
+    .replace(/i/g, 'e');
+const kw = name =>
+  Object.entries(EMG_KW)
+    .filter(([k]) => name.includes(k))
+    .map(([, v]) => v)
+    .join(' ');
 
 const css = `
 :root{color-scheme:light dark;--bg:#fff;--fg:#0c1b33;--mut:#3d4b63;--line:#c4cfdf;--card:#f4f7fc;--red:#b00020;--red-ink:#fff;--blue:#0032a0;--ok:#00703c;--warn-bg:#fff6df;--warn:#5c4100}
@@ -136,56 +147,139 @@ body{background:#fff;color:#000;font:9pt/1.3 system-ui,-apple-system,"Segoe UI",
 `;
 
 export const emergencyPage = ({ D, SRC_LIST, BUILT, JS_URL }) => {
-  const H = D.HOTLINES, A = D.ADVISORY;
+  const H = D.HOTLINES,
+    A = D.ADVISORY;
   const call = (who, p, sub = '', cls = '', tag = '') =>
     `<li data-item${cls.includes('big') ? ' data-always' : ''} data-k="${esc(kw(who))}"><a class="call${cls}" href="tel:${tel(p)}" aria-label="Call ${esc(who)}: ${esc(p)}"><span><span class="who">${esc(who)}${tag}</span>${sub ? `<span class="sub">${esc(sub)}</span>` : ''}</span><span class="num" aria-hidden="true">${esc(p)}</span></a></li>`;
   // One card per office; several numbers become stacked number buttons inside it.
-  const multi = (who, phones, sub = '', tag = '') => phones.length === 1 ? call(who, phones[0], sub, '', tag)
-    : `<li class="multi" data-item data-k="${esc(kw(who))}"><span class="who">${esc(who)}${tag}</span>${sub ? `<span class="sub">${esc(sub)}</span>` : ''}<span class="nums">${phones.map((p, i) => `<a href="tel:${tel(p)}" aria-label="Call ${esc(who)}, ${i ? 'alternate number' : 'main number'}: ${esc(p)}">${esc(p)}${i ? '' : '<small>main</small>'}</a>`).join('')}</span></li>`;
-  const group = list => list.map(h => multi(h.name, h.phones, h.note || h.where || '', h.check ? `<span class="tag">Unconfirmed</span>` : '')).join('');
-  const em = H.emergency, cdrrmo = em.find(h => h.name.startsWith('CDRRMO'));
+  const multi = (who, phones, sub = '', tag = '') =>
+    phones.length === 1
+      ? call(who, phones[0], sub, '', tag)
+      : `<li class="multi" data-item data-k="${esc(kw(who))}"><span class="who">${esc(who)}${tag}</span>${sub ? `<span class="sub">${esc(sub)}</span>` : ''}<span class="nums">${phones.map((p, i) => `<a href="tel:${tel(p)}" aria-label="Call ${esc(who)}, ${i ? 'alternate number' : 'main number'}: ${esc(p)}">${esc(p)}${i ? '' : '<small>main</small>'}</a>`).join('')}</span></li>`;
+  const group = list =>
+    list
+      .map(h =>
+        multi(
+          h.name,
+          h.phones,
+          h.note || h.where || '',
+          h.check ? `<span class="tag">Unconfirmed</span>` : '',
+        ),
+      )
+      .join('');
+  const em = H.emergency,
+    cdrrmo = em.find(h => h.name.startsWith('CDRRMO'));
   const trunk = D.OFFICES.find(o => o.name === 'City Hall trunk line');
   // Print-only wallet card: every number, short labels, no sources or disclaimers.
   const find = (list, key) => list.find(h => h.name.includes(key));
-  const nums = h => h ? h.phones.map(p => `<b>${esc(p)}</b>`).join('<i> · </i>') : '';
-  const row = (label, h) => h ? `<div class="pc-r"><span>${label}</span><span>${h.phones.map(p => `<b>${esc(p)}</b>`).join('')}</span></div>` : '';
+  const nums = h => (h ? h.phones.map(p => `<b>${esc(p)}</b>`).join('<i> · </i>') : '');
+  const row = (label, h) =>
+    h
+      ? `<div class="pc-r"><span>${label}</span><span>${h.phones.map(p => `<b>${esc(p)}</b>`).join('')}</span></div>`
+      : '';
   // The same card as an SVG drawing, for "Save as image" (turned into a PNG on the device).
   // Units are tenths of a millimetre-ish: 1280 wide, like the 128 mm printed card.
   const cardSvg = (() => {
-    const W = 1280, X0 = 50, X1 = 1230, RED = '#b00020';
+    const W = 1280,
+      X0 = 50,
+      X1 = 1230,
+      RED = '#b00020';
     const FONT = `system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif`;
     const t = (x, y, txt, a = '') => `<text x="${x}" y="${y}" ${a}>${esc(txt)}</text>`;
     const out = [];
-    out.push(t(X0, 95, 'TABACO CITY', `font-size="44" font-weight="800" fill="${RED}" letter-spacing="3"`));
-    out.push(t(X1, 93, 'Emergency numbers · keep this by the phone', 'font-size="25" fill="#333" text-anchor="end"'));
+    out.push(
+      t(X0, 95, 'TABACO CITY', `font-size="44" font-weight="800" fill="${RED}" letter-spacing="3"`),
+    );
+    out.push(
+      t(
+        X1,
+        93,
+        'Emergency numbers · keep this by the phone',
+        'font-size="25" fill="#333" text-anchor="end"',
+      ),
+    );
     out.push(`<rect x="${X0}" y="112" width="${X1 - X0}" height="6" fill="${RED}"/>`);
-    out.push(`<rect x="${X0 + 2.5}" y="142.5" width="${X1 - X0 - 5}" height="105" rx="18" fill="none" stroke="${RED}" stroke-width="5"/>`);
+    out.push(
+      `<rect x="${X0 + 2.5}" y="142.5" width="${X1 - X0 - 5}" height="105" rx="18" fill="none" stroke="${RED}" stroke-width="5"/>`,
+    );
     out.push(t(X0 + 34, 207, 'Police · Fire · Medical', 'font-size="34" font-weight="700"'));
-    out.push(t(X1 - 34, 226, '911', `font-size="84" font-weight="800" fill="${RED}" text-anchor="end"`));
-    out.push(t(X0, 298, 'RESCUE & DISASTERS (CDRRMO)', 'font-size="26" font-weight="700" letter-spacing="1"'));
-    cdrrmo.phones.forEach((p, i) => out.push(t(i % 2 ? 640 : X0, 348 + Math.floor(i / 2) * 48, p, 'font-size="38" font-weight="800" class="n"')));
+    out.push(
+      t(X1 - 34, 226, '911', `font-size="84" font-weight="800" fill="${RED}" text-anchor="end"`),
+    );
+    out.push(
+      t(
+        X0,
+        298,
+        'RESCUE & DISASTERS (CDRRMO)',
+        'font-size="26" font-weight="700" letter-spacing="1"',
+      ),
+    );
+    cdrrmo.phones.forEach((p, i) =>
+      out.push(
+        t(
+          i % 2 ? 640 : X0,
+          348 + Math.floor(i / 2) * 48,
+          p,
+          'font-size="38" font-weight="800" class="n"',
+        ),
+      ),
+    );
     let y = 348 + Math.ceil(cdrrmo.phones.length / 2) * 48 - 10;
     out.push(`<rect x="${X0}" y="${y}" width="${X1 - X0}" height="2" fill="#999"/>`);
     const col = (x0, x1, rows) => {
       let yy = y + 12;
       for (const [label, phones] of rows) {
         out.push(t(x0, yy + 40, label, 'font-size="28"'));
-        phones.forEach((p, i) => out.push(t(x1, yy + 40 + i * 38, p, 'font-size="32" font-weight="800" text-anchor="end" class="n"')));
+        phones.forEach((p, i) =>
+          out.push(
+            t(
+              x1,
+              yy + 40 + i * 38,
+              p,
+              'font-size="32" font-weight="800" text-anchor="end" class="n"',
+            ),
+          ),
+        );
         yy += 58 + (phones.length - 1) * 38;
-        out.push(`<line x1="${x0}" x2="${x1}" y1="${yy - 4}" y2="${yy - 4}" stroke="#aaa" stroke-width="1.5" stroke-dasharray="2 5"/>`);
+        out.push(
+          `<line x1="${x0}" x2="${x1}" y1="${yy - 4}" y2="${yy - 4}" stroke="#aaa" stroke-width="1.5" stroke-dasharray="2 5"/>`,
+        );
       }
       return yy;
     };
-    const L1 = [['Police (PNP)', find(em, 'PNP')], ['Fire (BFP)', find(em, 'BFP')], ['Coast Guard', find(em, 'Coast Guard')], ['Public Safety', find(em, 'Public Safety')], ['Red Cross', { phones: ['143'] }]];
-    const L2 = [['Hospital (Ziga)', find(H.health, 'Ziga')], ['City Health', find(H.health, 'City Health')], ['Power (ALECO)', find(H.utilities, 'ALECO')], ['Water District', find(H.utilities, 'Water')], ['City Hall', { phones: [trunk.phone] }]];
+    const L1 = [
+      ['Police (PNP)', find(em, 'PNP')],
+      ['Fire (BFP)', find(em, 'BFP')],
+      ['Coast Guard', find(em, 'Coast Guard')],
+      ['Public Safety', find(em, 'Public Safety')],
+      ['Red Cross', { phones: ['143'] }],
+    ];
+    const L2 = [
+      ['Hospital (Ziga)', find(H.health, 'Ziga')],
+      ['City Health', find(H.health, 'City Health')],
+      ['Power (ALECO)', find(H.utilities, 'ALECO')],
+      ['Water District', find(H.utilities, 'Water')],
+      ['City Hall', { phones: [trunk.phone] }],
+    ];
     const rows = l => l.filter(([, h]) => h).map(([k, h]) => [k, h.phones]);
     y = Math.max(col(X0, 610, rows(L1)), col(670, X1, rows(L2)));
-    out.push(`<text x="${X0}" y="${y + 40}" font-size="25"><tspan font-weight="700">Mayon:</tspan> the 6-km danger zone is closed at every alert level.</text>`);
-    out.push(`<text x="${X0}" y="${y + 76}" font-size="25"><tspan font-weight="700">Evacuating?</tspan> Go where CDRRMO or your barangay tells you.</text>`);
+    out.push(
+      `<text x="${X0}" y="${y + 40}" font-size="25"><tspan font-weight="700">Mayon:</tspan> the 6-km danger zone is closed at every alert level.</text>`,
+    );
+    out.push(
+      `<text x="${X0}" y="${y + 76}" font-size="25"><tspan font-weight="700">Evacuating?</tspan> Go where CDRRMO or your barangay tells you.</text>`,
+    );
     y += 100;
     out.push(`<rect x="${X0}" y="${y}" width="${X1 - X0}" height="2" fill="#999"/>`);
     out.push(t(X0, y + 34, 'bettertabaco.org/emergency', 'font-size="22" fill="#555"'));
-    out.push(t(X1, y + 34, `Checked ${dateLong(D.CHECKED)}`, 'font-size="22" fill="#555" text-anchor="end"'));
+    out.push(
+      t(
+        X1,
+        y + 34,
+        `Checked ${dateLong(D.CHECKED)}`,
+        'font-size="22" fill="#555" text-anchor="end"',
+      ),
+    );
     const H2 = y + 62;
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H2}" width="${W}" height="${H2}" font-family="${FONT}" fill="#000"><style>.n{font-variant-numeric:tabular-nums}</style><rect width="${W}" height="${H2}" fill="#fff"/><rect x="6" y="6" width="${W - 12}" height="${H2 - 12}" rx="30" fill="none" stroke="#555" stroke-width="3" stroke-dasharray="14 9"/>${out.join('')}</svg>`;
   })();
@@ -202,7 +296,8 @@ export const emergencyPage = ({ D, SRC_LIST, BUILT, JS_URL }) => {
 <p class="pc-f"><span>bettertabaco.org/emergency</span><span>Checked ${dateLong(D.CHECKED)}</span></p>
 </div>
 </section>`;
-  const desc = 'Tabaco City emergency numbers, Mayon alert levels, typhoon signals and evacuation centers. Works offline once saved.';
+  const desc =
+    'Tabaco City emergency numbers, Mayon alert levels, typhoon signals and evacuation centers. Works offline once saved.';
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -297,7 +392,10 @@ ${printCard}
 
 // Offline: precache the emergency page and its files; when any page can't load offline,
 // show the saved emergency page instead. Network first, so online visitors always get fresh pages.
-export const serviceWorker = (version, files) => `// BetterTabaco service worker. Caches only the emergency page and its files.
+export const serviceWorker = (
+  version,
+  files,
+) => `// BetterTabaco service worker. Caches only the emergency page and its files.
 const CACHE = 'bt-emergency-${version}';
 const FILES = ${JSON.stringify(files)};
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });

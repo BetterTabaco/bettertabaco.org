@@ -7,31 +7,116 @@
 // sideways overflow at 320 px (WCAG 1.4.10). Exits 1 if anything is found.
 // It can't judge everything: also try the site with a keyboard and a screen reader.
 import { spawn } from 'node:child_process';
-import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'; import { fileURLToPath } from 'node:url';
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import { fileURLToPath } from 'node:url';
 const DIST = fileURLToPath(new URL('../dist', import.meta.url));
-if (!fs.existsSync(path.join(DIST, 'index.html'))) { console.error('Run `npm run build` first.'); process.exit(2); }
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.json': 'application/json', '.woff2': 'font/woff2' };
-const srv = http.createServer((q, r) => { let f = path.join(DIST, decodeURIComponent(q.url.split('?')[0])); if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html'); if (!fs.existsSync(f)) { r.writeHead(404); return r.end('nf'); } r.writeHead(200, { 'content-type': types[path.extname(f)] || 'application/octet-stream' }); r.end(fs.readFileSync(f)); }).listen(0, '127.0.0.1');
+if (!fs.existsSync(path.join(DIST, 'index.html'))) {
+  console.error('Run `npm run build` first.');
+  process.exit(2);
+}
+const types = {
+  '.html': 'text/html',
+  '.js': 'text/javascript',
+  '.css': 'text/css',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.webmanifest': 'application/manifest+json',
+  '.json': 'application/json',
+  '.woff2': 'font/woff2',
+};
+const srv = http
+  .createServer((q, r) => {
+    let f = path.join(DIST, decodeURIComponent(q.url.split('?')[0]));
+    if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
+    if (!fs.existsSync(f)) {
+      r.writeHead(404);
+      return r.end('nf');
+    }
+    r.writeHead(200, { 'content-type': types[path.extname(f)] || 'application/octet-stream' });
+    r.end(fs.readFileSync(f));
+  })
+  .listen(0, '127.0.0.1');
 await new Promise(r => srv.on('listening', r));
-const CANDIDATES = [process.env.CHROME, 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].filter(Boolean);
+const CANDIDATES = [
+  process.env.CHROME,
+  'C:/Program Files/Google/Chrome/Application/chrome.exe',
+  'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  '/usr/bin/google-chrome',
+  '/usr/bin/chromium',
+  '/usr/bin/chromium-browser',
+].filter(Boolean);
 const CHROME = CANDIDATES.find(p => fs.existsSync(p));
-if (!CHROME) { console.error('No Chrome, Chromium or Edge found. Set CHROME=/path/to/browser.'); process.exit(2); }
-const port = 9300 + Math.floor(Math.random() * 500), base = `http://127.0.0.1:${srv.address().port}`;
+if (!CHROME) {
+  console.error('No Chrome, Chromium or Edge found. Set CHROME=/path/to/browser.');
+  process.exit(2);
+}
+const port = 9300 + Math.floor(Math.random() * 500),
+  base = `http://127.0.0.1:${srv.address().port}`;
 const prof = fs.mkdtempSync(path.join(os.tmpdir(), 'bt-a11y-'));
-const ch = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${prof}`, '--no-first-run', '--window-size=1366,900', 'about:blank'], { stdio: 'ignore' });
+const ch = spawn(
+  CHROME,
+  [
+    '--headless=new',
+    `--remote-debugging-port=${port}`,
+    `--user-data-dir=${prof}`,
+    '--no-first-run',
+    '--window-size=1366,900',
+    'about:blank',
+  ],
+  { stdio: 'ignore' },
+);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-let tabs; for (let i = 0; i < 40; i++) { try { tabs = await (await fetch(`http://127.0.0.1:${port}/json`)).json(); break; } catch { await sleep(250); } }
+let tabs;
+for (let i = 0; i < 40; i++) {
+  try {
+    tabs = await (await fetch(`http://127.0.0.1:${port}/json`)).json();
+    break;
+  } catch {
+    await sleep(250);
+  }
+}
 const ws = new WebSocket(tabs.find(t => t.type === 'page').webSocketDebuggerUrl);
-await new Promise(r => ws.onopen = r);
-let id = 0; const pend = {};
-ws.onmessage = m => { const d = JSON.parse(m.data); if (d.id && pend[d.id]) { pend[d.id](d); delete pend[d.id]; } };
-const send = (method, params = {}) => new Promise(r => { const i = ++id; pend[i] = r; ws.send(JSON.stringify({ id: i, method, params })); });
-const ev = async expr => { const r = await send('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true }); if (r.result?.exceptionDetails) return { error: r.result.exceptionDetails.exception?.description }; return r.result?.result?.value; };
-await send('Page.enable'); await send('Accessibility.enable');
+await new Promise(r => (ws.onopen = r));
+let id = 0;
+const pend = {};
+ws.onmessage = m => {
+  const d = JSON.parse(m.data);
+  if (d.id && pend[d.id]) {
+    pend[d.id](d);
+    delete pend[d.id];
+  }
+};
+const send = (method, params = {}) =>
+  new Promise(r => {
+    const i = ++id;
+    pend[i] = r;
+    ws.send(JSON.stringify({ id: i, method, params }));
+  });
+const ev = async expr => {
+  const r = await send('Runtime.evaluate', {
+    expression: expr,
+    awaitPromise: true,
+    returnByValue: true,
+  });
+  if (r.result?.exceptionDetails)
+    return { error: r.result.exceptionDetails.exception?.description };
+  return r.result?.result?.value;
+};
+await send('Page.enable');
+await send('Accessibility.enable');
 
 // Every built page: each folder with an index.html, plus 404.html.
 const PAGES = ['/404.html'];
-(function walk(dir, url) { for (const f of fs.readdirSync(dir, { withFileTypes: true })) { if (f.isDirectory() && f.name !== 'assets') walk(path.join(dir, f.name), url + f.name + '/'); else if (f.name === 'index.html') PAGES.unshift(url); } })(DIST, '/');
+(function walk(dir, url) {
+  for (const f of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (f.isDirectory() && f.name !== 'assets') walk(path.join(dir, f.name), url + f.name + '/');
+    else if (f.name === 'index.html') PAGES.unshift(url);
+  }
+})(DIST, '/');
 
 const DOM_CHECKS = `(() => {
   const out = [];
@@ -82,32 +167,88 @@ const DOM_CHECKS = `(() => {
 const REFLOW = `(() => { const W = document.documentElement.clientWidth; if (document.documentElement.scrollWidth > W + 1) return 'page scrolls sideways'; const e = [...document.querySelectorAll('body *')].find(e => { const r = e.getBoundingClientRect(); return r.width && !e.closest('.tbl-wrap,pre,[hidden],.sr,svg,details:not([open])') && r.right > W + 1; }); return e ? 'clipped: ' + e.tagName.toLowerCase() + (e.className ? '.' + String(e.className).split(' ')[0] : '') : ''; })()`;
 const summary = {};
 for (const mode of ['light', 'dark']) {
-  await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: mode }, { name: 'prefers-reduced-motion', value: 'reduce' }] });
+  await send('Emulation.setEmulatedMedia', {
+    features: [
+      { name: 'prefers-color-scheme', value: mode },
+      { name: 'prefers-reduced-motion', value: 'reduce' },
+    ],
+  });
   for (const p of PAGES) {
-    await send('Page.navigate', { url: base + p }); await sleep(900);
+    await send('Page.navigate', { url: base + p });
+    await sleep(900);
     const dom = await ev(DOM_CHECKS);
     let ax = [];
     if (mode === 'light') {
       const tree = (await send('Accessibility.getFullAXTree')).result?.nodes || [];
       for (const n of tree) {
-        const role = n.role?.value, name = (n.name?.value || '').trim();
+        const role = n.role?.value,
+          name = (n.name?.value || '').trim();
         if (n.ignored) continue;
-        if (['link', 'button', 'textbox', 'searchbox', 'combobox', 'checkbox', 'img', 'listbox', 'navigation', 'region', 'complementary', 'dialog'].includes(role) && !name) ax.push({ rule: 'ax-no-name', msg: role });
+        if (
+          [
+            'link',
+            'button',
+            'textbox',
+            'searchbox',
+            'combobox',
+            'checkbox',
+            'img',
+            'listbox',
+            'navigation',
+            'region',
+            'complementary',
+            'dialog',
+          ].includes(role) &&
+          !name
+        )
+          ax.push({ rule: 'ax-no-name', msg: role });
       }
     }
-    const items = [...(Array.isArray(dom) ? dom : [{ rule: 'script-error', msg: JSON.stringify(dom) }]), ...ax];
-    for (const it of items) { const k = `${it.rule} | ${it.msg}`; (summary[k] ||= { n: 0, pages: new Set(), mode: new Set(), el: it.el }).n++; summary[k].pages.add(p); summary[k].mode.add(mode); }
+    const items = [
+      ...(Array.isArray(dom) ? dom : [{ rule: 'script-error', msg: JSON.stringify(dom) }]),
+      ...ax,
+    ];
+    for (const it of items) {
+      const k = `${it.rule} | ${it.msg}`;
+      (summary[k] ||= { n: 0, pages: new Set(), mode: new Set(), el: it.el }).n++;
+      summary[k].pages.add(p);
+      summary[k].mode.add(mode);
+    }
   }
 }
-await send('Emulation.setDeviceMetricsOverride', { width: 320, height: 800, deviceScaleFactor: 1, mobile: true });
+await send('Emulation.setDeviceMetricsOverride', {
+  width: 320,
+  height: 800,
+  deviceScaleFactor: 1,
+  mobile: true,
+});
 for (const p of PAGES) {
-  await send('Page.navigate', { url: base + p }); await sleep(700);
+  await send('Page.navigate', { url: base + p });
+  await sleep(700);
   const r = await ev(REFLOW);
-  if (r) { const k = `reflow-320 | ${r}`; (summary[k] ||= { n: 0, pages: new Set(), mode: new Set(['light']), el: '' }).n++; summary[k].pages.add(p); }
+  if (r) {
+    const k = `reflow-320 | ${r}`;
+    (summary[k] ||= { n: 0, pages: new Set(), mode: new Set(['light']), el: '' }).n++;
+    summary[k].pages.add(p);
+  }
 }
 const rows = Object.entries(summary).sort((a, b) => a[0].localeCompare(b[0]));
-for (const [k, v] of rows) console.log(`${k}  [x${v.n}; ${[...v.mode].join('/')}; ${[...v.pages].slice(0, 4).join(' ')}${v.pages.size > 4 ? ' …' : ''}]\n    ${v.el || ''}`);
-console.log(rows.length ? `
-${rows.length} distinct findings on ${PAGES.length} pages` : `No findings on ${PAGES.length} pages (light and dark, plus 320 px reflow).`);
-ws.close(); ch.kill(); srv.close();
-setTimeout(() => { try { fs.rmSync(prof, { recursive: true, force: true }); } catch {} process.exit(rows.length ? 1 : 0); }, 500);
+for (const [k, v] of rows)
+  console.log(
+    `${k}  [x${v.n}; ${[...v.mode].join('/')}; ${[...v.pages].slice(0, 4).join(' ')}${v.pages.size > 4 ? ' …' : ''}]\n    ${v.el || ''}`,
+  );
+console.log(
+  rows.length
+    ? `
+${rows.length} distinct findings on ${PAGES.length} pages`
+    : `No findings on ${PAGES.length} pages (light and dark, plus 320 px reflow).`,
+);
+ws.close();
+ch.kill();
+srv.close();
+setTimeout(() => {
+  try {
+    fs.rmSync(prof, { recursive: true, force: true });
+  } catch {}
+  process.exit(rows.length ? 1 : 0);
+}, 500);

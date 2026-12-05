@@ -1,7 +1,7 @@
 name: Translation
 description: Fix or add Filipino (fil) or Central Bikol (bcl) text.
-title: "Translation: "
-labels: ["enhancement"]
+title: 'Translation: '
+labels: ['enhancement']
 body:
   - type: dropdown
     id: lang
@@ -32,7 +32,7 @@ body:
     attributes:
       label: Are you a native or fluent speaker?
       options:
-        - "Yes, native"
-        - "Yes, fluent"
-        - "No, but I checked with one"
-        - "No"
+        - 'Yes, native'
+        - 'Yes, fluent'
+        - 'No, but I checked with one'
+        - 'No'

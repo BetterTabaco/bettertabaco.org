@@ -1,7 +1,7 @@
 name: Idea or new feature
 description: Suggest a page, tool or improvement.
-title: "Idea: "
-labels: ["enhancement"]
+title: 'Idea: '
+labels: ['enhancement']
 body:
   - type: textarea
     id: problem
@@ -26,6 +26,6 @@ body:
     attributes:
       label: Can you help build it?
       options:
-        - "Yes, I can open a pull request"
-        - "I can help find sources"
-        - "No, just suggesting"
+        - 'Yes, I can open a pull request'
+        - 'I can help find sources'
+        - 'No, just suggesting'

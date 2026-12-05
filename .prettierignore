@@ -1,0 +1,7 @@
+# Built output and generated data: not edited by hand.
+dist/
+src/map/*.json
+src/bac.json
+.wrangler/
+# Prose: formatted by hand.
+*.md

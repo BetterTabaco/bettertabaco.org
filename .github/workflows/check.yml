@@ -19,6 +19,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
+      - name: Install (esbuild, Prettier)
+        run: npm ci
+      - name: Formatting
+        run: npm run format:check
       - name: Build
         run: npm run build
       - name: Unit and build tests

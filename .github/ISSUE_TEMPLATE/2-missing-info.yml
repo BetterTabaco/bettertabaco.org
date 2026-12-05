@@ -1,7 +1,7 @@
 name: Missing information
 description: You found a source for something the site doesn't have yet (for example, Punong Barangays or a city budget).
-title: "Missing: "
-labels: ["help wanted"]
+title: 'Missing: '
+labels: ['help wanted']
 body:
   - type: markdown
     attributes:
