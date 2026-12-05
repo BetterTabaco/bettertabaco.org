@@ -54,6 +54,8 @@ const DOM_CHECKS = `(() => {
   // target size (WCAG 2.5.8): buttons/inputs/standalone links at least 24x24
   for (const el of document.querySelectorAll('button,input,select,summary,a[href]')) {
     if (!vis(el)) continue; const r = el.getBoundingClientRect();
+    // Note buttons (.q) sit inside a sentence (WCAG 2.5.8 inline exception) and have a 30 px hit area via ::after.
+    if (el.classList.contains('q')) continue;
     const inline = el.tagName === 'A' && getComputedStyle(el).display === 'inline' && el.closest('p,li,td,dd,small,figcaption,span.src,.src');
     if (!inline && (r.width < 24 || r.height < 24)) add('target-size', el, Math.round(r.width) + 'x' + Math.round(r.height));
   }

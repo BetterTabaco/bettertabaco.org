@@ -414,10 +414,36 @@ export const GAPS = [
   'Barangay PSGC codes, urban/rural classification and 2024 POPCEN counts per barangay',
   'The 2025 and 2026 annual budgets (appropriation ordinances) and the per-city NTA for 2025–2027',
   'Whether Tabaco adopted the full national salary schedule',
+  'A reliable source for the claim that the name comes from tobacco (Spanish “tabaco”), and for when the city seal was adopted',
 ];
 
 // Brief history. Only events stated by the city's own History page and/or Wikipedia (which cites it);
 // disagreements are explained in `info`. Wikipedia-only items without a visible citation are left out.
+// Folk stories (osipon) about the name, retold in our own words from the city's Open Information
+// page. They are legends, not history; keep them labelled that way. Add others only with a source.
+export const LORE = [
+  {
+    t: 'The angry father',
+    by: 'The most popular version',
+    text: 'Spanish soldiers walk up to a young woman and ask, in Spanish, what this place is called. Her overprotective father, furious at the strangers, keeps shouting “Tabak ko!” (“My bolo!”). The Spaniards take his shout as the answer and write it down as the name of the place.',
+    src: ['openInfo'],
+  },
+  {
+    t: 'The wedding at Pagkamoot',
+    by: 'The romantic version',
+    text: 'Before the Spaniards, the town was called Pagkamoot (“Love”), led by the warrior Datu Maisog (“Brave”). During the wedding feast of his daughter, Princess Nayoka or Magayon (“Beautiful”), to her cousin Makusog (“Strong”), armed strangers land at what is now Natunawan. Expecting a fight, the people cry “Tabak ko! Tabak ko!”, and the strangers record that as the town’s name.',
+    src: ['openInfo'],
+    info: 'The city page credits Congressman Edcel C. Lagman with describing the people of Pagkamoot as a proud and gallant race. It does not say who first told the story.',
+  },
+  {
+    t: 'The lost traveller',
+    by: 'A shorter retelling',
+    text: 'A lost foreigner asks a local what the place is called. Not understanding him and afraid, the local cries “Tabak ko!”, meaning he should grab his bolo. The foreigner thinks he has his answer: Tabaco.',
+    src: ['wiki'],
+    info: 'Wikipedia calls this the “Legend of Tabaco” and attributes it to native stories, but its Etymology section cites no source.',
+  },
+];
+
 export const HISTORY = [
   { y: '1587', t: 'Franciscan missionaries begin work in the area, the start of Tabaco’s recorded history.', src: ['openInfo', 'wiki'], info: 'The city’s History page says the 1587 missionary work converted the people of Cagsawa; Wikipedia places it in Tabaco itself.' },
   { y: '1616', t: 'Fr. Pedro de Alcareso becomes Tabaco’s first permanent priest and builds a church for St. John the Baptist, still the city’s patron.', src: ['openInfo', 'wiki'], info: 'The city’s page calls it a stone church; Wikipedia does not say what it was built of.' },

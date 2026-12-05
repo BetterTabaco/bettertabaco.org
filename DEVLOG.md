@@ -1,5 +1,19 @@
 # DEVLOG
 
+## 2026-12-05 — Note button, Mayon icon, folk stories
+
+- **Note (ⓘ) button** redrawn (owner: the old one was ugly and dropped below the text).
+  - The "i" is now a drawn shape centred in the circle, not an italic font glyph.
+  - The circle is 0.85 em, smaller than the text height.
+  - The build wraps the last word plus the button in a no-break span (`glueNotes` in `build.mjs`), so the button never starts a new line on its own.
+  - It keeps a 30 px tap area. Tested: 355 buttons on 11 pages at 5 widths, all on the same line as their text.
+- **Mayon icon** is now a single cone with a flat crater, not a mountain range.
+- **Logo:** the owner will design a new one. The current mark is `MARK` in `src/icons.mjs`; `favicon.svg` and the emergency icons (`scripts/make-icons.py`) need updating at the same time.
+- **Folk stories** about the name: a new section on /statistics/#lore (`LORE` in `src/data.mjs`).
+  - Two stories come from the city's Open Information page: the angry father and the wedding at Pagkamoot. A third comes from Wikipedia: the lost traveller, which Wikipedia doesn't source, so a note says so.
+  - All are labelled as legends, not history.
+  - Not included: the "named after tobacco" claim and the 1966 seal resolution. No reliable source found; both added to `GAPS`.
+
 ## 2026-12-05 — Accessibility pass (screen readers)
 
 Owner request: make the whole site fully accessible, especially for screen readers. Audited all 18 pages in light and dark mode, then fixed:

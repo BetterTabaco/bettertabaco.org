@@ -37,9 +37,11 @@ const popover = (id, title, body, keys, kind) => {
     `<button type="button" class="pop-x" popovertarget="${id}" popovertargetaction="hide" aria-label="Close">×</button></span>`;
 };
 // A small ⓘ button beside a label.
+// A drawn "i", centred in the circle (font glyphs sit off-centre).
+export const QI = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="4.6" r="1.35"/><rect x="6.9" y="6.9" width="2.2" height="5.8" rx="1.1"/></svg>';
 export const note = (title, text, keys = []) => {
   const id = 'n' + (++NID);
-  return `<button type="button" class="q" popovertarget="${id}" aria-label="More about ${esc(title)}"><span aria-hidden="true">i</span></button>` + popover(id, title, esc(text), keys);
+  return `⁠<button type="button" class="q" popovertarget="${id}" aria-label="More about ${esc(title)}">${QI}</button>` + popover(id, title, esc(text), keys);
 };
 // A glossary term from data.mjs.
 export const term = k => { const t = D.TERMS[k]; return t ? note(t.t, t.d, t.s) : ''; };
@@ -59,7 +61,7 @@ export const notesFor = (title, item) =>
 const sum = a => a.reduce((x, y) => x + y, 0);
 
 // Tall segmented bar: one whole split into ≤ 6 parts, share printed where it fits, legend below.
-export const segBar = ({ id, title, sub, parts, fmt = v => v, total = sum(parts.map(p => p.v)) }) => {
+export const segBar = ({ id, title, sub, parts, fmt = v => v, total = sum(parts.map(p => p.v)), extra = '' }) => {
   const blocks = parts.map((p, i) => {
     const share = p.v / total * 100;
     const label = `${p.name}: ${fmt(p.v)}, ${share.toFixed(1)}%`;
@@ -67,7 +69,7 @@ export const segBar = ({ id, title, sub, parts, fmt = v => v, total = sum(parts.
   }).join('');
   const legend = parts.map((p, i) => `<li><i style="--c:var(--c${i + 1})" aria-hidden="true"></i>${esc(p.name)} <b>${fmt(p.v)}</b>${p.term ? term(p.term) : ''}</li>`).join('');
   return `<figure class="viz" aria-labelledby="${id}-t">
-<figcaption><span class="viz-t" id="${id}-t">${esc(title)}</span>${sub ? `<span class="viz-sub">${esc(sub)}</span>` : ''}</figcaption>
+<figcaption><span class="viz-t" id="${id}-t">${esc(title)}${extra}</span>${sub ? `<span class="viz-sub">${esc(sub)}</span>` : ''}</figcaption>
 <div class="seg" role="list" aria-label="${esc(title)}">${blocks}</div>
 <ul class="legend">${legend}</ul></figure>`;
 };

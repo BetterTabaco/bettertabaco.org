@@ -32,7 +32,8 @@ export const P = {
   shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
   anchor: '<circle cx="12" cy="5" r="3"/><path d="M12 22V8M5 12H2a10 10 0 0 0 20 0h-3"/>',
   cloud: '<path d="M17.5 19H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 1 1 0 9z"/>',
-  mountain: '<path d="m8 3 4 8 5-5 5 15H2L8 3z"/>',
+  // Mayon: a near-perfect cone (slightly concave slopes, small flat crater), not a range.
+  mountain: '<path d="M1.5 21Q7.6 13.5 10.7 3.5h2.6Q16.4 13.5 22.5 21Z"/>',
   clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
 };
 export const ico = (n, cls = 'ico') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${P[n] || P.info}</svg>`;

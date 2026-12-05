@@ -8,7 +8,7 @@ import * as D from './src/data.mjs';
 import { ico, MARK, NAV } from './src/icons.mjs';
 import { I18N, LANGS } from './src/i18n.mjs';
 import { emergencyPage, serviceWorker, emergencyJs, EMG_PATH, EMG_KW, EMG_SECTIONS } from './src/emergency.mjs';
-import { esc, num, peso, pct, norm, slug, tel, dateLong, cite, note, term, unconfirmed, notesFor, resetIds, segBar, rankTable, lineChart, rankMeters, columns, stackCols } from './src/ui.mjs';
+import { esc, num, peso, pct, norm, slug, tel, dateLong, cite, note, term, unconfirmed, notesFor, resetIds, QI, segBar, rankTable, lineChart, rankMeters, columns, stackCols } from './src/ui.mjs';
 
 const BAC = JSON.parse(await readFile('src/bac.json', 'utf8'));
 const OUT = 'dist', SITE = 'https://bettertabaco.org', REPO = 'https://github.com/juuerlrsr/BetterTabaco';
@@ -301,7 +301,7 @@ ${cite(S.src)}</section>
 <p class="prose">Counts from the city’s own website, checked ${dateLong(D.CHECKED)}. The ordinance and resolution repository shows 0 documents so far.</p>
 <div class="two viz-pair">
 <div class="viz-card" data-reveal>${columns({ id: 'eo', title: 'Executive orders posted, by year', sub: 'Orders the Mayor issued that appear on tabacocity.com.ph', points: D.EO_BY_YEAR.map(([x, v]) => ({ x, v })), deltas: false })}${cite(['eoList'])}</div>
-<div class="viz-card" data-reveal>${segBar({ id: 'bac', title: 'Bids & Awards posts by type', sub: `${num(BAC.posts.length)} posts, ${dateLong(BAC.posts.map(p => p.d).sort()[0])} to ${dateLong(BAC.posts.map(p => p.d).sort().at(-1))}`, parts: ['Notice of award', 'Request for quotation', 'Invitation to bid', 'Notice to proceed', 'Other'].map(name => ({ name, v: BAC.posts.filter(p => p.type === name).length })), fmt: v => num(v) })}${note('About these posts', 'Counted from the city website’s posts feed. October 2025 includes a bulk upload of older notices. Award amounts are mostly inside the PDF notices, so they are not totalled here.', ['bacPosts'])}${cite(['bacPosts'])}</div>
+<div class="viz-card" data-reveal>${segBar({ id: 'bac', title: 'Bids & Awards posts by type', extra: note('About these posts', 'Counted from the city website’s posts feed. October 2025 includes a bulk upload of older notices. Award amounts are mostly inside the PDF notices, so they are not totalled here.', ['bacPosts']), sub: `${num(BAC.posts.length)} posts, ${dateLong(BAC.posts.map(p => p.d).sort()[0])} to ${dateLong(BAC.posts.map(p => p.d).sort().at(-1))}`, parts: ['Notice of award', 'Request for quotation', 'Invitation to bid', 'Notice to proceed', 'Other'].map(name => ({ name, v: BAC.posts.filter(p => p.type === name).length })), fmt: v => num(v) })}${cite(['bacPosts'])}</div>
 </div></section>
 
 <section aria-labelledby="offices"><h2 id="offices">City offices</h2>
@@ -414,7 +414,11 @@ ${cite(['proc973', 'philatlas', 'citypop', 'rappler'])}
 ${cite(['ra9020', 'wiki', 'philatlas', 'city'])}</section>
 <section aria-labelledby="hist-h" style="margin-top:48px" id="history"><h2 id="hist-h">Brief history of Tabaco</h2>
 <ol class="timeline">${D.HISTORY.map(h => `<li><b>${h.y}</b><p>${esc(h.t)}${h.info ? note(`History, ${h.y}`, h.info, h.src) : ''}</p>${cite(h.src)}</li>`).join('')}</ol>
-<p class="src">The city’s History page also tells two legends about the name “Tabaco”. One says it comes from a frightened resident shouting <i>“Tabak ko!”</i> (“My bolo!”). We don’t present these as fact.</p>${cite(['openInfo'])}</section>
+</section>
+<section aria-labelledby="lore-h" style="margin-top:48px" id="lore"><h2 id="lore-h">How Tabaco got its name: the folk stories</h2>
+<p class="prose">Nobody knows for sure where the name comes from. People in Tabaco tell several <i>osipon</i> (folk stories), and most of them turn on the cry <i lang="bcl">“Tabak ko!”</i>, “My bolo!”. Knives and bolos still appear on the city seal as a symbol of Tabaco’s metalcraft. These are legends, not history.</p>${cite(['openInfo'])}
+<ul class="lore">${D.LORE.map(l => `<li><span class="lore-k">${esc(l.by)}</span><h3>${esc(l.t)}${l.info ? note(l.t, l.info, l.src) : ''}</h3><p>${esc(l.text)}</p>${cite(l.src)}</li>`).join('')}</ul>
+</section>
 <section aria-labelledby="visit-h" style="margin-top:48px"><h2 id="visit-h">Places to visit</h2>
 <ul class="chips" data-stagger>${D.ATTRACTIONS.map(a => `<li><span>${esc(a)}</span></li>`).join('')}</ul>
 ${cite(['attractions'])}</section>
@@ -427,7 +431,7 @@ const about = () => pageHead('About', 'About BetterTabaco', 'A volunteer-run, op
 <h2 id="disclaimer">This is not an official government website</h2>
 <p>BetterTabaco is run by volunteers. It is <strong>not</strong> operated, funded, affiliated with or endorsed by the City Government of Tabaco, the Province of Albay or any national agency. Nothing here is an official notice. For official announcements and transactions, use <a href="https://tabacocity.com.ph/" rel="noopener">tabacocity.com.ph</a> or go to City Hall.</p>
 <h2 id="how">How we cite</h2>
-<p>Every figure has a source line under it. Where something needs explaining, there is an <span class="q-demo" aria-hidden="true">i</span> button with a short note and its sources. Items we could not confirm carry an <span class="tag warn">Unconfirmed</span> tag; select it to see why. When sources disagree, the note says so and names which one we show. Information can go out of date: when it matters, call the office first.</p>
+<p>Every figure has a source line under it. Where something needs explaining, there is an <span class="q-demo" aria-hidden="true">${QI}</span> button with a short note and its sources. Items we could not confirm carry an <span class="tag warn">Unconfirmed</span> tag; select it to see why. When sources disagree, the note says so and names which one we show. Information can go out of date: when it matters, call the office first.</p>
 
 <h2 id="help">Help us fill the gaps</h2>
 <p>These are public facts we could not find online yet:</p>
@@ -611,7 +615,10 @@ const searchIndex = () => {
 const minCss = s => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').replace(/\s*([{}:;,>])\s*/g, '$1').replace(/;}/g, '}').trim()
   .replace(/\)and\(/g, ') and (');
 
-const write = async (p, s) => { await mkdir(dirname(p), { recursive: true }); await writeFile(p, s); };
+// Keep each note button on the same line as the word before it: browsers ignore the
+// word joiner next to a button, so wrap "word + button" in a span that can't break.
+const glueNotes = s => s.replace(/([^\s<>]+)⁠(<button type="button" class="q"[^>]*>[\s\S]*?<\/button>)/g, '<span class="nb">$1$2</span>');
+const write = async (p, s) => { await mkdir(dirname(p), { recursive: true }); await writeFile(p, p.endsWith('.html') ? glueNotes(s) : s); };
 
 await rm(OUT, { recursive: true, force: true });
 const css = minCss(await readFile('src/assets/site.css', 'utf8'));
