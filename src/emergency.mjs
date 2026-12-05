@@ -7,7 +7,8 @@ export const EMG_PATH = '/emergency/';
 
 // Everyday words (English, Filipino, Central Bikol as spoken in Tabaco) people may type when searching.
 // Bikol words were checked against Wiktionary's Central Bikol entries, keeping only general or
-// Tabaco–Legazpi–Sorsogon forms (wara, not Naga "mayo"; lunod/butod for drowned; hilang, sick).
+// Tabaco–Legazpi forms (wara, not Naga "mayo"; lunod/butod for drowned; hilang, sick). Words used
+// only in Sorsogon or Naga are left out.
 // Not added: kawat (in Bikol it means a play or game), lunop and nalumos (no source found). Matched against
 // office names; used by the emergency page's own search and by the site search index.
 export const EMG_KW = {
