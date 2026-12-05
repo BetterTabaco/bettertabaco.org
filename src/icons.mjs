@@ -27,6 +27,7 @@ export const P = {
   users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
   coins: '<circle cx="8" cy="8" r="6"/><path d="M18.1 10.4A6 6 0 1 1 10.3 18M7 6h1v4M16.7 13.9l.7.7-2.8 2.8"/>',
   chart: '<path d="M3 3v18h18"/><path d="M7 16v-4M11 16V8M15 16v-6M19 16V5"/>',
+  road: '<path d="M8.5 3 4 21M15.5 3 20 21"/><path d="M12 4v2.5M12 10.5V13M12 17v3"/>',
   church: '<path d="M12 2v5M9.8 4h4.4"/><path d="M4 21v-8l8-6 8 6v8z"/><path d="M10 21v-4a2 2 0 0 1 4 0v4"/>',
   landmark: '<path d="M2.5 9.5 12 3.5l9.5 6z"/><path d="M5 12.5v6M9.7 12.5v6M14.3 12.5v6M19 12.5v6M3 21h18"/>',
   tree: '<path d="M12 22v-5"/><path d="M12 2.5 6 10.5h3l-4 6.5h14l-4-6.5h3z"/>',
