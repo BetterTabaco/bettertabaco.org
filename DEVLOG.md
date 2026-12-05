@@ -1,0 +1,60 @@
+# DEVLOG
+
+## 2026-12-05 — Citations, notes and charts
+
+- **Owner rule:** always cite sources; put clarifications and extra notes in a tooltip or popover. Now built in:
+  - Every figure has a visible source line.
+  - ⓘ buttons open a note with its sources and the date checked, using the native Popover API. Notes work without JavaScript and close with Esc.
+  - "Unconfirmed" tags are buttons that explain why, with a "Help confirm this" link to a new GitHub issue.
+  - The build fails if any source has no URL.
+- **Data fixes from source checks:**
+  - RA 9020 was approved 5 March 2001, not 5 February.
+  - LGC Sec. 457(a) does not use the term "ex officio", so the wording now follows the law.
+  - Office and service descriptions are trimmed to what the city site actually lists.
+  - Removed claims that had no source.
+- **Charts** (hand-written HTML/SVG, no library), following the dataviz method:
+  - Segmented bars for income and spending share.
+  - Ranked bars inside real tables.
+  - Population line, 1990–2024, spaced by census date, with a table toggle.
+  - CMCI rank meters.
+  - Tooltips on hover and keyboard focus.
+  - Palette: BetterGov blue `#0066eb`, then orange, aqua, yellow and pink. Validated with the dataviz script: light CVD ΔE 11.8, dark ΔE 11.1. Light-mode slots are below 3:1, so legends, labels and tables carry the values.
+- **Survey of Better LGU portals** (89 are 🟢 Active):
+  - None of the portals checked had accessible charts: Legazpi and Iriga use bare `<canvas>`, and BetterLB uses Recharts with only aria regions.
+  - Worth adopting later: Iriga's citation badge and "open gap" notice (done in our own way), Legazpi's multi-year SRE finance page and Flood Control Watch, BetterLB's legislative tracker, San Fernando's per-page data readiness matrix, and a Filipino/Bikol toggle.
+  - Closest neighbours: betterlegazpi.org (static HTML, Albay) and the Albay transparency portal (github.com/Pseudoman21/albay-transparency-portal), which lists Tabaco.
+- **Salary grades corrected (official cross-check):** DBM's Index of Occupational Services puts component-city positions at Mayor SG 30, Vice Mayor I SG 26, SP Member I SG 25 and Department Head I SG 25. The SG 28/27/26 used before apply to highly urbanized cities. The table now shows EO 64 national step-1 rates for 2025–2027 (checked against the lawphil text) and our calculation of the 90%/85% rates under EO 64 Section 4.
+- **Officials cross-check:** Bongao was Albay *Vice Governor* (acting governor Oct 2024, governor Apr–Jun 2025), not vice mayor at that time; fixed. Liga president Rogelio Burce III (city post 30 Sep 2026). 11 department heads added from city pages; City Treasurer page is still a placeholder. Rosal note now cites the COMELEC 2nd Division COC cancellation (21 Oct 2025); no en banc/SC ruling found. Council vote chart from Rappler (unofficial, 100% precincts). SK Federation president and the 47 Punong Barangays remain unpublished.
+- **Home banner:** centered "Welcome to BetterTabaco.org" hero in the style of other Better LGU portals.
+- **Multi-year finance — done via DBM BESF:** Tables F.13/F.14/F.15 (BLGF SRE data) list Tabaco by name. Rows read by coordinates and spot-checked: 2019, 2021–2025 actuals; 2026–2027 projections. FY2024 matches. 2020 (BESF2022 F.13) is a scanned image — still missing. FY2025 actual: income ₱1,143.12M, local ₱186.63M, NTA ₱953.32M, spending ₱830.87M.
+- **Cross-check results (5 Dec 2026):** income class 3rd since 2025 (DOF DO 074-2024); voters 89,304 confirmed by COMELEC (turnout 79,590, 89.12%); land area 117.14 km² (DBM IRA 2014); households 31,415 (2020, PSA via Wikidata); poverty 22.3% still flagged (PSA blocks automated access); COA 88-lots finding is from the CY2023 audit; PSGC codes added for all 47 barangays; PhilSys link now psa.gov.ph/philsys; Ziga hospital numbers remain third-party only.
+- **From tabacocity.com.ph (WordPress API crawl):** City Hall trunk line (052) 732-7527 (Citizen’s Charter portal); 12 evacuation centers; Mayon Alert Level 3 advisory (1 Dec 2026); EOs posted by year; 748 BAC posts by type; 10 attractions; office Facebook pages. Still not online: appropriation ordinances 2025–2027, CDP/CLUP/AIP, ordinances (repository shows 0), punong barangays, SK Federation president. Procurement award amounts sit inside PDFs (possible future work: parse notices of award).
+- **Multi-year finance — remaining:**
+  - BLGF SRE spreadsheets still block automated downloads; a manual download would fill 2020.
+  - The BetterGov Budget API (budget.bettergov.ph) has GAA lines that mention "Tabaco", but name matching catches multi-town roads and NEA lines. They are not charted as city money.
+
+## 2026-12-04 — First version
+
+Built the first version: a static site with no dependencies, rendered from `src/data.mjs` by `build.mjs`. It follows BetterGov.ph / Kapwa tokens and the Kusa approach (progressive enhancement, subtle motion, reduced-motion safe). All data was checked on 4 Dec 2026 against the sources linked on `/about/#sources`.
+
+### Open questions (need a public source or an owner decision)
+
+- **Ex-officio council members:** the Liga ng mga Barangay (ABC) President and the SK Federation President are not published.
+- **Punong Barangays:** the 47 Punong Barangays elected in the 2023 BSKE are not listed. RA 12326 moved the next BSKE to November 2028; confirm the signing date in the Official Gazette.
+- **Department heads:** names are not published on tabacocity.com.ph.
+- **City Hall:** no trunk line found, and no official city-government Facebook page found (only the Mayor's page and the Tourism page).
+- **Barangay data:** PSGC codes, urban/rural classification and 2024 POPCEN counts per barangay. psa.gov.ph blocked automated fetches.
+- **Income class:** was Tabaco reclassified from 4th to 3rd class in 2025 (DOF DO 074-2024)? This decides which salary column applies. Also unknown: which SSL VI schedule the Sangguniang Panlungsod adopted.
+- **Budget:** the 2025 and 2026 appropriation ordinances and the per-city NTA for 2025–2027 are not online. The 2027 budget is under SP deliberation (city news, 4 Dec 2026).
+- **Governor:** Noel Rosal is marked unconfirmed while eligibility questions remain open.
+- **Unconfirmed figures:** poverty incidence 22.3% (2023) is from Wikipedia only and should be confirmed on PSA OpenStat. The hospital phone number is from a third-party directory.
+- **Conflicting figures:**
+  - Registered voters: 89,304 (Rappler, used on the site) vs 80,465 (Wikipedia).
+  - Land area: 117.14 km² (PhilAtlas, used on the site) vs 117.45 km² (PSA 2015 via Wikipedia).
+- **Directory listing:** add BetterTabaco to the BetterLGU directory (PR to `jmacj/better-lgu-directory`, status 🔵 Planned or 🟡 Work in Progress). This is public, so it is left for the owner to decide.
+
+### Ideas, not started
+
+- Filipino and Central Bikol versions.
+- Recently passed ordinances, once the city publishes them (its counter currently shows 0).
+- A barangay map using a self-hosted, lazy-loaded SVG (no tile server).
