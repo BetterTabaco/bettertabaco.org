@@ -47,6 +47,9 @@ const arcD = k => 'M' + ARCS[k].map(P).map(([x, y]) => `${f(x)} ${f(y)}`).join('
 const INNER = [...use].filter(([, n]) => n > 1).map(([k]) => arcD(k)).join('');
 const EDGE = [...use].filter(([, n]) => n === 1).map(([k]) => arcD(k)).join('');
 
+// Neighbouring land (Bicol's provinces, clipped and simplified by make-map.mjs), drawn as one shape.
+const LAND = (TOPO.land || []).map(r => 'M' + r.map(P).map(([x, y]) => `${f(x)} ${f(y)}`).join('L') + 'Z').join('');
+
 export const MAP_SOURCE = TOPO.source;
 export const MAP_NAMES = OBJ.geometries.map(g => g.properties.adm4_en);
 
@@ -80,6 +83,7 @@ export const mapSvg = ({ id, brgys, mode = 'barangays', highlight = [], title })
 <figcaption><span class="viz-t" id="${id}-t">${esc(title)}</span></figcaption>
 <a class="skip-map" href="#${id}-after">Skip the map</a>
 <svg viewBox="0 0 ${W} ${H}" role="group" aria-labelledby="${id}-t">
+<path class="land" d="${LAND}" aria-hidden="true"/>
 <g class="brgys">${shapes}</g>
 <path class="inner" d="${INNER}" aria-hidden="true"/><path class="edge" d="${EDGE}" aria-hidden="true"/>
 ${hazard}

@@ -19,10 +19,11 @@
   - Shades Oson, Mariroc, Comon, Magapo and Buang (PHIVOLCS, June 2023).
   - Draws a dashed 6-km ring around the summit (13.2567° N, 123.685° E, from Wikipedia; it matches where Tabaco's official boundary meets the crater).
   - The caption says only part of each barangay is inside and the map is approximate.
-- **Background is neutral, not blue,** because the data has no coastline and the land west of Tabaco belongs to other towns.
+- **Surrounding land:** neighbouring towns are drawn as one plain landmass (Bicol's provinces from the same release, clipped to the map frame and simplified, about 8 KB), so the sea can be blue and the coast reads naturally. Only Tabaco's barangays are clickable.
 - **Accessibility:**
   - The smallest poblacion shapes are under 24 px. WCAG 2.5.8 exempts map shapes because their size is essential, and every barangay is also a full-size row in the table. `check:a11y` skips them on that basis.
   - Possible later: a zoomed inset of the town proper.
+- **Note button:** the "i" is redrawn as a clearer lowercase i (smaller dot set higher, a wider gap, a flag on the stem). The old one blurred into a capital I at text size.
 
 ## 2026-12-05 — Tourism page
 

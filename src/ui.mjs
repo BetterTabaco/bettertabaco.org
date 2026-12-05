@@ -38,7 +38,7 @@ const popover = (id, title, body, keys, kind) => {
 };
 // A small ⓘ button beside a label.
 // A drawn "i", centred in the circle (font glyphs sit off-centre).
-export const QI = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="4.6" r="1.35"/><rect x="6.9" y="6.9" width="2.2" height="5.8" rx="1.1"/></svg>';
+export const QI = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8.6" cy="3.4" r="1.45"/><path d="M5.9 7.1h3.8v5.6a.9.9 0 0 1-.9.9h-.6a.9.9 0 0 1-.9-.9V8.6h-.7a.75.75 0 0 1 0-1.5z"/></svg>';
 export const note = (title, text, keys = []) => {
   const id = 'n' + (++NID);
   return `⁠<button type="button" class="q" popovertarget="${id}" aria-label="More about ${esc(title)}">${QI}</button>` + popover(id, title, esc(text), keys);

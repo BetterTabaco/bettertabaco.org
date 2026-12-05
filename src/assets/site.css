@@ -275,13 +275,13 @@ dl.facts dd{margin:0}
 
 /* Popover notes: ⓘ buttons and "Unconfirmed" tags open a note with its sources */
 .q{position:relative;display:inline-grid;place-items:center;box-sizing:border-box;width:.85em;height:.85em;min-width:14px;min-height:14px;margin:0 0 0 .3em;padding:0;vertical-align:.02em;border:1.5px solid var(--color-primary-500);border-radius:50%;background:var(--surface);color:var(--color-primary-600);line-height:0;cursor:pointer;transition:background .2s,color .2s}
-.q svg{width:66%;height:66%;fill:currentColor}
+.q svg{width:74%;height:74%;fill:currentColor}
 .nb{white-space:nowrap}
 .q::after{content:"";position:absolute;inset:-8px}
 .q:hover,.q[aria-expanded=true]{background:var(--color-primary-500);color:light-dark(#fff,#0c1b33)}
 .hero .q{border-color:#fff;color:#fff;background:transparent}
 .q-demo{display:inline-grid;place-items:center;box-sizing:border-box;width:.85em;height:.85em;vertical-align:-.04em;border:1.5px solid currentColor;border-radius:50%;line-height:0}
-.q-demo svg{width:66%;height:66%;fill:currentColor}
+.q-demo svg{width:74%;height:74%;fill:currentColor}
 .tagbtn{border:0;margin-left:8px;vertical-align:middle;cursor:pointer;font-family:inherit;min-height:24px;transition:filter .2s}
 .tagbtn:hover{filter:brightness(.95)}
 .tagbtn span{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;background:var(--color-warning-800);color:var(--color-warning-50);font-size:10px;margin-left:2px}
@@ -548,7 +548,8 @@ a.svc-card:hover{border-color:var(--color-primary-500);box-shadow:var(--shadow);
 /* Barangay map (inline SVG from src/map.mjs) */
 .map{margin:0;position:relative}
 .map figcaption{margin-bottom:8px}
-.map svg{display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:12px;background:var(--page-2)}
+.map svg{display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:12px;background:light-dark(#dcebf7,#0b2547)}
+.map .land{fill:light-dark(#e9e6dd,#161c25);stroke:light-dark(#e9e6dd,#161c25);stroke-width:1;stroke-linejoin:round}
 .map .brgys path{fill:light-dark(#fdfdfb,#1c2738);transition:fill .15s}
 .map .brgys a:hover path,.map .brgys a:focus-visible path{fill:var(--color-primary-200)}
 .map .brgys a:focus-visible{outline:none}
