@@ -1,66 +1,197 @@
 # BetterTabaco
 
-A volunteer-run, open-source guide to **Tabaco City, Albay**: city services, emergency hotlines, elected officials and their salaries, the 47 barangays, the city budget and city statistics, all from public records.
+A volunteer-run, open-source guide to **Tabaco City, Albay, Philippines**. It puts the city's public information in one easy, sourced place: services, emergency hotlines, officials and their salaries, the 47 barangays, the budget, procurement, local laws, Mayon Volcano and typhoon warnings, and city statistics.
 
-Domain: [bettertabaco.org](https://bettertabaco.org)
+- **Website:** [bettertabaco.org](https://bettertabaco.org)
+- **Want to help?** Read [CONTRIBUTING.md](CONTRIBUTING.md). You don't need to code: a link to a public source is often enough.
+- **Open questions and history of decisions:** [DEVLOG.md](DEVLOG.md)
 
-> **Not an official government website.** BetterTabaco is not run by, affiliated with or endorsed by the City Government of Tabaco. Official site: [tabacocity.com.ph](https://tabacocity.com.ph/).
+> **Not an official government website.** BetterTabaco is not run by, affiliated with or endorsed by the City Government of Tabaco. For official notices and transactions, use [tabacocity.com.ph](https://tabacocity.com.ph/).
 
-Part of the [BetterGov.ph](https://bettergov.ph/) volunteer movement; follows the [Better LGU guide](https://lgu.bettergov.ph/guide).
+BetterTabaco is part of the [BetterGov.ph](https://bettergov.ph/) volunteer movement and follows the [Better LGU guide](https://lgu.bettergov.ph/guide).
 
-## Pages
+---
+
+## Contents
+
+- [Principles](#principles)
+- [What's on the site](#whats-on-the-site)
+- [Quick start](#quick-start)
+- [How the project is organised](#how-the-project-is-organised)
+- [How data works](#how-data-works)
+- [Common tasks](#common-tasks)
+- [Design and layout](#design-and-layout)
+- [Quality standards](#quality-standards)
+- [Deploy](#deploy)
+- [Known gaps](#known-gaps)
+- [License](#license)
+
+## Principles
+
+These rules decide what goes on the site. Every change is reviewed against them.
+
+1. **Every fact cites a public source.** Each figure shows a source line with a working link. The build fails if a source has no URL.
+2. **No guessing.** If we can't find something in a public record, we leave it out and list it as a gap so readers can help. Items found in only one place, or where sources disagree, are tagged **Unconfirmed** with the reason.
+3. **Clarifications go in notes, not in the main text.** Caveats, conflicting figures and how a number was calculated go in a popover note (the ⓘ button).
+4. **Always say it's unofficial.** The "Unofficial" bar and the footer disclaimer stay on every page.
+5. **Point to the source of truth.** For anything live or binding (alert levels, typhoon signals, permits, payments), link to the official office or agency.
+6. **Simple to run, light to load.** No framework, no runtime dependencies, no third-party requests, no tracking.
+7. **Usable by everyone.** WCAG 2.2 AA, works on a basic phone, works without JavaScript.
+
+## What's on the site
 
 | Path | What it holds |
 |---|---|
-| `/` | Welcome hero with Find a Service, Popular Services, Tabaco at a Glance, Map/Weather/Mayon, Latest Updates (official channels), City Leadership, Contact Information |
+| `/` | "Welcome to BetterTabaco.org" hero with Find a Service, Popular Services, Tabaco at a Glance, Map/Weather/Mayon, Latest Updates (links to official channels), Brief History, Follow the Public Money, City Leadership, Contact Information |
 | `/services/` | City services by category, with office, phone and online link |
-| `/contact/` | Emergency, health, utilities, national hotlines; City Hall office directory |
-| `/government/` | Mayor, Vice Mayor, City Council 2025–2028, district and province; salaries by salary grade (EO 64) |
-| `/barangays/` | All 47 barangays, 2020 population, sortable and searchable |
-| `/budget/` | FY 2024 income and spending (DBM/BLGF), COA findings, what is not yet published |
-| `/statistics/` | Population, households, area, voters, poverty, CMCI ranking, profile |
-| `/hazards/` | Mayon alert levels (PHIVOLCS), typhoon wind signals (PAGASA), evacuation centers, live-update links |
-| `/procurement/` | Searchable table of every Bids & Awards post (748), approved budgets from titles, most frequent awardees |
+| `/contact/` | Emergency, health, utility and national hotlines; City Hall office directory |
+| `/government/` | Mayor, Vice Mayor, City Council 2025–2028, department heads; salaries by salary grade (EO 64) |
 | `/legislative/` | Sangguniang Panlungsod, executive orders by year, where to find ordinances |
-| `/faq/`, `/terms/`, `/sitemap/` | Help, terms of use, page list |
-| `/fil/`, `/bcl/` | Home page in Filipino and Central Bikol (draft translations, strings in `src/i18n.mjs`) |
-| `/about/` | Disclaimer, gaps to fill, sources, privacy, accessibility, funding, license |
+| `/barangays/` | All 47 barangays with 2020 population and PSGC code, sortable and searchable |
+| `/statistics/` | Population, households, area, voters, poverty, competitiveness (CMCI), profile, brief history |
+| `/budget/` | Income and spending 2019–2027 (DBM/BLGF), audit (COA) findings, what is not yet published |
+| `/procurement/` | Searchable table of every Bids & Awards post on the city's website, approved budgets, most frequent awardees |
+| `/hazards/` | Mayon alert levels (PHIVOLCS), typhoon wind signals (PAGASA), evacuation centers, live-update links |
+| `/about/` | Disclaimer, gaps to fill, all sources, privacy, accessibility, funding, license |
+| `/faq/`, `/terms/`, `/sitemap/` | Help, terms of use, list of pages |
+| `/fil/`, `/bcl/` | Home page in Filipino and Central Bikol (draft translations) |
 
-## Layout
+## Quick start
 
-The home page and site chrome follow the format most Better LGU portals share (the BetterSolano template, also used by BetterLegazpi, BetterMarikina and BetterLasPiñas): red hotline bar, sticky header (Home · Services · Government · Barangays · Statistics · Transparency · Contact), blue “Welcome to BetterTabaco.org” hero with a Find a Service box, and a dark footer with Quick Links, Resources and Get Involved. We keep a visible “Unofficial” utility bar because the template has none.
-
-## How it works
-
-- **No framework, no dependencies.** `node build.mjs` renders every page from `src/data.mjs` into plain HTML in `dist/`. Node 18 or newer.
-- **Citations:** every figure shows a source line. Clarifications go in popover notes (ⓘ), and unconfirmed items carry a tag that explains why. Helpers are in `src/ui.mjs`: `cite()`, `note()`, `term()` and `unconfirmed()`. Plain-language terms with sources live in `TERMS` in `src/data.mjs`.
-- **Charts** (`src/ui.mjs`): segmented bars, ranked-bar tables, a date-spaced line chart and rank meters. They use plain HTML/SVG with no library, show their values in text with a table view, have hover and focus tooltips, and use a palette validated for colour blindness in light and dark mode.
-- **All data lives in `src/data.mjs`.** Every figure has a source. Anything unconfirmed has `check: "<why>"`, which shows as an "Unconfirmed" tag that explains the reason. Never fill a gap with a guess: add it to `GAPS` instead.
-- **Design:** token names and colours follow BetterGov.ph's Tailwind v4 `@theme` and the [Kapwa](https://github.com/bettergovph/kapwa) design system (CC0), so they can move into Tailwind unchanged. Figtree is self-hosted (SIL OFL).
-- **Motion** (`src/assets/site.js`): reveal on scroll, count-up numbers, bar growth, page cross-fades (View Transitions). It is small and stops entirely under `prefers-reduced-motion`. The hero glow pauses when off screen.
-- **Performance:** home page is about 33 KB gzipped including the font. No images, no third-party requests. The search index (`/search.json`) loads only when you focus the search box. Assets are content-hashed and cached for a year.
-- **Accessibility (WCAG 2.2 AA):** skip link, landmarks, labelled tables with sortable headers announced via `aria-sort`, combobox search with keyboard support, 44 px targets, visible focus, contrast checked in light and dark mode, works without JavaScript, prints cleanly, no sideways scrolling at 320 px.
-- **Privacy:** no cookies, analytics or forms. One `localStorage` key (`mode`) for the colour mode you pick.
-
-## Refreshing procurement data
-
-`node scripts/fetch-bac.mjs` pulls the city's Bids & Awards posts from its WordPress API into `src/bac.json` (commit the result). The build itself never fetches. Award amounts aren't included because the notice-of-award PDFs are scanned images.
-
-## Develop
+You need [Node.js](https://nodejs.org/) 18 or newer. Python 3 is used only by `npm run dev` to serve the files locally. There is nothing to install: no `npm install` step.
 
 ```sh
-npm run build      # writes dist/
-npm run dev        # build, then serve dist/ on http://127.0.0.1:8790
+git clone https://github.com/juuerlrsr/BetterTabaco.git
+cd BetterTabaco
+npm run dev        # builds into dist/ and serves it at http://127.0.0.1:8790
 ```
+
+Other commands:
+
+```sh
+npm run build                 # build only (writes dist/)
+node scripts/fetch-bac.mjs    # refresh procurement data from the city's website (see below)
+```
+
+After you edit anything in `src/` or `build.mjs`, run `npm run build` again and reload the page.
+
+## How the project is organised
+
+```
+build.mjs              Renders every page to plain HTML in dist/. Page templates live here.
+src/data.mjs           ALL facts and their sources. Most contributions only touch this file.
+src/bac.json           Procurement posts, generated by scripts/fetch-bac.mjs. Don't edit by hand.
+src/i18n.mjs           Filipino (fil) and Central Bikol (bcl) strings for the home page and menus.
+src/ui.mjs             Helpers: cite(), note(), term(), unconfirmed(), charts and tables.
+src/icons.mjs          Inline SVG icons, the logo mark and the main menu (NAV).
+src/assets/site.css    All styles (design tokens at the top).
+src/assets/site.js     Small progressive enhancements: search, table filter and sort, popovers, motion.
+src/assets/fonts/      Figtree font (self-hosted) and its license.
+scripts/fetch-bac.mjs  Pulls Bids & Awards posts from tabacocity.com.ph into src/bac.json.
+dist/                  Build output. Not committed; generated by `npm run build`.
+DEVLOG.md              Dated log of changes, decisions and open questions.
+CONTRIBUTING.md        How to report, fix and propose changes.
+```
+
+## How data works
+
+Every fact lives in `src/data.mjs`, the single source of truth. Pages never hard-code a figure that isn't backed by a source there.
+
+**1. Sources (`SRC`).** Each source has a short key, a name and a URL:
+
+```js
+export const SRC = {
+  philatlas: { name: 'PhilAtlas — Tabaco (from PSA census data)', url: 'https://www.philatlas.com/luzon/r05/albay/tabaco.html' },
+  // ...
+};
+```
+
+**2. Facts point to sources by key.** Optional fields add context:
+
+```js
+{ label: 'Land area', n: 117.14, suf: ' km²', dec: 2,
+  src: ['dbmIra14', 'philatlas'],                 // required: one or more SRC keys
+  info: 'DBM and PhilAtlas both give 117.14 km²…', // optional: popover note
+  check: 'Only one source found…' }               // optional: marks it Unconfirmed, with the reason
+```
+
+**3. Gaps (`GAPS`).** These are things we looked for and could not find. They appear on the home and About pages so readers can help fill them.
+
+**4. Latest advisory (`ADVISORY`).** The last city hazard advisory we saw, shown on Home, Contact and Hazards. It is not live, and the pages say so.
+
+**5. Last checked (`CHECKED`).** This is the date facts were last verified. It shows in the footer and in notes, so update it when you re-check.
+
+**6. Generated data.** `src/bac.json` comes from the city's WordPress API via `scripts/fetch-bac.mjs`. The build itself never downloads anything, so builds are repeatable and work offline.
+
+## Common tasks
+
+| I want to… | Do this |
+|---|---|
+| Fix a wrong number, name or phone | Edit it in `src/data.mjs`, add or update the source in `SRC`, run `npm run build`, open a pull request |
+| Add a missing official | Add them to `OFFICIALS` or `HEADS` with a `src`; remove the matching line from `GAPS` |
+| Add a service | Add an entry to `SERVICES` (`cat`, `icon`, `title`, `office`, plus `url` or `phone`). The Services page cites the city site and e-Citizen's Charter once for all entries; add `src` if your source is different |
+| Explain a term in plain language | Add it to `TERMS`, then use `term('key')` in `build.mjs` |
+| Refresh procurement data | `node scripts/fetch-bac.mjs`, check the counts it prints, commit `src/bac.json` |
+| Update the Mayon advisory | Edit `ADVISORY` in `src/data.mjs` (title, date, level, url). Home, Contact and Hazards all update |
+| Improve a translation | Edit `src/i18n.mjs`; keys are the English text, values the translation |
+| Add a page | Write a function in `build.mjs`, add it to `PAGES`, and add it to `NAV` in `src/icons.mjs` if it belongs in the menu |
+| Change styles | Edit `src/assets/site.css`; reuse the tokens at the top instead of new colours |
+
+The step-by-step version, with how to open issues and pull requests, is in [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Design and layout
+
+- **Better LGU format.** The site chrome and home page follow the layout most Better LGU portals share: the BetterSolano template, also used by BetterLegazpi, BetterMarikina and BetterLasPiñas.
+  - A red hotline bar, a sticky header, and a blue "Welcome to BetterTabaco.org" hero with a Find a Service box.
+  - The same order of home sections.
+  - A dark footer with Quick Links, Resources and Get Involved.
+- **What we kept from our own design:** a visible "Unofficial" bar, citations and notes everywhere, and no embeds. We link to PAGASA, PHIVOLCS and maps instead, so pages make no third-party requests.
+- **Tokens:** names and colours follow BetterGov.ph's Tailwind v4 `@theme` and the [Kapwa](https://github.com/bettergovph/kapwa) design system (CC0), so they can move into Tailwind unchanged. The Figtree font is self-hosted (SIL OFL).
+- **Charts** are plain HTML/SVG with no library. They show values as text, can switch to a table, have tooltips on hover and keyboard focus, and use a palette checked for colour blindness in light and dark mode.
+- **Languages:** EN · FIL · BCL switch in the top bar. Only the home page and menus are translated so far, and the translations are drafts that still need review by native speakers.
+
+## Quality standards
+
+Check these before you open a pull request. The [pull request template](.github/pull_request_template.md) has the same list as a checklist.
+
+- **Sources:** every new or changed fact has a `src` with a working public link.
+- **Accessibility (WCAG 2.2 AA):**
+  - landmarks and a skip link
+  - labelled tables with sortable headers
+  - a keyboard-friendly search
+  - 44 px touch targets and visible focus
+  - contrast checked in light and dark mode
+  - everything works without JavaScript and prints cleanly
+- **Mobile:** no sideways scrolling at 320–360 px wide.
+- **Performance:** the home page is about 42 KB gzipped including the font, with no images and no third-party requests. Assets are content-hashed and cached for a year.
+- **Privacy:** no cookies, analytics or forms. The only thing stored is the colour mode you pick (`localStorage` key `mode`).
+- **Motion:** small, and fully off under `prefers-reduced-motion`.
 
 ## Deploy
 
-Cloudflare Pages or Netlify: build command `node build.mjs`, output directory `dist`. Security headers (strict CSP with the one inline script allowed by hash) and cache rules are generated into `dist/_headers`.
+The site is static, so any static host works. For Cloudflare Pages or Netlify:
 
-## Contributing
+- **Build command:** `node build.mjs`
+- **Output directory:** `dist`
+- **Node version:** 18 or newer
 
-Corrections need a public source. Open an issue with the link, or edit `src/data.mjs` and open a pull request. Open questions are in [DEVLOG.md](DEVLOG.md).
+The build writes `dist/_headers`: security headers (a strict Content Security Policy that allows the one inline script by hash) and cache rules. Hosts that don't read `_headers` need the same headers set in their own config.
+
+## Known gaps
+
+These are the main things that are missing. Each is either an issue or listed in `GAPS` in `src/data.mjs`:
+
+- 2020 income and spending (the DBM table is a scanned image)
+- the approved 2025–2027 city budgets
+- names of the 47 Punong Barangays and the SK Federation President
+- award amounts on the procurement page (the notice-of-award PDFs are scanned images)
+- an official go-bag checklist on the Hazards page
+- native-speaker review of the Filipino and Bikol pages
+
+See the [open issues](https://github.com/juuerlrsr/BetterTabaco/issues) and [DEVLOG.md](DEVLOG.md).
 
 ## License
 
-Code: [MIT](LICENSE). Data belongs to its public sources, listed on `/about/#sources`. Figtree font: SIL Open Font License (`src/assets/fonts/OFL.txt`).
+- **Code:** [MIT](LICENSE).
+- **Data:** belongs to its public sources, which are cited on every page and listed at `/about/#sources`. When you reuse a fact, credit its original source.
+- **Figtree font:** SIL Open Font License (`src/assets/fonts/OFL.txt`).

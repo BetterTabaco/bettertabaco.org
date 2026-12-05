@@ -167,7 +167,7 @@ ${cite(['proc973', 'philatlas', 'do074', 'dbmIra14'])}
 <li><a class="svc-card" href="/hazards/#mayon"><span class="ico-box">${ico('mountain')}</span><span><b>${L(`Mayon alert levels`)}</b><small>What each PHIVOLCS level means and what to do</small></span></a></li>
 <li><a class="svc-card" href="/hazards/#evac"><span class="ico-box">${ico('alert')}</span><span><b>${L(`Evacuation centers`)}</b><small>${D.EVAC.length} city evacuation centers listed by CDRRMO</small></span></a></li>
 </ul>
-<p class="advisory">${ico('info')}<span>Last city advisory we saw (checked ${dateLong(D.CHECKED)}): <a href="https://tabacocity.com.ph/advisories/" rel="noopener">Mayon Volcano, Alert Level 3, posted 1 December 2026</a>. Alert levels change. Always confirm the current level with <a href="https://www.phivolcs.dost.gov.ph/" rel="noopener">PHIVOLCS</a>.</span></p>
+<p class="advisory">${ico('info')}<span>Last city advisory we saw (checked ${dateLong(D.CHECKED)}): <a href="${D.ADVISORY.url}" rel="noopener">${esc(D.ADVISORY.title)}, posted ${dateLong(D.ADVISORY.date)}</a>. Alert levels change. Always confirm the current level with <a href="https://www.phivolcs.dost.gov.ph/" rel="noopener">PHIVOLCS</a>.</span></p>
 </div></section>
 
 <section class="sec alt" aria-labelledby="upd-h"><div class="wrap">
@@ -240,10 +240,10 @@ ${group('Emergency &amp; rescue', D.HOTLINES.emergency, 'emergency')}
 <section aria-labelledby="hazard" class="note info" style="margin:-8px 0 40px;display:block"><h2 id="hazard" style="font-size:1.15rem;margin-bottom:6px">Mayon Volcano, typhoons and floods</h2>
 <p>For volcano, weather and typhoon alerts, go straight to the official sources:</p>
 <ul class="chips" style="margin:10px 0 0"><li><a href="https://www.phivolcs.dost.gov.ph/" rel="noopener">PHIVOLCS volcano bulletins</a></li><li><a href="https://www.pagasa.dost.gov.ph/" rel="noopener">PAGASA weather &amp; typhoons</a></li><li><a href="https://tabacocity.com.ph/advisories/" rel="noopener">City advisories</a></li></ul>
-<p style="margin-top:14px"><strong>Latest city advisory (1 December 2026):</strong> <a href="https://tabacocity.com.ph/?tabaco_advisory=mayon-volcano-alert-level-3" rel="noopener">Mayon Volcano, Alert Level 3</a>. Alert levels change; always check PHIVOLCS for the current one.</p>
+<p style="margin-top:14px"><strong>Latest city advisory we saw:</strong> <a href="${D.ADVISORY.url}" rel="noopener">${esc(D.ADVISORY.title)}, posted ${dateLong(D.ADVISORY.date)}</a>. Alert levels change; always check PHIVOLCS for the current one.</p>
 <h3 id="evacuation" style="font-size:1rem;margin:16px 0 6px">City-owned evacuation centers (${D.EVAC.length})</h3>
 <ul class="evac">${D.EVAC.map(e => `<li>${esc(e)}</li>`).join('')}</ul>
-<p class="src" style="margin-top:10px">For rescue or evacuation, call CDRRMO Tabaco above. Source: <a href="https://tabacocity.com.ph/cdrrmo-cdu/" rel="noopener">tabacocity.com.ph — CDRRMO</a>; <a href="https://tabacocity.com.ph/?tabaco_advisory=mayon-volcano-alert-level-3" rel="noopener">city advisory, 1 Dec 2026</a>. Checked ${dateLong(D.CHECKED)}.</p></section>
+<p class="src" style="margin-top:10px">For rescue or evacuation, call CDRRMO Tabaco above. Source: <a href="https://tabacocity.com.ph/cdrrmo-cdu/" rel="noopener">tabacocity.com.ph — CDRRMO</a>; <a href="${D.ADVISORY.url}" rel="noopener">city advisory, ${dateLong(D.ADVISORY.date)}</a>. Checked ${dateLong(D.CHECKED)}.</p></section>
 ${group('Health', D.HOTLINES.health, 'health')}
 ${group('Water &amp; power', D.HOTLINES.utilities, 'utilities')}
 ${group('National hotlines', D.HOTLINES.national, 'national')}
@@ -294,7 +294,7 @@ ${cite(S.src)}</section>
 <p class="prose">Counts from the city’s own website, checked ${dateLong(D.CHECKED)}. The ordinance and resolution repository shows 0 documents so far.</p>
 <div class="two viz-pair">
 <div class="viz-card" data-reveal>${columns({ id: 'eo', title: 'Executive orders posted, by year', sub: 'Orders the Mayor issued that appear on tabacocity.com.ph', points: D.EO_BY_YEAR.map(([x, v]) => ({ x, v })), deltas: false })}${cite(['eoList'])}</div>
-<div class="viz-card" data-reveal>${segBar({ id: 'bac', title: 'Bids & Awards posts by type', sub: `${num(D.BAC_POSTS.reduce((a, [, v]) => a + v, 0))} posts, October 2025 to December 2026`, parts: D.BAC_POSTS.map(([name, v]) => ({ name, v })), fmt: v => num(v) })}${note('About these posts', 'Counted from the city website’s posts feed. October 2025 includes a bulk upload of older notices. Award amounts are mostly inside the PDF notices, so they are not totalled here.', ['bacPosts'])}${cite(['bacPosts'])}</div>
+<div class="viz-card" data-reveal>${segBar({ id: 'bac', title: 'Bids & Awards posts by type', sub: `${num(BAC.posts.length)} posts, ${dateLong(BAC.posts.map(p => p.d).sort()[0])} to ${dateLong(BAC.posts.map(p => p.d).sort().at(-1))}`, parts: ['Notice of award', 'Request for quotation', 'Invitation to bid', 'Notice to proceed', 'Other'].map(name => ({ name, v: BAC.posts.filter(p => p.type === name).length })), fmt: v => num(v) })}${note('About these posts', 'Counted from the city website’s posts feed. October 2025 includes a bulk upload of older notices. Award amounts are mostly inside the PDF notices, so they are not totalled here.', ['bacPosts'])}${cite(['bacPosts'])}</div>
 </div></section>
 
 <section aria-labelledby="offices"><h2 id="offices">City offices</h2>
@@ -451,14 +451,14 @@ const about = () => pageHead('About', 'About BetterTabaco', 'A volunteer-run, op
 // ---------- Hazards ----------
 const hazards = () => pageHead('Hazards', 'Mayon, typhoons and evacuation', 'Tabaco sits at the foot of Mayon Volcano and faces the Pacific typhoon belt. This page explains the official warning levels. For the <strong>current</strong> level, always check PHIVOLCS, PAGASA and CDRRMO Tabaco.') +
 `<div class="sec"><div class="wrap">
-<div class="note warn" style="margin-bottom:28px">${ico('alert')}<p><strong>In an emergency, call CDRRMO Tabaco at <a href="tel:${tel(em('CDRRMO'))}">${esc(em('CDRRMO'))}</a> or 911.</strong> Last city advisory we saw (checked ${dateLong(D.CHECKED)}): <a href="https://tabacocity.com.ph/advisories/" rel="noopener">Mayon Volcano, Alert Level 3, posted 1 December 2026</a>. Levels change; this page does not update itself.</p></div>
+<div class="note warn" style="margin-bottom:28px">${ico('alert')}<p><strong>In an emergency, call CDRRMO Tabaco at <a href="tel:${tel(em('CDRRMO'))}">${esc(em('CDRRMO'))}</a> or 911.</strong> Last city advisory we saw (checked ${dateLong(D.CHECKED)}): <a href="${D.ADVISORY.url}" rel="noopener">${esc(D.ADVISORY.title)}, posted ${dateLong(D.ADVISORY.date)}</a>. Levels change; this page does not update itself.</p></div>
 <nav aria-label="On this page"><ul class="chips"><li><a href="#mayon">Mayon alert levels</a></li><li><a href="#typhoon">Typhoon wind signals</a></li><li><a href="#evac">Evacuation centers</a></li><li><a href="#live">Live updates</a></li></ul></nav>
 
 <section aria-labelledby="mayon" style="margin-bottom:48px"><h2 id="mayon">Mayon Volcano alert levels</h2>
 <p class="prose">PHIVOLCS raises or lowers the alert level as the volcano changes. The <strong>6-km Permanent Danger Zone</strong> around the crater is closed to the public at every level.</p>
 <div class="tbl-wrap"><table class="tbl alert-tbl"><caption class="sr">PHIVOLCS alert levels for Mayon Volcano</caption>
 <thead><tr><th scope="col">Level</th><th scope="col">What it means</th><th scope="col">What to do</th></tr></thead>
-<tbody>${D.ALERT_LEVELS.map(a => `<tr${a.n === 3 ? ' class="now"' : ''}><th scope="row"><span class="lvl lvl-${a.n}">${a.n}</span> ${esc(a.name)}</th><td>${esc(a.means)}</td><td>${esc(a.act)}</td></tr>`).join('')}</tbody></table></div>
+<tbody>${D.ALERT_LEVELS.map(a => `<tr${a.n === D.ADVISORY.level ? ' class="now"' : ''}><th scope="row"><span class="lvl lvl-${a.n}">${a.n}</span> ${esc(a.name)}</th><td>${esc(a.means)}</td><td>${esc(a.act)}</td></tr>`).join('')}</tbody></table></div>
 ${cite(['phivolcsAlert'])}<p class="src">Paraphrased from PHIVOLCS. The highlighted row is the level in the last city advisory we saw, not a live reading.</p></section>
 
 <section aria-labelledby="typhoon" style="margin-bottom:48px"><h2 id="typhoon">Typhoon wind signals</h2>

@@ -1,5 +1,19 @@
 # DEVLOG
 
+## 2026-12-05 — Contributor docs
+
+- **README** rewritten for newcomers: principles, page list, quick start, project map, how data works, a common-tasks table, quality standards, deploy, known gaps.
+- **CONTRIBUTING.md:**
+  - the source rule (what counts as a source)
+  - no-code ways to help
+  - a "what needs doing" table
+  - how to use issues (templates, labels, claiming work)
+  - pull requests step by step, including editing on github.com
+  - review rules, a maintainer guide (triage, data refresh every 3 months, post-election updates, handover) and conduct
+- **GitHub templates:** issue forms (Data correction, Missing information, Bug or usability, Translation, Idea) and a PR checklist. They use only the repo's existing labels. `home:*` labels are documented as reserved.
+- **Single place for the hazard advisory:** `ADVISORY` in `src/data.mjs` now drives Home, Contact and Hazards, including the highlighted alert-level row.
+- **Fixed:** the procurement chart on `/government/` used stale hand-typed counts (140 RFQs, 88 ITBs). It is now computed from `src/bac.json` (139, 80). Removed `BAC_POSTS` and a duplicate line in `GAPS`.
+
 ## 2026-12-05 — Hazards, procurement, legislative, history, FAQ/terms/sitemap, Filipino & Bikol
 
 - **Hazards (`/hazards/`):** Mayon alert levels 0–5 paraphrased from PHIVOLCS (revised 14 Jan 2018); PAGASA wind signals 1–5 (wind and lead time); 12 evacuation centers; links to live sources. Level 3 is highlighted as “last advisory we saw”, not a live reading.

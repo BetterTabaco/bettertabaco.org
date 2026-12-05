@@ -1,10 +1,15 @@
 // BetterTabaco data. One place for every fact on the site.
-// Rules: every figure has a source; anything we could not confirm is marked `check: true`
-// and shown on the page as "Unconfirmed". Never fill a gap with a guess: leave it out and
-// list it in `gaps` so readers can help.
-// Last checked: 4 December 2026.
+// Rules: every figure has a source (`src: [keys of SRC]`). Clarifications go in `info: '...'`
+// (shown in a popover). Anything we could not confirm gets `check: '<why>'` and shows as an
+// "Unconfirmed" tag. Never fill a gap with a guess: leave it out and add it to GAPS.
+// When you re-check facts, update CHECKED below. See CONTRIBUTING.md.
 
 export const CHECKED = '2026-12-05';
+
+// The latest city advisory about Mayon (or another hazard) that we have seen. Shown on Home,
+// Contact and Hazards. `level` highlights that row in the Mayon alert-level table (null = none).
+// Update all fields when the city posts a new advisory.
+export const ADVISORY = { title: 'Mayon Volcano, Alert Level 3', date: '2026-12-01', level: 3, url: 'https://tabacocity.com.ph/?tabaco_advisory=mayon-volcano-alert-level-3' };
 
 export const SRC = {
   city: { name: 'tabacocity.com.ph (City Government of Tabaco)', url: 'https://tabacocity.com.ph/' },
@@ -394,7 +399,6 @@ export const EVAC = ['Tabaco National High School', 'San Antonio Elementary Scho
 export const EO_BY_YEAR = [['2017', 1], ['2018', 1], ['2019', 1], ['2020', 1], ['2021', 1], ['2022', 94], ['2023', 48], ['2024', 1], ['2025', 0], ['2026', 28]];
 
 // Bids & Awards Committee posts on tabacocity.com.ph, 3 Oct 2025 – 3 Dec 2026, by type.
-export const BAC_POSTS = [['Notices of award', 429], ['Requests for quotation', 140], ['Invitations to bid', 88], ['Notices to proceed', 57], ['Other (bulletins, plans, reports)', 34]];
 
 export const ATTRACTIONS = ['Beauyon Mayon Vulkanik Garden Park', 'Oras Falls', 'Bahay na Bato ni Angela Manalang-Gloria', 'Sagurong Marine Sanctuary', 'Tabak making in Cobo', 'St. John the Baptist Parish Church', 'San Miguel Island', 'Mayon Planetarium', 'Punta Beach', 'Hiraya Manawari Nature Park'];
 
@@ -403,7 +407,6 @@ export const GAPS = [
   'Name of the SK Federation President, who sits in the City Council',
   'Names of the City Treasurer and other department heads whose city pages are still placeholders',
   'Names of the 47 Punong Barangays elected in the October 2023 BSKE',
-  'City department heads (Administrator, Treasurer, Assessor, Health Officer and others)',
   'An official city-government Facebook page (the city site links to the Mayor’s page)',
   'Tabaco’s 2020 income figures (the DBM table for that year is a scanned image)',
   'The 2025, 2026 and 2027 approved city budgets (appropriation ordinances)',

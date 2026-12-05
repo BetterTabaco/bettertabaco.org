@@ -1,0 +1,37 @@
+name: Missing information
+description: You found a source for something the site doesn't have yet (for example, Punong Barangays or a city budget).
+title: "Missing: "
+labels: ["help wanted"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The site lists what we still need at https://bettertabaco.org/about/#help. If you found any of it, or something else useful, in a public record, tell us here.
+  - type: textarea
+    id: what
+    attributes:
+      label: What information did you find?
+      description: Summarise it, or paste the key facts.
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source link
+      placeholder: https://...
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where should it go on the site?
+      placeholder: e.g. /barangays/ or /government/
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I searched the open issues and this isn't already reported.
+          required: true
+        - label: It doesn't include private individuals' personal information.
+          required: true

@@ -1,0 +1,46 @@
+name: Bug or usability problem
+description: Something is broken, hard to read or hard to use (including on a phone or with a screen reader).
+title: "Bug: "
+labels: ["bug"]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      placeholder: https://bettertabaco.org/procurement/
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open the page on a phone
+        2. Tap the search box
+        3. ...
+  - type: input
+    id: device
+    attributes:
+      label: Device and browser
+      placeholder: e.g. Android 14, Chrome; or iPhone 12, Safari; or Windows, NVDA + Firefox
+  - type: dropdown
+    id: a11y
+    attributes:
+      label: Is this an accessibility problem?
+      options:
+        - "No"
+        - "Yes: screen reader"
+        - "Yes: keyboard only"
+        - "Yes: contrast or text size"
+        - "Yes: other"
+  - type: textarea
+    id: shots
+    attributes:
+      label: Screenshot (optional)
+      description: Drag an image here.
