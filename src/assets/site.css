@@ -75,7 +75,7 @@ a:hover{text-decoration-thickness:2px}
 .hotlines .ico{width:1.05em;height:1.05em}
 .hotlines .all{font-weight:800}
 .util-bar{background:var(--page-2);border-bottom:1px solid var(--rule);font-size:13.5px;color:var(--ink-2)}
-.util-bar .wrap{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;justify-content:space-between;padding-top:6px;padding-bottom:6px}
+.util-bar .wrap{max-width:none;padding-inline:16px;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;justify-content:space-between;padding-top:6px;padding-bottom:6px}
 .util-bar b{display:inline-block;background:var(--color-ed-navy-ink);color:#fff;font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;border-radius:3px;margin-right:6px}
 .util-links{display:flex;flex-wrap:wrap;gap:4px 16px}
 .util-links a{display:inline-flex;align-items:center;gap:4px;min-height:32px;font-weight:600}
