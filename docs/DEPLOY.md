@@ -1,5 +1,7 @@
 # Deploying BetterTabaco to Cloudflare Pages
 
+**Live now at https://bettertabaco-org.pages.dev** (Pages project `bettertabaco-org`, first deployed 5 Dec 2026). The custom domain isn't set up yet.
+
 The site is plain static files: `node build.mjs` writes everything to `dist/`. Cloudflare Pages runs that build on every push and serves the result. There's no server, database or secret to manage.
 
 - **Repo:** [BetterTabaco/bettertabaco.org](https://github.com/BetterTabaco/bettertabaco.org)
@@ -17,7 +19,7 @@ You need a Cloudflare account and admin rights on the BetterTabaco GitHub organi
 
    | Setting | Value |
    |---|---|
-   | Project name | `bettertabaco` (the site's free address becomes `bettertabaco.pages.dev`) |
+   | Project name | `bettertabaco-org` (the site's free address is `bettertabaco-org.pages.dev`) |
    | Production branch | `main` |
    | Framework preset | **None** |
    | Build command | `node build.mjs` |
@@ -25,7 +27,8 @@ You need a Cloudflare account and admin rights on the BetterTabaco GitHub organi
    | Root directory | *(leave empty)* |
    | Environment variables | none needed. Node 22 comes from `.node-version`; if a build ever uses the wrong Node, add `NODE_VERSION` = `22`. |
 
-5. Click **Save and Deploy**. When the build log ends with "Success", open the `*.pages.dev` address it shows.
+5. Check that **Build command** and **Build output directory** really are filled in before saving: when they're empty, the project saves but the build never starts ("unable to submit build job"). Fix them later under **Settings → Builds & deployments**.
+6. Click **Save and Deploy**. When the build log ends with "Success", open the `*.pages.dev` address it shows.
 
 ## 2. Custom domain (bettertabaco.org)
 
@@ -72,7 +75,7 @@ All three header names should appear. If none do, the build output directory isn
 ## 5. Everyday use
 
 - **Deploying a change:** open a pull request into `main`, wait for the green **check**, and merge it. Cloudflare deploys within a minute or two.
-- **Previews:** every other branch and pull request gets its own preview address (`<branch>.bettertabaco.pages.dev`), shown in the Pages project under **Deployments**. Previews are public, so don't push anything there you wouldn't publish.
+- **Previews:** every other branch and pull request gets its own preview address (`<branch>.bettertabaco-org.pages.dev`), shown in the Pages project under **Deployments**. Previews are public, so don't push anything there you wouldn't publish.
 - **Rolling back:** in the Pages project, open **Deployments**, find the last good one, then **⋯ → Rollback to this deployment**. It's live at once. Then fix `main` with a normal pull request, because the next merge deploys again.
 - **A failed build** leaves the previous version live; nothing breaks for visitors. Open the failed deployment's build log. Usually `npm run build` fails the same way on your computer, and it stops on mistakes like a citation to a source that doesn't exist.
 

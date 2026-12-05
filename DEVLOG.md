@@ -1,5 +1,15 @@
 # DEVLOG
 
+## 2026-12-05 — Live on Cloudflare Pages
+
+- **https://bettertabaco-org.pages.dev** is live. Pages project `bettertabaco-org`, Git-connected to BetterTabaco/bettertabaco.org; `main` is production, other branches get previews.
+- **First build failed:** the project was created with an empty build command and output folder ("unable to submit build job"). Set to `node build.mjs` and `dist` through the Pages API, then rebuilt `main` (`83b8552`).
+- **Checked live:**
+  - all main pages, the search index, the service worker, manifest, sitemap and robots return 200; `/nope` gets the site's 404 page;
+  - the `_headers` rules are applied (CSP, HSTS, nosniff, referrer and permissions policy; immutable caching for assets; no-cache for sw.js);
+  - in headless Chrome: no script errors, no third-party requests, search, map tools and emergency search work, and the offline worker installs.
+- **Next:** the custom domain bettertabaco.org (needs its DNS on Cloudflare), and keep Web Analytics off (it's off).
+
 ## 2026-12-05 — Deployment guide; loose ends
 
 - **`docs/DEPLOY.md`:** step-by-step Cloudflare Pages setup, the custom domain, the Cloudflare features to keep off (they inject scripts the CSP blocks), live-site checks, previews, rollback and troubleshooting. The README's Deploy section points to it.
