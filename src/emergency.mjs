@@ -8,27 +8,31 @@ export const EMG_PATH = '/emergency/';
 // Everyday words (English, Filipino, Bikol) people may type when searching. Matched against
 // office names; used by the emergency page's own search and by the site search index.
 export const EMG_KW = {
-  '911': 'emergency saklolo tulong help police fire medical ambulance ambulansya',
-  CDRRMO: 'rescue sagip disaster kalamidad flood baha bagyo typhoon earthquake lindol landslide guho evacuation lumikas ambulance',
-  PNP: 'police pulis crime krimen holdap theft nakaw',
-  BFP: 'fire sunog bumbero bombero kalayo',
-  'Coast Guard': 'sea dagat boat bangka drowning nalunod ferry port',
-  'Public Safety': 'traffic trapiko safety accident aksidente',
-  'Red Cross': 'blood dugo first aid ambulance ambulansya',
-  Ziga: 'hospital ospital doctor doktor sick sakit maysakit emergency room ambulance',
-  'City Health': 'health kalusugan clinic sanitation',
-  Water: 'water tubig leak',
-  ALECO: 'power electricity kuryente brownout blackout',
-  'City Hall': 'city hall munisipyo mayor office',
+  '911': 'emergency saklolo tulong tabang tabangi help police fire medical ambulance ambulansya ambulansiya disgrasya',
+  CDRRMO: 'rescue sagip saklolo tabang disaster kalamidad calamidad flood baha lunop bagyo typhoon earthquake lindol linog landslide guho pagguho evacuation lumikas likas bakwit ambulance ambulansya nalumos nalunod',
+  PNP: 'police pulis polis crime krimen holdap holdup hold-up snatcher snatch nakaw nakawan magnanakaw kawat kidnap away riot gulo patay pinatay',
+  BFP: 'fire sunog nasusunog bumbero bombero kalayo',
+  'Coast Guard': 'sea dagat boat bangka barko drowning nalunod nalumos ferry port pantalan',
+  'Public Safety': 'traffic trapiko safety accident aksidente disgrasya bangga nabangga banggaan',
+  'Red Cross': 'blood dugo first aid ambulance ambulansya ambulansiya',
+  Ziga: 'hospital ospital doctor doktor sick sakit maysakit may helang helang emergency room ambulance ambulansya nanganganak manganak buntis injured nasugatan sugat',
+  'City Health': 'health kalusugan clinic sanitation bakuna vaccine kagat bite',
+  Water: 'water tubig leak mayong tubig walang tubig',
+  ALECO: 'power electricity kuryente koryente brownout blackout mayong kuryente walang kuryente',
+  'City Hall': 'city hall munisipyo munisipyo mayor office',
 };
 export const EMG_SECTIONS = {
-  calls: 'call help emergency hotline tawag saklolo',
-  health: 'hospital health ospital kalusugan doctor',
-  mayon: 'mayon volcano bulkan lava ash abo ashfall phivolcs alert level eruption pagputok danger zone',
+  calls: 'call help emergency hotline tawag saklolo tulong tabang',
+  health: 'hospital health ospital kalusugan doctor doktor sakit helang',
+  mayon: 'mayon volcano bulkan lava ash abo ashfall phivolcs alert level eruption pagputok bulkan danger zone lahar',
   typhoon: 'typhoon bagyo signal wind hangin pagasa storm unos',
-  evac: 'evacuation center evacuate lumikas likas paglikas shelter',
+  evac: 'evacuation center evacuate lumikas likas paglikas bakwit shelter',
   utilities: 'power water city hall kuryente tubig brownout',
 };
+
+// Loose spelling for search: Bikol and Filipino spellings vary (polis/pulis, linog/lenog,
+// calamidad/kalamidad, ambulansiya/ambulansya). Apply to both the query and the text.
+export const loose = t => t.replace(/iy/g, 'y').replace(/c([aou])/g, 'k$1').replace(/u/g, 'o').replace(/i/g, 'e');
 const kw = name => Object.entries(EMG_KW).filter(([k]) => name.includes(k)).map(([, v]) => v).join(' ');
 
 const css = `
@@ -221,7 +225,7 @@ export const emergencyPage = ({ D, SRC_LIST, BUILT, JS_URL }) => {
 
 <div class="find" data-find hidden>
 <label for="eq">Search numbers and topics</label>
-<input id="eq" type="search" autocomplete="off" enterkeyhint="search" placeholder="e.g. sunog, baha, hospital, bulkan">
+<input id="eq" type="search" autocomplete="off" enterkeyhint="search" placeholder="e.g. sunog, baha, linog, holdap, ospital">
 <p id="eq-out" class="find-out" aria-live="polite"></p>
 </div>
 
@@ -362,7 +366,8 @@ export const emergencyJs = `(() => {
   // Search: filters cards and sections as you type. Words are matched against each item's text
   // and keywords (English, Filipino, Bikol); every typed word must match. Works offline.
   const box = $('[data-find]'), q = $('#eq'), out = $('#eq-out');
-  const fold = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const loose = ${loose};
+  const fold = t => loose(t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/-/g, ''));
   const secs = [...document.querySelectorAll('[data-sec]')].map(el => {
     const head = fold(el.dataset.k + ' ' + el.querySelector('h2').textContent);
     const items = [...el.querySelectorAll('[data-item]')].map(it => { const t = fold((it.dataset.k || '') + ' ' + it.textContent); return { it, t: t + ' ' + t.replace(/[^0-9]/g, '') }; });
@@ -371,15 +376,21 @@ export const emergencyJs = `(() => {
   const save = $('[data-save]');
   box.hidden = false;
   q.addEventListener('input', () => {
-    const words = fold(q.value).split(' ').filter(Boolean);
+    const all = fold(q.value).split(' ').filter(Boolean);
+    // "hold up" also matches "holdup": try the words joined when they don't all match on their own.
+    const join = all.length > 1 ? [all.join('')] : null;
     let n = 0;
     for (const s of secs) {
-      const secHit = words.length && words.every(w => s.head.includes(w));
+      const has = (t, ws) => ws.every(w => t.includes(w)), words = all;
+      const secHit = words.length && (has(s.head, words) || (join && has(s.head, join)));
       let shown = 0;
       for (const { it, t } of s.items) {
         if (it.hasAttribute('data-always')) { it.hidden = false; continue; } // 911 stays visible
-        const hit = !words.length || secHit || words.every(w => t.includes(w)); it.hidden = !hit; shown += hit;
+        const hit = !words.length || has(t, words) || (join && has(t, join)); it.hidden = !hit; shown += hit;
       }
+      // The section's own words (e.g. "bagyo" for typhoon signals) show all of it, but only when
+      // none of its items match by themselves, so "kuryente" shows ALECO, not the water district.
+      if (secHit && !shown) for (const { it } of s.items) { it.hidden = false; shown++; }
       s.el.hidden = words.length > 0 && !shown && !secHit && !s.el.querySelector('[data-always]');
       if (words.length) n += shown;
     }

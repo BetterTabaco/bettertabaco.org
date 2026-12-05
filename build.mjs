@@ -8,7 +8,7 @@ import * as D from './src/data.mjs';
 import { ico, MARK, NAV } from './src/icons.mjs';
 import { I18N, LANGS } from './src/i18n.mjs';
 import { mapSvg } from './src/map.mjs';
-import { emergencyPage, serviceWorker, emergencyJs, EMG_PATH, EMG_KW, EMG_SECTIONS } from './src/emergency.mjs';
+import { emergencyPage, serviceWorker, emergencyJs, EMG_PATH, EMG_KW, EMG_SECTIONS, loose } from './src/emergency.mjs';
 import { esc, num, peso, pct, norm, slug, tel, dateLong, cite, note, term, unconfirmed, notesFor, resetIds, QI, segBar, rankTable, lineChart, rankMeters, columns, stackCols } from './src/ui.mjs';
 
 const BAC = JSON.parse(await readFile('src/bac.json', 'utf8'));
@@ -662,7 +662,7 @@ const PAGES = [
 // Search index: short records, normalized for word-start matching.
 const searchIndex = () => {
   const r = [];
-  const add = (t, k, u, extra = '') => r.push({ t, k, u, s: ' ' + norm(`${t} ${k} ${extra}`).replace(/[^a-z0-9]+/g, ' ') });
+  const add = (t, k, u, extra = '') => r.push({ t, k, u, s: ' ' + loose(norm(`${t} ${k} ${extra}`).replace(/[^a-z0-9]+/g, ' ')) });
   // Emergency entries first, so they top the results for emergency words.
   add('Emergency numbers (works offline)', 'Page · save on your phone', '/emergency/', 'emergency sos offline save phone hotline rescue 911 cdrrmo saklolo tulong ' + Object.values(EMG_KW).join(' '));
   const EMG_T = { calls: 'Call for help', health: 'Hospital & health', mayon: 'Mayon Volcano alert levels', typhoon: 'Typhoon wind signals', evac: 'Evacuation centers', utilities: 'Power, water & City Hall' };

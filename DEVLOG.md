@@ -1,5 +1,16 @@
 # DEVLOG
 
+## 2026-12-05 — Search: Bikol spellings and everyday words
+
+- **Loose spelling** in the emergency page's search and the site search, applied to both the query and the text: o=u, e=i, ca/co/cu=ka/ko/ku, iya=ya, hyphens ignored. Spaced words also match joined.
+  - So polis/pulis, linog/lenog, koryente/kuryente, calamidad/kalamidad, ambulansiya/ambulansya and hold up/holdup/hold-up/holdap all find the same number.
+  - The function is `loose` in `src/emergency.mjs`, reused by the build's search index. `site.js` has the same one-liner; keep the two in step.
+- **More everyday words** (Bikol, Filipino, English) on each number:
+  - tabang, lunop, linog, bakwit, nalumos, helang/may helang, kalayo, disgrasya, bangga, mayong kuryente/tubig, holdap, kawat, snatcher, buntis/manganak, sugat, lahar and others.
+  - The search box example now reads "sunog, baha, linog, holdap, ospital".
+- **Tighter results:** a section's own words (e.g. "bagyo" for the typhoon signals) show the whole section only when none of its numbers match by themselves. So "kuryente" shows ALECO, not the water district too.
+- **Open question for the owner:** "sulo" and "dismayo" (from the owner's request) find nothing yet. Their meanings weren't confirmed, so they aren't mapped to any number. Tell us which number each should find.
+
 ## 2026-12-05 — Footer buttons fixed
 
 - "Report a data issue" and "Contribute code" lost their side padding and icon gap: the general footer-link rule (`.foot a`: inline-block, `padding:4px 0`) out-ranked `.btn-foot`. The rule is now `.foot .btn-foot` (44px tall, 16px padding).

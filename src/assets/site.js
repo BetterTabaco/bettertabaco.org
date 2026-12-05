@@ -83,8 +83,11 @@
     box.addEventListener('focus', load, { once: true });
     box.addEventListener('input', async () => {
       const q = norm(box.value.trim()); if (q.length < 2) return close();
-      const words = q.replace(/[^a-z0-9]+/g, ' ').trim().split(' '), data = await load();
-      show(data.filter(r => words.every(w => r.s.includes(' ' + w))).slice(0, 8));
+      // Loose spelling (o/u, e/i, ca/ka), as in the index: Bikol and Filipino spellings vary.
+      const loose = t => t.replace(/iy/g, 'y').replace(/c([aou])/g, 'k$1').replace(/u/g, 'o').replace(/i/g, 'e');
+      const words = loose(q.replace(/-/g, '').replace(/[^a-z0-9]+/g, ' ').trim()).split(' '), data = await load();
+      const join = words.length > 1 ? [words.join('')] : null; // "hold up" also finds "holdup"
+      show(data.filter(r => words.every(w => r.s.includes(' ' + w)) || (join && r.s.includes(' ' + join[0]))).slice(0, 8));
     });
     box.addEventListener('keydown', e => {
       const opts = $$('[role=option]:not([aria-disabled])', list);
