@@ -101,7 +101,7 @@ export const columns = ({ id, title, sub, points, fmt = v => num(v), unit = '', 
   return `<figure class="viz" aria-labelledby="${id}-t">
 <figcaption><span class="viz-t" id="${id}-t">${esc(title)}</span>${sub ? `<span class="viz-sub">${esc(sub)}</span>` : ''}</figcaption>
 <svg class="cols" viewBox="0 0 ${W} ${H}" role="list" aria-label="${esc(title)}"><line x1="${padX}" x2="${W - padX}" y1="${base}" y2="${base}" class="axis"/>${deltas}${bars}</svg>
-<details class="viz-tbl"><summary>Show as table</summary><table><thead><tr><th scope="col">Year</th><th scope="col" class="num">${esc(title)}</th></tr></thead><tbody>${points.map(p => `<tr><th scope="row">${esc(p.x)}</th><td class="num">${fmt(p.v)}${unit}</td></tr>`).join('')}</tbody></table></details>
+<details class="viz-tbl"><summary>Show as table</summary><div class="tbl-wrap" role="region" tabindex="0" aria-label="${esc(title)}, table"><table><caption class="sr">${esc(title)}</caption><thead><tr><th scope="col">Year</th><th scope="col" class="num">${esc(title)}</th></tr></thead><tbody>${points.map(p => `<tr><th scope="row">${esc(p.x)}</th><td class="num">${fmt(p.v)}${unit}</td></tr>`).join('')}</tbody></table></div></details>
 </figure>`;
 };
 
@@ -119,7 +119,7 @@ export const lineChart = ({ id, title, sub, extra = '', points, fmt = v => num(v
   return `<figure class="viz" aria-labelledby="${id}-t">
 <figcaption><span class="viz-t" id="${id}-t">${esc(title)}${extra}</span>${sub ? `<span class="viz-sub">${esc(sub)}</span>` : ''}</figcaption>
 <svg class="cols line" viewBox="0 0 ${W} ${H}" role="list" aria-label="${esc(title)}">${grid}<path d="${area}" class="area"/><path d="${line}" class="ln" pathLength="1"/>${dots}</svg>
-<details class="viz-tbl"><summary>Show as table</summary><table><thead><tr><th scope="col">${esc(xLabel)}</th><th scope="col" class="num">${esc(yLabel)}</th><th scope="col" class="num">Change</th></tr></thead><tbody>${points.map((p, i) => `<tr><th scope="row">${esc(p.label || p.x)}</th><td class="num">${fmt(p.v)}</td><td class="num">${i ? `${p.v >= points[i - 1].v ? '+' : '−'}${Math.abs((p.v - points[i - 1].v) / points[i - 1].v * 100).toFixed(1)}%` : '—'}</td></tr>`).join('')}</tbody></table></details>
+<details class="viz-tbl"><summary>Show as table</summary><div class="tbl-wrap" role="region" tabindex="0" aria-label="${esc(title)}, table"><table><caption class="sr">${esc(title)}</caption><thead><tr><th scope="col">${esc(xLabel)}</th><th scope="col" class="num">${esc(yLabel)}</th><th scope="col" class="num">Change</th></tr></thead><tbody>${points.map((p, i) => `<tr><th scope="row">${esc(p.label || p.x)}</th><td class="num">${fmt(p.v)}</td><td class="num">${i ? `${p.v >= points[i - 1].v ? '+' : '−'}${Math.abs((p.v - points[i - 1].v) / points[i - 1].v * 100).toFixed(1)}%` : '—'}</td></tr>`).join('')}</tbody></table></div></details>
 </figure>`;
 };
 const niceStep = raw => { const p = 10 ** Math.floor(Math.log10(raw)), f = raw / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; };
@@ -159,6 +159,6 @@ export const stackCols = ({ id, title, sub, series, points, fmt = v => num(v), s
 <figcaption><span class="viz-t" id="${id}-t">${esc(title)}</span>${sub ? `<span class="viz-sub">${esc(sub)}</span>` : ''}</figcaption>
 <ul class="legend">${legend}</ul>
 <svg class="cols stk" viewBox="0 0 ${W} ${H}" role="list" aria-label="${esc(title)}"><line x1="${padX}" x2="${W - padX}" y1="${base}" y2="${base}" class="axis"/>${cols}</svg>
-<details class="viz-tbl"><summary>Show as table</summary><table><thead><tr><th scope="col">Year</th>${series.map(s => `<th scope="col" class="num">${esc(s.name)}</th>`).join('')}<th scope="col" class="num">Total</th>${share ? `<th scope="col" class="num">${esc(share.label)}</th>` : ''}</tr></thead><tbody>${points.map(p => p.missing ? `<tr><th scope="row">${esc(p.x)}</th><td colspan="${series.length + 1 + (share ? 1 : 0)}">No data published</td></tr>` : `<tr><th scope="row">${esc(p.x)}${p.proj ? ' (projected)' : ''}</th>${series.map(s => `<td class="num">${fmt(p[s.key])}</td>`).join('')}<td class="num">${fmt(tot(p))}</td>${share ? `<td class="num">${share.f(p).toFixed(1)}%</td>` : ''}</tr>`).join('')}</tbody></table></details>
+<details class="viz-tbl"><summary>Show as table</summary><div class="tbl-wrap" role="region" tabindex="0" aria-label="${esc(title)}, table"><table><caption class="sr">${esc(title)}</caption><thead><tr><th scope="col">Year</th>${series.map(s => `<th scope="col" class="num">${esc(s.name)}</th>`).join('')}<th scope="col" class="num">Total</th>${share ? `<th scope="col" class="num">${esc(share.label)}</th>` : ''}</tr></thead><tbody>${points.map(p => p.missing ? `<tr><th scope="row">${esc(p.x)}</th><td colspan="${series.length + 1 + (share ? 1 : 0)}">No data published</td></tr>` : `<tr><th scope="row">${esc(p.x)}${p.proj ? ' (projected)' : ''}</th>${series.map(s => `<td class="num">${fmt(p[s.key])}</td>`).join('')}<td class="num">${fmt(tot(p))}</td>${share ? `<td class="num">${share.f(p).toFixed(1)}%</td>` : ''}</tr>`).join('')}</tbody></table></div></details>
 </figure>`;
 };

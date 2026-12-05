@@ -71,6 +71,7 @@ Other commands:
 
 ```sh
 npm run build                 # build only (writes dist/)
+npm run check:a11y            # accessibility check of every built page (needs Chrome or Edge; Node 22+)
 node scripts/fetch-bac.mjs    # refresh procurement data from the city's website (see below)
 ```
 
@@ -160,12 +161,17 @@ Check these before you open a pull request. The [pull request template](.github/
 
 - **Sources:** every new or changed fact has a `src` with a working public link.
 - **Accessibility (WCAG 2.2 AA):**
-  - landmarks and a skip link
-  - labelled tables with sortable headers
-  - a keyboard-friendly search
-  - 44 px touch targets and visible focus
+  - landmarks, a skip link, one `h1` per page and headings in order
+  - every link, button and field has a name a screen reader can say; icons are hidden from screen readers
+  - labelled tables (with captions) and sortable headers that announce the sort order
+  - a search box that works as a screen-reader combobox (arrow keys, Enter, Esc) and announces the number of results
+  - notes open as popovers that close with Esc and return focus to their button
+  - charts have text labels, keyboard focus and a "Show as table" version
+  - counters animate only on screen; screen readers get the final number at once
+  - touch targets of at least 24 px (44 px for main controls) and a visible focus ring
   - contrast checked in light and dark mode
   - everything works without JavaScript and prints cleanly
+  - `npm run check:a11y` tests all of the above that a script can, on every page. Still try changes with a keyboard and a screen reader (TalkBack, VoiceOver or NVDA).
 - **Mobile:** no sideways scrolling at 320–360 px wide.
 - **Performance:** the home page is about 42 KB gzipped including the font, with no images and no third-party requests. Assets are content-hashed and cached for a year.
 - **Privacy:** no cookies, analytics or forms. The browser stores only your colour mode and whether you hid the emergency banner (`localStorage` keys `mode` and `emg`), plus a ~20 KB offline copy of `/emergency/` (service worker cache).

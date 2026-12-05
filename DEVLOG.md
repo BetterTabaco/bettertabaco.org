@@ -1,5 +1,22 @@
 # DEVLOG
 
+## 2026-12-05 — Accessibility pass (screen readers)
+
+Owner request: make the whole site fully accessible, especially for screen readers. Audited all 18 pages in light and dark mode, then fixed:
+- **Dark-mode contrast:** white text on the light-blue language pill and small buttons was 2.7:1; now dark text.
+- **Duplicate id** `live` on /hazards/ broke the screen-reader announcement area there; the section is now `#updates`.
+- **Heading skip** on /procurement/ (h1 → h3): added a hidden "Procurement at a glance" h2.
+- **Tables:** the chart "Show as table" tables had no caption, and wide ones were clipped on phones. They now have captions and sit in keyboard-scrollable boxes.
+- **Dark-mode button** announced two different states at once ("Dark mode on. Switch to light mode, pressed"). It now has one fixed name, "Dark mode", and an on/off state.
+- **Search:** the arrow-key-selected result had no visible highlight (CSS selector bug). Fixed, and added a left bar. The result count is now announced once typing pauses, not on every key.
+- **Banner "×":** hiding it left keyboard focus on nothing. Focus now moves to the logo and the screen reader says where the emergency link still is.
+- **Small tap targets:** breadcrumb, footer, util-bar and card links are now at least 24 px tall.
+- **Hotline bar on phones** was a sideways strip with a hidden scrollbar, so "Offline emergency page" was off-screen. Below 1200 px it now wraps and shows 911, CDRRMO and the two links; the other numbers are one tap away.
+- **Tested:** skip link, search (arrows, Enter, Esc, announcements), popovers (open, Esc, focus returns), dark-mode toggle and banner with keyboard events in headless Chrome. No sideways scrolling at 320 px on any page.
+- **New `npm run check:a11y`** (`scripts/check-a11y.mjs`) repeats the audit on every page; it's in the PR checklist.
+
+**Open question:** the /fil/ and /bcl/ pages are marked `lang="fil"`/`lang="bcl"`, but names, data and some labels on them are still English, so a screen reader may read those parts with a Filipino accent. Marking each English part with `lang="en"` would fix it; worth doing when more pages are translated. Not yet tested with a real screen reader (TalkBack, VoiceOver, NVDA): the checks above use Chrome's accessibility tree.
+
 ## 2026-12-05 — Offline emergency page
 
 - **Search added** (owner request):

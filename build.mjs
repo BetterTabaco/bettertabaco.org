@@ -59,7 +59,7 @@ ${['/', '/fil/', '/bcl/'].includes(path) ? LANGS.map(([c, , , h]) => `<link rel=
 <body>
 <a class="skip" href="#main">${L(`Skip to main content`)}</a>
 <div class="hotline-bar" role="region" aria-label="Emergency hotlines"><div class="wrap">
-<ul class="hotlines">${HOTBAR.map(([icon, label, p]) => `<li><a href="tel:${tel(p)}">${ico(icon)}<span>${esc(L(label))}: ${esc(p)}</span></a></li>`).join('')}<li><a class="all" href="/emergency/">${L(`Offline emergency page →`)}</a></li><li><a class="all" href="/contact/">${L(`All hotlines →`)}</a></li></ul>
+<ul class="hotlines">${HOTBAR.map(([icon, label, p], i) => `<li${i > 1 ? ' class="more"' : ''}><a href="tel:${tel(p)}">${ico(icon)}<span>${esc(L(label))}: ${esc(p)}</span></a></li>`).join('')}<li><a class="all" href="/emergency/">${L(`Offline emergency page →`)}</a></li><li><a class="all" href="/contact/">${L(`All hotlines →`)}</a></li></ul>
 </div></div>
 <div class="util-bar"><div class="wrap"><span><b>${L(`Unofficial`)}</b> ${L(`A community-run portal, not the City Government’s website.`)}</span><span class="util-links"><span class="lang" aria-label="Language">${LANGS.map(([c, ab, name, h]) => `<a href="${h}" lang="${c}" title="${name}"${c === LANG ? ' aria-current="true"' : ''}>${ab}</a>`).join('')}</span><a href="/about/">${L(`About BetterTabaco.org`)}</a><a href="https://tabacocity.com.ph/" rel="noopener">${L(`Official Tabaco City website`)} ${ico('ext')}</a></span></div></div>
 <aside class="emg-banner" aria-label="${L(`Offline emergency page`)}"><div class="wrap">
@@ -71,7 +71,7 @@ ${['/', '/fil/', '/bcl/'].includes(path) ? LANGS.map(([c, , , h]) => `<link rel=
 <header class="bar"><div class="wrap">
 <a class="logo" href="/" aria-label="BetterTabaco.org home">${MARK}<span aria-hidden="true">Better<span>Tabaco</span></span></a>
 <nav class="nav" aria-label="Main"><ul>${links}</ul></nav>
-<button class="iconbtn mode" type="button" aria-pressed="false" aria-label="Switch to dark mode">${ico('moon', 'ico sun')}${ico('sun', 'ico moon')}</button>
+<button class="iconbtn mode" type="button" aria-pressed="false" aria-label="${L(`Dark mode`)}">${ico('moon', 'ico sun')}${ico('sun', 'ico moon')}</button>
 <details class="menu"><summary aria-label="Menu"><i aria-hidden="true"></i>Menu</summary><nav aria-label="Main"><ul>${links}</ul></nav></details>
 </div></header>
 <main id="main" tabindex="-1">
@@ -459,7 +459,7 @@ const about = () => pageHead('About', 'About BetterTabaco', 'A volunteer-run, op
 const hazards = () => pageHead('Hazards', 'Mayon, typhoons and evacuation', 'Tabaco sits at the foot of Mayon Volcano and faces the Pacific typhoon belt. This page explains the official warning levels. For the <strong>current</strong> level, always check PHIVOLCS, PAGASA and CDRRMO Tabaco.') +
 `<div class="sec"><div class="wrap">
 <div class="note warn" style="margin-bottom:28px">${ico('alert')}<p><strong>In an emergency, call CDRRMO Tabaco at <a href="tel:${tel(em('CDRRMO'))}">${esc(em('CDRRMO'))}</a> or 911.</strong> Last city advisory we saw (checked ${dateLong(D.CHECKED)}): <a href="${D.ADVISORY.url}" rel="noopener">${esc(D.ADVISORY.title)}, posted ${dateLong(D.ADVISORY.date)}</a>. Levels change; this page does not update itself.</p></div>
-<nav aria-label="On this page"><ul class="chips"><li><a href="#mayon">Mayon alert levels</a></li><li><a href="#typhoon">Typhoon wind signals</a></li><li><a href="#evac">Evacuation centers</a></li><li><a href="#live">Live updates</a></li></ul></nav>
+<nav aria-label="On this page"><ul class="chips"><li><a href="#mayon">Mayon alert levels</a></li><li><a href="#typhoon">Typhoon wind signals</a></li><li><a href="#evac">Evacuation centers</a></li><li><a href="#updates">Live updates</a></li></ul></nav>
 
 <section aria-labelledby="mayon" style="margin-bottom:48px"><h2 id="mayon">Mayon Volcano alert levels</h2>
 <p class="prose">PHIVOLCS raises or lowers the alert level as the volcano changes. The <strong>6-km Permanent Danger Zone</strong> around the crater is closed to the public at every level.</p>
@@ -480,7 +480,7 @@ ${cite(['pagasaTcws'])}</section>
 <ul class="evac">${D.EVAC.map(e => `<li>${esc(e)}</li>`).join('')}</ul>
 <p class="src" style="margin-top:10px">Source: <a href="https://tabacocity.com.ph/cdrrmo-cdu/" rel="noopener">tabacocity.com.ph — CDRRMO</a>. Checked ${dateLong(D.CHECKED)}.</p></section>
 
-<section aria-labelledby="live"><h2 id="live">Live updates</h2>
+<section aria-labelledby="updates"><h2 id="updates">Live updates</h2>
 <ul class="svc-grid">
 <li><a class="svc-card" href="https://www.phivolcs.dost.gov.ph/" rel="noopener"><span class="ico-box">${ico('mountain')}</span><span><b>PHIVOLCS</b><small>Mayon bulletins and the current alert level</small></span></a></li>
 <li><a class="svc-card" href="https://www.pagasa.dost.gov.ph/" rel="noopener"><span class="ico-box">${ico('cloud')}</span><span><b>PAGASA</b><small>Weather, typhoon bulletins and wind signals</small></span></a></li>
@@ -509,6 +509,7 @@ const procurement = () => {
 
 <div class="note info" style="margin:28px 0">${ico('info')}<p><strong>What this can and can’t tell you.</strong> Titles are typed by city staff, so we read the supplier, item and budget from them as written. Award amounts are inside the notice-of-award PDFs, which are scanned images, so they are not here yet. Supplier names appear in ${named} of ${cnt('Notice of award')} award titles; older posts name the supplier only in the PDF.</p></div>
 
+<h2 class="sr">Procurement at a glance</h2>
 <div class="two viz-pair">
 <div class="viz-card" data-reveal>${segBar({ id: 'bac2', title: 'Posts by type', sub: `${num(P.length)} posts`, parts: types.map(t => ({ name: t, v: cnt(t) })), fmt: v => num(v) })}${cite(['bacApi'])}</div>
 <div class="viz-card" data-reveal><h3 class="viz-t">Most frequent awardees</h3><p class="viz-s">Count of notices of award naming the supplier in the title (${named} awards)</p>

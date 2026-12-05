@@ -172,6 +172,7 @@ A pull request (PR) proposes a change to the code or data. Small, focused PRs ar
 - Every new or changed fact has a `src` with a working link.
 - `npm run build` runs without errors.
 - You looked at the changed page on a phone-sized screen, around 360 px wide.
+- `npm run check:a11y` reports no findings (it needs Chrome or Edge installed). For new buttons, menus or other interactive parts, also try them with only a keyboard and, if you can, a screen reader.
 - New text is short, plain and clear. Write for a busy resident on a phone.
 - New features keep the [principles](README.md#principles): no tracking, no third-party requests, accessible, and they work without JavaScript.
 - For a visible change, attach a before-and-after screenshot.

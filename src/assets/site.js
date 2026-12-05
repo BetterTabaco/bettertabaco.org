@@ -1,5 +1,5 @@
 // BetterTabaco: progressive enhancement only. Every page works without this file.
-// No dependencies, no tracking, no cookies. One localStorage key: the colour mode you pick.
+// No dependencies, no tracking, no cookies. localStorage keys: colour mode (mode), banner hidden (emg).
 (() => {
   const root = document.documentElement;
   root.classList.add('js');
@@ -44,7 +44,7 @@
   // Light or dark. Follows the device until you choose; the choice stays in this browser only.
   const mq = matchMedia('(prefers-color-scheme: dark)');
   const isDark = () => root.dataset.mode ? root.dataset.mode === 'dark' : mq.matches;
-  const sync = () => { for (const b of $$('.mode')) { b.setAttribute('aria-pressed', isDark()); b.setAttribute('aria-label', isDark() ? 'Dark mode on. Switch to light mode' : 'Switch to dark mode'); } };
+  const sync = () => { for (const b of $$('.mode')) { b.setAttribute('aria-pressed', isDark()); } };
   document.addEventListener('click', e => {
     if (!e.target.closest('.mode')) return;
     const go = () => { root.dataset.mode = isDark() ? 'light' : 'dark'; try { localStorage.setItem('mode', root.dataset.mode); } catch {} sync(); };
@@ -76,7 +76,8 @@
       sel = -1;
       list.innerHTML = items.length ? items.map((r, i) => `<li role="option" id="qr${i}" aria-selected="false"><a href="${r.u}" tabindex="-1">${r.t}<small>${r.k}</small></a></li>`).join('') : '<li class="none" role="option" aria-disabled="true">Nothing found. Try “permit”, “hospital” or a barangay name.</li>';
       list.hidden = false; box.setAttribute('aria-expanded', 'true');
-      say(items.length ? `${items.length} result${items.length > 1 ? 's' : ''}` : 'No results');
+      // Announce the count once typing pauses, not on every key.
+      clearTimeout(show.t); show.t = setTimeout(() => say(items.length ? `${items.length} result${items.length > 1 ? 's' : ''}` : 'No results'), 600);
     };
     const close = () => { list.hidden = true; box.setAttribute('aria-expanded', 'false'); box.removeAttribute('aria-activedescendant'); };
     box.addEventListener('focus', load, { once: true });
@@ -209,5 +210,11 @@
   const x = document.querySelector('[data-emg-dismiss]');
   if (!x) return;
   x.hidden = false;
-  x.addEventListener('click', () => { try { localStorage.setItem('emg', '0'); } catch (e) {} document.documentElement.dataset.emg = '0'; });
+  x.addEventListener('click', () => {
+    try { localStorage.setItem('emg', '0'); } catch (e) {}
+    document.documentElement.dataset.emg = '0';
+    // The button disappears with the banner; keep keyboard and screen-reader focus nearby.
+    const next = document.querySelector('.bar .logo'); if (next) next.focus();
+    const live = document.getElementById('live'); if (live) live.textContent = 'Message hidden. The emergency page is still linked in the red bar at the top.';
+  });
 })();
