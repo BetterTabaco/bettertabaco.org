@@ -7,6 +7,7 @@ import { join, dirname } from 'node:path';
 import * as D from './src/data.mjs';
 import { ico, MARK, NAV } from './src/icons.mjs';
 import { I18N, LANGS } from './src/i18n.mjs';
+import { mapSvg } from './src/map.mjs';
 import { emergencyPage, serviceWorker, emergencyJs, EMG_PATH, EMG_KW, EMG_SECTIONS } from './src/emergency.mjs';
 import { esc, num, peso, pct, norm, slug, tel, dateLong, cite, note, term, unconfirmed, notesFor, resetIds, QI, segBar, rankTable, lineChart, rankMeters, columns, stackCols } from './src/ui.mjs';
 
@@ -328,6 +329,9 @@ const barangays = () => {
 ${cite('philatlas')}
 <div class="viz-card" data-reveal>${segBar({ id: 'brgy-top', title: 'How the population is spread', sub: `The 5 largest barangays hold ${pct(top.slice(0, 5).reduce((a, b) => a + b.pop, 0), total, 0)} of residents`, parts: [...top.slice(0, 5).map(b => ({ name: b.name, v: b.pop })), { name: `Other ${B.length - 5} barangays`, v: top.slice(5).reduce((a, b) => a + b.pop, 0) }], fmt: v => num(v) })}</div>
 <div class="note info" style="margin:28px 0 24px">${ico('info')}<p><strong>Barangay officials:</strong> the Punong Barangays and Kagawads elected in October 2023 stay in office until the next Barangay and SK elections in <strong>November 2028</strong>${term('bske')}. A public list of Tabaco’s Punong Barangays is not yet available; <a href="/about/#help">help us add it</a>.</p></div>
+<section aria-labelledby="map-h" style="margin:8px 0 32px"><h2 id="map-h" class="sr">Map of the barangays</h2>
+${mapSvg({ id: 'bmap', brgys: B, title: 'Map of the 47 barangays (select one to see its row)' })}
+<p class="src">Approximate boundaries, not for legal use. The table below lists every barangay on the map.</p>${cite(['brgyMap'])}</section>
 <div class="filter" data-filter="#brgy"><label for="bf">Find a barangay<input id="bf" type="search" autocomplete="off" placeholder="e.g. Tayhi"></label><output for="bf" aria-live="polite">${B.length} barangays</output></div>
 ${rankTable({ id: 'brgy', title: 'Barangays of Tabaco City and their population', sub: 'Select a column heading to sort. Bars compare each barangay with the largest.', rows: B.map(b => ({ label: b.name + (b.pob ? ' (Pob.)' : ''), v: b.pop, slug: b.slug, sub: `PSGC ${b.code}` })), fmt: v => num(v), valueLabel: 'Population 2020', shareLabel: 'Share of city', rowTitle: 'Barangay', sortable: true, rowAttrs: r => ` id="${r.slug}" data-s="${norm(r.label)}"` })}
 ${cite(['philatlas', 'citypop', 'psgcApi'])}<p class="src">“Pob.” marks a poblacion barangay, part of the town proper. The 2024 POPCEN city total is 140,779; per-barangay 2024 counts are not yet published online.</p>
@@ -522,7 +526,9 @@ const hazards = () => pageHead('Hazards', 'Mayon, typhoons and evacuation', 'Tab
 <div class="tbl-wrap"><table class="tbl alert-tbl"><caption class="sr">PHIVOLCS alert levels for Mayon Volcano</caption>
 <thead><tr><th scope="col">Level</th><th scope="col">What it means</th><th scope="col">What to do</th></tr></thead>
 <tbody>${D.ALERT_LEVELS.map(a => `<tr${a.n === D.ADVISORY.level ? ' class="now"' : ''}><th scope="row"><span class="lvl lvl-${a.n}">${a.n}</span> ${esc(a.name)}</th><td>${esc(a.means)}</td><td>${esc(a.act)}</td></tr>`).join('')}</tbody></table></div>
-${cite(['phivolcsAlert'])}<p class="src">Paraphrased from PHIVOLCS. The highlighted row is the level in the last city advisory we saw, not a live reading.</p></section>
+${cite(['phivolcsAlert'])}<p class="src">Paraphrased from PHIVOLCS. The highlighted row is the level in the last city advisory we saw, not a live reading.</p>
+<div style="margin-top:28px">${mapSvg({ id: 'hmap', brgys: D.BARANGAYS, mode: 'hazard', highlight: D.PDZ_BRGYS, title: 'Tabaco barangays near Mayon’s 6-km Permanent Danger Zone' })}
+<p class="src">Shaded: ${D.PDZ_BRGYS.join(', ')}, the Tabaco barangays PHIVOLCS lists with land inside the zone. Only part of each is inside. The ring is drawn 6 km from the summit and is approximate; follow CDRRMO and your barangay, not this map.</p>${cite(['phivolcsPdz', 'brgyMap', 'mayonWiki'])}</div></section>
 
 <section aria-labelledby="typhoon" style="margin-bottom:48px"><h2 id="typhoon">Typhoon wind signals</h2>
 <p class="prose">PAGASA raises a Tropical Cyclone Wind Signal (TCWS) for an area when strong winds are expected. A higher number means stronger winds and less time to prepare. Signals can skip levels.</p>

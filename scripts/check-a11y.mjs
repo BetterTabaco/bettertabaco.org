@@ -56,6 +56,8 @@ const DOM_CHECKS = `(() => {
     if (!vis(el)) continue; const r = el.getBoundingClientRect();
     // Note buttons (.q) sit inside a sentence (WCAG 2.5.8 inline exception) and have a 30 px hit area via ::after.
     if (el.classList.contains('q')) continue;
+    // Barangay shapes on the map: their size is essential (WCAG 2.5.8 exception), and every one is also a full-size row in the table.
+    if (el.closest('.map .brgys')) continue;
     const inline = el.tagName === 'A' && getComputedStyle(el).display === 'inline' && el.closest('p,li,td,dd,small,figcaption,span.src,.src');
     if (!inline && (r.width < 24 || r.height < 24)) add('target-size', el, Math.round(r.width) + 'x' + Math.round(r.height));
   }

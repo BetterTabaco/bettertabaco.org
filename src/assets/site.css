@@ -544,3 +544,30 @@ a.svc-card:hover{border-color:var(--color-primary-500);box-shadow:var(--shadow);
 @media(max-width:560px){.events>li{grid-template-columns:1fr;gap:4px}}
 .note.warn>div>p{margin:0 0 8px}
 .note.warn>div>p:last-child{margin:0}
+
+/* Barangay map (inline SVG from src/map.mjs) */
+.map{margin:0;position:relative}
+.map figcaption{margin-bottom:8px}
+.map svg{display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:12px;background:var(--page-2)}
+.map .brgys path{fill:light-dark(#fdfdfb,#1c2738);transition:fill .15s}
+.map .brgys a:hover path,.map .brgys a:focus-visible path{fill:var(--color-primary-200)}
+.map .brgys a:focus-visible{outline:none}
+.map .brgys a:focus-visible path{stroke:var(--color-primary-600);stroke-width:3}
+.map .brgys a.hl path{fill:light-dark(#ffd98a,#7a5a0f)}
+.map .brgys a.hl:hover path,.map .brgys a.hl:focus-visible path{fill:light-dark(#ffc24d,#9a7314)}
+.map .brgys a.dim path{fill:light-dark(#f1f3f6,#151e2b)}
+.map .brgys a.match path{fill:var(--color-primary-200)}
+.map .inner{fill:none;stroke:light-dark(#9fb0c6,#3a4a61);stroke-width:1;stroke-linejoin:round;pointer-events:none}
+.map .edge{fill:none;stroke:var(--ink-2);stroke-width:1.8;stroke-linejoin:round;pointer-events:none}
+.map .deco{fill:var(--ink-2);font:600 15px var(--font-sans)}
+.map .deco .isl{font-style:italic}
+.map .sbar{fill:none;stroke:var(--ink-2);stroke-width:2}
+.map .pdz{pointer-events:none}
+.map .pdz circle{fill:light-dark(rgb(176 0 32/.06),rgb(255 90 110/.08));stroke:#c8102e;stroke-width:2.5;stroke-dasharray:8 6}
+.map .pdz .cone{fill:#c8102e}
+.map .pdz text{fill:light-dark(#8a0019,#ff8a99);font:700 15px var(--font-sans)}
+.skip-map{position:absolute;left:8px;top:40px;z-index:2;padding:6px 10px;border-radius:6px;background:var(--surface);transform:translateY(-200%);opacity:0}
+.skip-map:focus{transform:none;opacity:1}
+/* The map is 1000 units wide: on small screens draw its labels bigger so they stay readable. */
+@media(max-width:700px){.map .deco,.map .pdz text{font-size:28px}.map .sbar{stroke-width:3.5}.map .inner{stroke-width:1.6}.map .edge{stroke-width:2.6}}
+@media(max-width:420px){.map .deco,.map .pdz text{font-size:36px}}

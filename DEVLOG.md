@@ -1,5 +1,29 @@
 # DEVLOG
 
+## 2026-12-05 — Barangay map
+
+- **Where:** a map of the 47 barangays at the top of /barangays/, and a danger-zone version under "Mayon alert levels" on /hazards/. Tourism pins are planned next, for places whose location can be confirmed.
+- **How it works:** inline SVG drawn at build time by `src/map.mjs`, with no library, map tiles or outside requests, so it works offline and keeps the privacy rules.
+  - Each barangay is a link to its table row.
+  - Typing in the table's search box lights up the matches on the map.
+  - Labels show on hover and keyboard focus.
+  - A "Skip the map" link lets keyboard users jump past it.
+  - Labels are drawn bigger on phones.
+- **Data:** `src/map/tabaco.topo.json` (30 KB, 1,768 points), Tabaco's file from faeldon/philippines-json-maps v1.1.1 (PSGC 3Q 2026). That project converts OCHA's COD-AB boundaries by NAMRIA and PSA (CC BY-IGO), and the credit is shown under each map.
+  - `scripts/make-map.mjs` downloads the 23 MB bundle, checks its SHA-256 against the release's SHA256SUMS, and keeps only Tabaco's file.
+  - All 47 names match `BARANGAYS`.
+- **Data not used:**
+  - OpenStreetMap has no barangay boundaries for Tabaco, only the city's outline, which runs through the sea.
+  - OCHA's own download is 360 MB–1 GB, and its query service was unreachable.
+- **Hazard version:**
+  - Shades Oson, Mariroc, Comon, Magapo and Buang (PHIVOLCS, June 2023).
+  - Draws a dashed 6-km ring around the summit (13.2567° N, 123.685° E, from Wikipedia; it matches where Tabaco's official boundary meets the crater).
+  - The caption says only part of each barangay is inside and the map is approximate.
+- **Background is neutral, not blue,** because the data has no coastline and the land west of Tabaco belongs to other towns.
+- **Accessibility:**
+  - The smallest poblacion shapes are under 24 px. WCAG 2.5.8 exempts map shapes because their size is essential, and every barangay is also a full-size row in the table. `check:a11y` skips them on that basis.
+  - Possible later: a zoomed inset of the town proper.
+
 ## 2026-12-05 — Tourism page
 
 - **New `/tourism/`** (owner request), in the menu as "Tourism". Data in `TOURISM` (`src/data.mjs`).

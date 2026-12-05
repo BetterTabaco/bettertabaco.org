@@ -126,6 +126,9 @@
       let n = 0;
       for (const r of rows) { const hit = !q || r.dataset.s.includes(q); r.hidden = !hit; n += hit; }
       if (out) out.textContent = q ? `${n} of ${rows.length} shown` : `${rows.length} ${f.dataset.noun || 'barangays'}`;
+      // Light up matching barangays on the map, if the page has one.
+      const shown = new Set(rows.filter(r => !r.hidden).map(r => r.id));
+      for (const a of $$('.map [data-b]')) { a.classList.toggle('match', !!q && shown.has(a.dataset.b)); a.classList.toggle('dim', !!q && !shown.has(a.dataset.b)); }
     });
   }
 
@@ -181,12 +184,12 @@
     const hide = () => { tip.hidden = true; };
     document.addEventListener('pointermove', e => {
       const el = e.target.closest('[data-tip]');
-      if (!el || e.target.closest('.q,.pop,a,button')) return hide();
+      if (!el || e.target.closest('.q,.pop,button') || (e.target.closest('a') && !e.target.closest('.map'))) return hide();
       show(el, e.clientX, e.clientY);
     }, { passive: true });
     document.addEventListener('pointerleave', hide);
     document.addEventListener('focusin', e => {
-      const el = e.target.closest('.seg-b,.col');
+      const el = e.target.closest('.seg-b,.col,.map [data-tip]');
       if (!el) return hide();
       const r = el.getBoundingClientRect(); show(el, r.left + r.width / 2, r.top);
     });

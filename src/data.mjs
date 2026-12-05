@@ -36,6 +36,8 @@ export const SRC = {
   ports: { name: 'Dateline Ibalon, 4 June 2025 — The ports of Tabaco, San Andres and Virac', url: 'https://dateline-ibalon.com/2025/06/the-ports-of-tabaco-san-andres-and-virac-maritime-gateways-in-albay-and-catanduanes/' },
   phivolcsPdz: { name: 'PHIVOLCS — Mayon activity report, 1–10 June 2023 (barangays in the 6-km danger zone)', url: 'https://www.phivolcs.dost.gov.ph/volcanic-activity-report-mayon-volcano-albay-province-1-10-june-2023/' },
   seaSuspend: { name: 'Daily Tribune, 21 October 2026 — Sea travel suspended in 5 Bicol provinces due to gale warning', url: 'https://tribune.net.ph/2026/10/21/sea-travel-suspended-in-5-bicol-provinces-due-to-gale-warning' },
+  brgyMap: { name: 'Barangay boundaries: NAMRIA and PSA via OCHA COD-AB (CC BY-IGO), as converted by faeldon/philippines-json-maps (PSGC 3Q 2026)', url: 'https://github.com/faeldon/philippines-json-maps' },
+  mayonWiki: { name: 'Wikipedia — Mayon (summit coordinates)', url: 'https://en.wikipedia.org/wiki/Mayon' },
   alvarezGuerra: { name: 'Juan Álvarez Guerra, Viajes por Filipinas: De Manila á Albay (Madrid, 1887), ch. XIII — Project Gutenberg', url: 'https://www.gutenberg.org/ebooks/12275' },
   bske23: { name: 'Manila Bulletin — law moving the BSKE to November 2026 (RA 12232)', url: 'https://mb.com.ph/2025/08/13/marcos-signs-law-postponing-bske-polls-to-nov-2026-extends-bsk-officials-term-to-4-years' },
   bskeSC: { name: 'Manila Bulletin — Supreme Court upholds the BSKE reset', url: 'https://mb.com.ph/2025/11/11/sc-declares-constitutional-bskes-resetting-from-dec-1-2025-to-november-2026' },
@@ -516,3 +518,6 @@ export const TOURISM = {
     { when: '26 Oct – 4 Nov', name: 'Tagati Festival', text: 'A barangay festival in San Carlos, set every year by Barangay Ordinance No. 1, series of 2024.', src: ['tagati'] },
   ],
 };
+
+// Tabaco barangays with land inside Mayon's 6-km Permanent Danger Zone (PHIVOLCS, June 2023 report).
+export const PDZ_BRGYS = ['Oson', 'Mariroc', 'Comon', 'Magapo', 'Buang'];
