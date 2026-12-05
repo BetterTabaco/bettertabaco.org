@@ -1,6 +1,7 @@
 // Makes the emergency app icons (src/assets/emergency/*.png; the output is committed).
 // A red tile with the BetterTabaco logo and a large "SOS", drawn as SVG and rendered by an
 // installed Chrome or Edge through the DevTools Protocol (Node 22+, no packages).
+// Also makes the profile picture: src/assets/brand/profile.svg, profile-1024.png and profile-400.png.
 // Run after the logo changes: node scripts/make-icons.mjs
 import { spawn } from 'node:child_process';
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
@@ -22,6 +23,17 @@ const svg = maskable => {
 };
 const ICONS = [['icon-180', 180], ['icon-192', 192], ['icon-512', 512], ['icon-maskable-512', 512, true]];
 
+// Profile picture (GitHub organization, social media): the white logo on the site's blue
+// gradient, kept inside the central circle because most sites crop avatars to a circle.
+const BRAND = new URL('../src/assets/brand/', import.meta.url);
+export const profileSvg = () => {
+  const W = 74, H = W * lh / lw, x = 50 - W / 2, y = 50 - H / 2 - 1;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100%" height="100%">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0032a0"/><stop offset=".55" stop-color="#003d82"/><stop offset="1" stop-color="#0b4fd9"/></linearGradient></defs>
+<rect width="100" height="100" fill="url(#g)"/>
+<svg x="${x.toFixed(2)}" y="${y.toFixed(2)}" width="${W}" height="${H.toFixed(2)}" viewBox="${LOGO_VB}"><path fill="#fff" d="${LOGO_D}"/></svg></svg>`;
+};
+
 const port = 9800 + Math.floor(Math.random() * 100), prof = fs.mkdtempSync(path.join(os.tmpdir(), 'bt-icons-'));
 const ch = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${prof}`, '--no-first-run', '--hide-scrollbars', 'about:blank'], { stdio: 'ignore' });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -31,12 +43,14 @@ let id = 0; const pend = {}; ws.onmessage = m => { const d = JSON.parse(m.data);
 const send = (method, params = {}) => new Promise(r => { pend[++id] = r; ws.send(JSON.stringify({ id, method, params })); });
 await send('Page.enable');
 await send('Emulation.setDefaultBackgroundColorOverride', { color: { r: 0, g: 0, b: 0, a: 0 } });
-for (const [name, size, maskable] of ICONS) {
+fs.writeFileSync(new URL('profile.svg', BRAND), profileSvg() + '\n');
+const JOBS = [...ICONS.map(([n, size, m]) => [new URL(`${n}.png`, OUT), size, svg(m)]), [new URL('profile-1024.png', BRAND), 1024, profileSvg()], [new URL('profile-400.png', BRAND), 400, profileSvg()]];
+for (const [file, size, art] of JOBS) {
   await send('Emulation.setDeviceMetricsOverride', { width: size, height: size, deviceScaleFactor: 1, mobile: false });
-  await send('Page.navigate', { url: 'data:text/html;base64,' + Buffer.from(`<!doctype html><style>html,body{margin:0;height:100%;background:transparent}</style>${svg(maskable)}`).toString('base64') });
+  await send('Page.navigate', { url: 'data:text/html;base64,' + Buffer.from(`<!doctype html><style>html,body{margin:0;height:100%;background:transparent}</style>${art}`).toString('base64') });
   await sleep(400);
   const { data } = await send('Page.captureScreenshot', { format: 'png', clip: { x: 0, y: 0, width: size, height: size, scale: 1 } });
-  fs.writeFileSync(new URL(`${name}.png`, OUT), Buffer.from(data, 'base64'));
-  console.log(`${name}.png`, size, maskable ? '(maskable)' : '');
+  fs.writeFileSync(file, Buffer.from(data, 'base64'));
+  console.log(file.pathname.split('/').slice(-2).join('/'), size);
 }
 ws.close(); ch.kill(); process.exit(0);
