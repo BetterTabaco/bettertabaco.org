@@ -51,6 +51,8 @@ const ROADS = (TOPO.roads || []).map(r => line(r.pts)).join('');
 const inRing = ([x, y], r) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > y) !== (r[j][1] > y) && x < (r[j][0] - r[i][0]) * (y - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; };
 const CITY_RINGS = OBJ.geometries.flatMap(g => polys(g).map(p => ring(p[0])));
 const inCity = p => CITY_RINGS.some(r => inRing(p, r));
+// Which barangay a [lon, lat] point falls in (outer rings; holes ignored), or null. Used by tests.
+export const brgyAt = p => OBJ.geometries.find(g => polys(g).some(q => inRing(p, ring(q[0]))))?.properties.adm4_en ?? null;
 const SHIELDS = (() => {
   const out = [];
   for (const ref of ['N630', 'N636']) {

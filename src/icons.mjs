@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 // Icons: Lucide-style strokes (ISC), drawn inline so there is no icon font or extra request.
 export const P = {
   phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',
@@ -43,7 +44,17 @@ export const P = {
 };
 export const ico = (n, cls = 'ico') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${P[n] || P.info}</svg>`;
 // Mark: Mayon's cone over the sea, in a BetterGov-blue square.
-export const MARK = '<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="8" fill="#0066eb"/><path d="M5 23 13.6 9.6c.9-1.4 1.9-1.4 2.8 0L27 23" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/><path d="M5 26.5c2 0 2-1.2 4-1.2s2 1.2 4 1.2 2-1.2 4-1.2 2 1.2 4 1.2 2-1.2 4-1.2" fill="none" stroke="#9cc3ff" stroke-width="1.8" stroke-linecap="round"/></svg>';
+// The logo (sun, Mayon and a tabak) by the owner. src/assets/brand/logo.svg is the one source;
+// re-clean an Inkscape export with scripts/clean-logo.py. It takes the text colour (currentColor).
+const LOGO_SVG = readFileSync(new URL('./assets/brand/logo.svg', import.meta.url), 'utf8');
+export const LOGO_VB = LOGO_SVG.match(/viewBox="([^"]+)"/)[1];
+export const LOGO_D = LOGO_SVG.match(/ d="([^"]+)"/)[1];
+export const MARK = `<svg class="mark" viewBox="${LOGO_VB}" aria-hidden="true" focusable="false"><path fill="currentColor" d="${LOGO_D}"/></svg>`;
+// Square version for the browser tab: the logo in white on a blue tile.
+export const FAVICON = (() => {
+  const [, , w, h] = LOGO_VB.split(' ').map(Number), W = 30, H = W * h / w;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#0066eb"/><svg x="${(32 - W) / 2}" y="${((32 - H) / 2 + .6).toFixed(2)}" width="${W}" height="${H.toFixed(2)}" viewBox="${LOGO_VB}"><path fill="#fff" d="${LOGO_D}"/></svg></svg>`;
+})();
 
 export const NAV = [
   ['/', 'Home'], ['/services/', 'Services'], ['/government/', 'Government'], ['/legislative/', 'Legislative'], ['/barangays/', 'Barangays'],

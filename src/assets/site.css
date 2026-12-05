@@ -75,7 +75,7 @@ a:hover{text-decoration-thickness:2px}
 .hotlines .ico{width:1.05em;height:1.05em}
 .hotlines .all{font-weight:800}
 .util-bar{background:var(--page-2);border-bottom:1px solid var(--rule);font-size:13.5px;color:var(--ink-2)}
-.util-bar .wrap{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;justify-content:space-between;padding-top:6px;padding-bottom:6px}
+.util-bar .wrap{max-width:none;padding-inline:16px;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;justify-content:space-between;padding-top:6px;padding-bottom:6px}
 .util-bar b{display:inline-block;background:var(--color-ed-navy-ink);color:#fff;font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;border-radius:3px;margin-right:6px}
 .util-links{display:flex;flex-wrap:wrap;gap:4px 16px}
 .util-links a{display:inline-flex;align-items:center;gap:4px;min-height:32px;font-weight:600}
@@ -85,9 +85,14 @@ a:hover{text-decoration-thickness:2px}
 /* Masthead */
 .bar{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--page) 94%,transparent);backdrop-filter:saturate(1.4) blur(8px);border-bottom:1px solid var(--rule);view-transition-name:bar}
 .bar .wrap{display:flex;align-items:center;gap:12px;min-height:64px}
-.logo{display:inline-flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-weight:800;font-size:19px;letter-spacing:-.02em;min-height:var(--tap);margin-right:auto}
-.logo svg{width:32px;height:32px;transition:transform .5s var(--ease-spring)}
-.logo:hover svg{transform:rotate(-8deg) scale(1.06)}
+.logo{display:inline-flex;flex-shrink:0;white-space:nowrap;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-weight:800;font-size:19px;letter-spacing:-.02em;min-height:var(--tap);margin-right:auto}
+/* The logo takes the brand blue, like the Better LGU sites, and matches "Tabaco" in the name. */
+.logo svg.mark{flex-shrink:0;width:auto;height:30px;aspect-ratio:70.68/43.05;color:var(--color-primary-500)}
+.foot .logo svg.mark{height:36px;color:#9cc3ff}
+@media(max-width:400px){.bar .logo{gap:6px;font-size:18px}.bar .logo svg.mark{height:24px}}
+@media(max-width:360px){.bar .wrap{padding-inline:12px;gap:8px}.bar .logo{font-size:16px}.bar .logo svg.mark{height:22px}}
+.bar .iconbtn,.bar .menu{flex-shrink:0}
+.hero-mark{display:block;width:auto;height:clamp(64px,4rem + 3vw,104px);aspect-ratio:70.68/43.05;margin:0 0 20px;color:#fff}
 .logo span{color:var(--color-primary-500)}
 .nav{display:none}
 .nav ul{display:flex;gap:2px;margin:0;padding:0;list-style:none}
@@ -382,7 +387,7 @@ th small{display:block;font-weight:400;color:var(--ink-3);font-size:13px}
 .foot li{margin-bottom:8px}
 .foot .about{grid-column:1/-1;max-width:62ch}
 @media(min-width:900px){.foot .about{grid-column:span 2}}
-.foot .logo{color:#fff;margin-bottom:8px}
+.foot a.logo{display:inline-flex;padding:0;text-align:left;color:#fff;margin-bottom:8px}
 .foot .logo span{color:#9cc3ff}
 .foot-base{margin-top:36px;padding-top:20px;border-top:1px solid rgb(255 255 255/.2);display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;font-size:14px;color:rgb(255 255 255/.75)}
 .made{display:flex;align-items:flex-start;gap:8px}
@@ -645,5 +650,5 @@ html.map-open{overflow:hidden}
 .map-legend .k-hl{background:light-dark(#ffd98a,#7a5a0f)}
 .map-legend .k-pdz{border:2px dashed #c8102e;border-radius:50%;width:14px;height:14px}
 .map-legend .k-pin{width:12px;height:12px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#c8102e;border:0}
-.skip-map{position:absolute;left:8px;top:40px;z-index:3;padding:6px 10px;border-radius:6px;background:var(--surface);transform:translateY(-200%);opacity:0}
-.skip-map:focus{transform:none;opacity:1}
+.skip-map{position:absolute;left:8px;top:40px;z-index:3;padding:6px 10px;border-radius:6px;background:var(--surface);transform:translateY(-200%);opacity:0;pointer-events:none}
+.skip-map:focus{transform:none;opacity:1;pointer-events:auto}

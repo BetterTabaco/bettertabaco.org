@@ -1,5 +1,38 @@
 # DEVLOG
 
+## 2026-12-05 — Header fixed; blue logo; logo on the home banner
+
+- **Header:** the wider logo pushed "BetterTabaco" under the menu between 1240 and about 1500 px (cut to "BetterTabac"). The logo and name no longer shrink, and the header logo is 30 px tall (22–24 px on small phones).
+  - On screens 360 px and narrower, padding and gaps are tighter so the theme and Menu buttons keep their size at 320 px.
+  - `check:ui` now measures the header at 1240–1700 px (en, fil, bcl) and on 320–390 px phones.
+- **No animation:** the header logo no longer tilts on hover, as the owner asked.
+- **Blue logo,** as on the other Better LGU sites (owner's note): brand blue in the header, the footer's light blue in the footer. It matches "Tabaco" in the name.
+- **Home banner:** a large white logo above the "Tabaco City, Albay" pill, not animated and hidden from screen readers.
+
+## 2026-12-05 — Tests and CI; three bugs they found
+
+- **`npm test`** (`test/`, Node's test runner): data, search words and the built output. That covers sources, barangays, hotlines, places and pins inside their barangays, the loose spelling, Bikol words, links and anchors, the search index, the CSP hash and the offline files. 45 tests.
+- **`npm run check:ui`** (`scripts/check-ui.mjs`, with a shared helper in `scripts/lib/browser.mjs`): real clicks, taps and typing in headless Chrome. It covers map zoom and the scale bar, popups, full screen on a phone, the tourism filter, both searches and past layout bugs. 8 checks.
+- **The build** now stops on an unknown source key; before, the citation was silently dropped.
+- **GitHub Actions** (`.github/workflows/check.yml`): build, tests, UI and accessibility checks on every pull request and every push to `main`. No deploy.
+- **Bugs the new checks found** (all fixed):
+  - **Emergency search** (from the Bikol search change, already on `main`): a scoping slip threw an error after filtering, so the result count, the "No match" message and hiding the save card stopped working.
+  - **Tourism:** the invisible "Skip the map" link sat over the "All" filter button and could take its clicks.
+  - **Header logo:** squeezed by the menu to about two-thirds of its size.
+- **Still open:** where to deploy is the owner's choice (Cloudflare Pages, Netlify or GitHub Pages).
+
+## 2026-12-05 — The owner's logo
+
+- **New logo, by the owner:** a sun with rays over Mayon, with clouds and a tabak (bolo knife).
+  - Cleaned from the Inkscape export with `scripts/clean-logo.py`: metadata removed, one path, absolute coordinates rounded to 0.01 and written back as short relative commands. 7.3 KB → 3.6 KB, and it looks identical to the original at 600 px.
+  - Kept as `src/assets/brand/logo.svg`, the one source.
+- **Where it's used:**
+  - Header and footer: the logo in the text colour (navy, white in the footer and in dark mode), 36 px tall.
+  - Favicon: the white logo on a blue tile.
+  - Emergency home-screen icons: the white logo above a bold "SOS" on red. The maskable icon is kept within the safe zone.
+- `scripts/make-icons.mjs` (headless Chrome, no packages) replaces `make-icons.py` (Pillow).
+- **Note for the owner:** at 16 px (browser tabs) the logo is very small because it's wide and detailed. A simpler favicon (say, the sun and tabak only) would read better if you want to draw one.
+
 ## 2026-12-05 — Search keywords: only Tabaco–Legazpi Bikol
 
 - The owner noted that some Bikol keywords weren't Tabaco Bikol. Tabaco speaks Central Bikol, Tabaco–Legazpi dialect (eastern Albay). References file it under "Tabaco–Legazpi–Sorsogon". The owner says Sorsogon speech is quite different, so words used only in Sorsogon or Naga are left out. Western Albay towns (Oas, Ligao, Guinobatan) speak Miraya Bikol, so their words aren't used.

@@ -380,12 +380,12 @@ export const emergencyJs = `(() => {
   const save = $('[data-save]');
   box.hidden = false;
   q.addEventListener('input', () => {
-    const all = fold(q.value).split(' ').filter(Boolean);
+    const words = fold(q.value).split(' ').filter(Boolean);
     // "hold up" also matches "holdup": try the words joined when they don't all match on their own.
-    const join = all.length > 1 ? [all.join('')] : null;
+    const join = words.length > 1 ? [words.join('')] : null;
     let n = 0;
     for (const s of secs) {
-      const has = (t, ws) => ws.every(w => t.includes(w)), words = all;
+      const has = (t, ws) => ws.every(w => t.includes(w));
       const secHit = words.length && (has(s.head, words) || (join && has(s.head, join)));
       let shown = 0;
       for (const { it, t } of s.items) {
