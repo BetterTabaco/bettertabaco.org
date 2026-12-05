@@ -1,5 +1,11 @@
 # DEVLOG
 
+## 2026-12-05 — Readable source, minified output, source code map
+
+- **Prettier** (pinned 3.10.2) formats all code; `npm run format`, and CI fails on unformatted code. Formatting changed no output: the built pages were identical.
+- **esbuild** (pinned 0.28.2) minifies the shipped CSS and JavaScript in `build.mjs` (site JS 32 KB → 18 KB). Contributors now run `npm ci` once.
+- **`docs/SOURCE-MAP.md`:** a file-by-file map and a "what to edit for common changes" table, linked from the README and CONTRIBUTING.
+
 ## 2026-12-05 — bettertabaco.org is live
 
 - **https://bettertabaco.org** is live: custom domain active with its certificate; `http://` redirects to `https://`. PR #3 merged, and production built from `8737902`.

@@ -86,6 +86,8 @@ After you edit anything in `src/` or `build.mjs`, run `npm run build` again and 
 
 ## How the project is organised
 
+For a file-by-file guide (what each file holds, and what to edit for common changes), see **[docs/SOURCE-MAP.md](docs/SOURCE-MAP.md)**.
+
 ```
 build.mjs              Renders every page to plain HTML in dist/. Page templates live here.
 src/data.mjs           ALL facts and their sources. Most contributions only touch this file.
