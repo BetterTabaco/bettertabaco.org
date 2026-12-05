@@ -59,7 +59,11 @@ const decode = t => { const [sx, sy] = t.transform.scale, [tx, ty] = t.transform
 const ringOf = (arcs, idx) => { const pts = []; for (const i of idx) { const a = i < 0 ? [...arcs[~i]].reverse() : arcs[i]; pts.push(...(pts.length ? a.slice(1) : a)); } return pts; };
 const tArcs = decode(topo); let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
 for (const a of tArcs) for (const [x, y] of a) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
-const M = 0.04, BOX = [x0 - M, y0 - M, x1 + M, y1 + M];
+// The part of the map that is visible: the city's extent plus src/map.mjs's 18-unit padding (of 1000).
+const COS = Math.cos(((y0 + y1) / 2) * Math.PI / 180), K = 964 / ((x1 - x0) * COS);
+const FRAME = [x0 - 18 / (K * COS), y0 - 18 / K, x1 + 18 / (K * COS), y1 + 18 / K];
+// Wide enough to fill a full-screen map on a portrait phone (about ±39 km north–south, ±22 km east–west).
+const BOX = [x0 - 0.2, y0 - 0.35, x1 + 0.2, y1 + 0.35];
 const clip = (pts, [bx0, by0, bx1, by1]) => { // Sutherland–Hodgman against the box
   const edges = [[p => p[0] >= bx0, (a, b) => [bx0, a[1] + (b[1] - a[1]) * (bx0 - a[0]) / (b[0] - a[0])]], [p => p[0] <= bx1, (a, b) => [bx1, a[1] + (b[1] - a[1]) * (bx1 - a[0]) / (b[0] - a[0])]],
     [p => p[1] >= by0, (a, b) => [a[0] + (b[0] - a[0]) * (by0 - a[1]) / (b[1] - a[1]), by0]], [p => p[1] <= by1, (a, b) => [a[0] + (b[0] - a[0]) * (by1 - a[1]) / (b[1] - a[1]), by1]]];
@@ -69,6 +73,11 @@ const clip = (pts, [bx0, by0, bx1, by1]) => { // Sutherland–Hodgman against th
 };
 const dp = (pts, eps) => { // Douglas–Peucker
   if (pts.length < 4) return pts;
+  const [fx, fy] = pts[0], [lx, ly] = pts[pts.length - 1];
+  if (fx === lx && fy === ly) { // closed ring: split at the point farthest from the start, simplify each half
+    let m = 1, md = -1; for (let k = 1; k < pts.length - 1; k++) { const d = Math.hypot(pts[k][0] - fx, pts[k][1] - fy); if (d > md) { md = d; m = k; } }
+    return [...dp(pts.slice(0, m + 1), eps).slice(0, -1), ...dp(pts.slice(m), eps)];
+  }
   const keep = new Uint8Array(pts.length); keep[0] = keep[pts.length - 1] = 1;
   const st = [[0, pts.length - 1]];
   while (st.length) { const [i, j] = st.pop(); let md = 0, mi = -1; const [ax, ay] = pts[i], [bx, by] = pts[j], dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy) || 1e-12;
@@ -78,15 +87,18 @@ const dp = (pts, eps) => { // Douglas–Peucker
 };
 const region = JSON.parse(readEntry('regions/hires/provdists-region-500000000.').file.toString('utf8'));
 const rArcs = decode(region), land = [];
-for (const g of Object.values(region.objects)[0].geometries) for (const poly of (g.type === 'Polygon' ? [g.arcs] : g.arcs)) {
-  const r = clip(ringOf(rArcs, poly[0]), BOX); if (r.length < 3) continue;
-  const s2 = dp(r, 0.00025); if (s2.length >= 3) land.push(s2.map(([x, y]) => [+x.toFixed(5), +y.toFixed(5)]));
-}
+// Two copies: a coarse one over the whole box (seen only in full-screen view) and a detailed one near
+// the city, drawn on top. Islets under 0.2 km² are left out.
+const NEAR = [x0 - 0.04, y0 - 0.04, x1 + 0.04, y1 + 0.04];
+const ringArea = r => { let a = 0; for (let i = 0, j = r.length - 1; i < r.length; j = i++) a += (r[j][0] - r[i][0]) * (r[j][1] + r[i][1]); return Math.abs(a / 2) * COS * 111.32 ** 2; };
+for (const [box, eps] of [[BOX, 0.001], [NEAR, 0.00025]])
+  for (const g of Object.values(region.objects)[0].geometries) for (const poly of (g.type === 'Polygon' ? [g.arcs] : g.arcs)) {
+    const r = clip(ringOf(rArcs, poly[0]), box); if (r.length < 3 || ringArea(r) < 0.2) continue;
+    const s2 = dp(r, eps);
+    if (s2.length >= 3) land.push(s2.map(([x, y]) => [+x.toFixed(5), +y.toFixed(5)]));
+  }
 topo.land = land;
 
-// The part of the map that is visible: the city's extent plus src/map.mjs's 18-unit padding (of 1000).
-const COS = Math.cos(((y0 + y1) / 2) * Math.PI / 180), K = 964 / ((x1 - x0) * COS);
-const FRAME = [x0 - 18 / (K * COS), y0 - 18 / K, x1 + 18 / (K * COS), y1 + 18 / K];
 const area = r => { let a = 0; for (let i = 0, j = r.length - 1; i < r.length; j = i++) a += (r[j][0] - r[i][0]) * (r[j][1] + r[i][1]); return a / 2; };
 const inRing = ([x, y], r) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > y) !== (r[j][1] > y) && x < (r[j][0] - r[i][0]) * (y - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; };
 const segDist = ([px, py], [ax, ay], [bx, by]) => { const dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy || 1e-12))); return Math.hypot((px - ax - t * dx) * COS, py - ay - t * dy); };
@@ -118,7 +130,7 @@ console.log(`Neighbouring towns: ${towns.map(t => t.name).join(', ')}.`);
 // National roads from OpenStreetMap (© OpenStreetMap contributors, ODbL): highway=primary ways,
 // which in Tabaco are N630 (Legazpi–Tabaco–Tiwi) and N636 (Ligao–Tabaco). Simplified to map resolution.
 const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
-const q = `[out:json][timeout:90];way["highway"="primary"](${FRAME[1]},${FRAME[0]},${FRAME[3]},${FRAME[2]});out tags geom;`;
+const q = `[out:json][timeout:90];way["highway"~"^(trunk|primary)$"](${BOX[1]},${BOX[0]},${BOX[3]},${BOX[2]});out tags geom;`;
 let osm = null;
 for (let attempt = 0; attempt < 6 && !osm; attempt++) {
   const url = OVERPASS[attempt % OVERPASS.length];
@@ -126,10 +138,11 @@ for (let attempt = 0; attempt < 6 && !osm; attempt++) {
   if (!osm) { console.log(`Overpass busy (${url}); retrying in 20 s…`); await new Promise(r => setTimeout(r, 20000)); }
 }
 if (!osm) throw new Error('Could not reach Overpass for the roads; try again later.');
-const inF = ([x, y]) => x >= FRAME[0] && x <= FRAME[2] && y >= FRAME[1] && y <= FRAME[3];
+const inF = ([x, y]) => x >= BOX[0] && x <= BOX[2] && y >= BOX[1] && y <= BOX[3];
 topo.roads = osm.elements.map(w => {
   const pts = w.geometry.map(p => [p.lon, p.lat]).filter((p, i, a) => inF(p) || (a[i - 1] && inF(a[i - 1])) || (a[i + 1] && inF(a[i + 1])));
-  return { ref: w.tags.ref ? `N${w.tags.ref}` : '', pts: dp(pts, 0.00008).map(([x, y]) => [+x.toFixed(5), +y.toFixed(5)]) };
+  const near = pts.some(([x, y]) => x >= FRAME[0] && x <= FRAME[2] && y >= FRAME[1] && y <= FRAME[3]);
+  return { ref: w.tags.ref ? `N${w.tags.ref}` : '', pts: dp(pts, near ? 0.00008 : 0.0009).map(([x, y]) => [+x.toFixed(5), +y.toFixed(5)]) };
 }).filter(r => r.pts.length > 1);
 topo.roadsSource = { from: 'OpenStreetMap (© OpenStreetMap contributors, ODbL)', query: q, fetched: new Date().toISOString().slice(0, 10) };
 console.log(`Roads: ${topo.roads.length} pieces, ${topo.roads.reduce((a, r) => a + r.pts.length, 0)} points.`);

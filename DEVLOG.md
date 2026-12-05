@@ -1,5 +1,22 @@
 # DEVLOG
 
+## 2026-12-05 — Full-screen map; boulevard research (open question)
+
+- **Full screen:** a button beside + / − on every map, and on small maps (under 560 px) the first tap opens full screen instead of selecting. That's where shapes are big enough to pick.
+  - It's not the Fullscreen API, because iPhones don't support it for elements. The map is fixed over the page, the rest of the page is made `inert`, and page scroll is locked.
+  - The view box takes the screen's shape, so a portrait phone shows real land and sea above and below Tabaco. It refits on rotation.
+  - Exit with the button, Escape, or the phone's Back. Full screen adds a history entry, and the scroll position is kept.
+  - In full screen on phones, the popup is a sheet at the bottom.
+  - Tested with emulated touch: tap to open, tap a barangay, pinch, pan, rotate, Back.
+- **Map data widened** for full screen: land is now about ±39 km N–S and ±22 km E–W around the city. There are two levels of detail, coarse far away and detailed near Tabaco. Roads now include `trunk` (Maharlika Highway) so the network doesn't break up.
+  - Fixed a bug in `make-map.mjs`: Douglas–Peucker dropped closed rings, so whole islands vanished.
+  - Map pages are now about 50 KB gzipped, up from about 25 KB.
+- **Open question for the owner, the "new boulevard" in San Vicente:** not added, because no citable source was found.
+  - Searched news (PNA, PIA, Inquirer, MB), DPWH, the city site, YouTube/TikTok via web search, and Threads (login wall).
+  - OpenStreetMap has a "San Vicente – Pinagbobong Bypass Road" and a "Tabaco City Bypass Road" in San Vicente; one of them is probably it.
+  - Needed: a public post (city, DPWH Albay 1st DEO, barangay, or news) giving its name and location; opening date and what's there are a bonus.
+  - Bonto Boulevard (coastal, Quinale) also has no source on whether it is still busy.
+
 ## 2026-12-05 — Map popups, icon pins, touch
 
 - **Popups:** selecting a barangay or pin (tap, click or Enter) opens a small card instead of jumping to the table. The card's **View more** button goes to the row or place card and flashes it.

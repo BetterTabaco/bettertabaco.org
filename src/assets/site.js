@@ -224,7 +224,8 @@
 })();
 
 // Map zoom and pan (src/map.mjs). Buttons, drag, pinch, Ctrl/⌘ + wheel. The view never leaves the
-// map's own area, zoom is 1×–8×, and the scale bar is redrawn for the current zoom.
+// map's own area, zoom is 1×–8×, and the scale bar is redrawn for the current zoom. Full screen
+// (button, or a tap on a small map) fills the viewport; the view box then takes the screen's shape.
 (() => {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   for (const fig of document.querySelectorAll('[data-map]')) {
@@ -232,10 +233,13 @@
     const fixed = [...svg.querySelectorAll('.at')], sb = svg.querySelector('.sb'), sbPath = sb.querySelector('path'), sbText = sb.querySelector('text');
     const W = +fig.dataset.w, H = +fig.dataset.h, KM = +fig.dataset.km, MAX = 8;
     const btn = k => tools.querySelector(`[data-zoom="${k}"]`), status = tools.querySelector('[aria-live]');
-    let s = 1, tx = 0, ty = 0, u = 1, place = null;
+    let s = 1, tx = 0, ty = 0, u = 1, place = null, full = false, vb = { x: 0, y: 0, w: W, h: H };
+    const hint = fig.querySelector('.map-hint'), north = svg.querySelector('.north');
     tools.hidden = false; fig.querySelector('.map-hint').hidden = false;
 
-    const clamp = () => { s = Math.min(MAX, Math.max(1, s)); tx = Math.min(0, Math.max(W - W * s, tx)); ty = Math.min(0, Math.max(H - H * s, ty)); };
+    // Keep the map covering the view where it is bigger than the view, centred where it is smaller.
+    const fit = (t, size, v0, len) => size >= len ? Math.min(v0, Math.max(v0 + len - size, t)) : v0 + (len - size) / 2;
+    const clamp = () => { s = Math.min(MAX, Math.max(1, s)); tx = fit(tx, W * s, vb.x, vb.w); ty = fit(ty, H * s, vb.y, vb.h); };
     const scaleBar = () => {
       const per = KM * s, max = 120 * u; // map units per km; longest bar we want
       const km = [10, 5, 2, 1, 0.5, 0.2, 0.1].find(k => k * per <= max) || 0.1, L = Math.round(km * per * 10) / 10;
@@ -248,21 +252,37 @@
       z.setAttribute('transform', `translate(${tx} ${ty}) scale(${s})`);
       for (const e of fixed) e.setAttribute('transform', `translate(${tx + e.dataset.x * s} ${ty + e.dataset.y * s})`);
       scaleBar();
+      sb.setAttribute('transform', `translate(${vb.x + 24 * u} ${vb.y + vb.h - 22 * u})`);
+      north.setAttribute('transform', `translate(${vb.x + vb.w - 50 * u} ${vb.y + vb.h - 60 * u})`);
       btn('in').disabled = s >= MAX; btn('out').disabled = s <= 1; btn('reset').disabled = s <= 1;
       fig.classList.toggle('zoomed', s > 1);
       if (place) place();
       if (announce) status.textContent = s <= 1 ? 'Whole map shown' : `Zoomed to ${Math.round(s * 10) / 10} times`;
     };
-    const size = () => { const w = svg.getBoundingClientRect().width; if (!w) return; u = Math.max(1, W / w); fig.style.setProperty('--u', u.toFixed(3)); fig.classList.toggle('small', w < 560); apply(); };
+    const size = () => {
+      if (full) fitView();
+      const w = svg.getBoundingClientRect().width; if (!w) return;
+      u = Math.max(1, vb.w / w); fig.style.setProperty('--u', u.toFixed(3));
+      const small = w < 560; fig.classList.toggle('small', small);
+      hint.textContent = small && !full ? 'Tap the map to open it full screen. Pinch to zoom.' : 'Drag to move the map. Use + and −, or pinch, to zoom.';
+      apply();
+    };
+    // Full screen: the view box widens (or heightens) around the map to match the screen's shape.
+    const fitView = () => {
+      const r = svg.getBoundingClientRect(); if (!r.width || !r.height) return;
+      const a = r.width / r.height;
+      vb = a > W / H ? { x: (W - H * a) / 2, y: 0, w: H * a, h: H } : { x: 0, y: (H - W / a) / 2, w: W, h: W / a };
+      svg.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
+    };
     new ResizeObserver(size).observe(svg);
 
-    const toMap = (cx, cy) => { const r = svg.getBoundingClientRect(); return [(cx - r.left) * W / r.width, (cy - r.top) * H / r.height]; };
+    const toMap = (cx, cy) => { const r = svg.getBoundingClientRect(); return [vb.x + (cx - r.left) * vb.w / r.width, vb.y + (cy - r.top) * vb.h / r.height]; };
     const zoomAt = (factor, px, py, announce) => {
       const ns = Math.min(MAX, Math.max(1, s * factor));
       tx = px - (px - tx) * ns / s; ty = py - (py - ty) * ns / s; s = ns; apply(announce);
     };
-    btn('in').addEventListener('click', () => zoomAt(2, W / 2, H / 2, true));
-    btn('out').addEventListener('click', () => zoomAt(0.5, W / 2, H / 2, true));
+    btn('in').addEventListener('click', () => zoomAt(2, vb.x + vb.w / 2, vb.y + vb.h / 2, true));
+    btn('out').addEventListener('click', () => zoomAt(0.5, vb.x + vb.w / 2, vb.y + vb.h / 2, true));
     btn('reset').addEventListener('click', () => { s = 1; tx = ty = 0; apply(true); });
     svg.addEventListener('wheel', e => {
       if (!e.ctrlKey && !e.metaKey) return; // plain wheel scrolls the page
@@ -278,12 +298,12 @@
     svg.addEventListener('pointermove', e => {
       if (!pts.has(e.pointerId)) return;
       pts.set(e.pointerId, [e.clientX, e.clientY]);
-      const r = svg.getBoundingClientRect(), k = W / r.width;
+      const r = svg.getBoundingClientRect(), k = vb.w / r.width;
       if (pts.size === 1 && start.pts.size === 1) {
         const [x0, y0] = start.pts.get(e.pointerId) || [e.clientX, e.clientY];
         const dx = (e.clientX - x0) * k, dy = (e.clientY - y0) * k;
         if (!moved && Math.hypot(dx, dy) < 6 * k) return;
-        if (s <= 1) return; // nothing to pan at full view; let the page scroll
+        if (s <= 1 && !full) return; // nothing to pan at full view; let the page scroll
         if (!moved) { moved = true; svg.setPointerCapture(e.pointerId); fig.classList.add('dragging'); }
         tx = start.tx + dx; ty = start.ty + dy; apply();
       } else if (pts.size === 2) {
@@ -307,7 +327,7 @@
       const r = e.target.getBoundingClientRect(), v = svg.getBoundingClientRect();
       if (r.left >= v.left && r.right <= v.right && r.top >= v.top && r.bottom <= v.bottom) return;
       const [px, py] = toMap((r.left + r.right) / 2, (r.top + r.bottom) / 2);
-      tx += W / 2 - px; ty += H / 2 - py; apply();
+      tx += vb.x + vb.w / 2 - px; ty += vb.y + vb.h / 2 - py; apply();
     });
     // Popup: selecting a barangay or pin shows its details and a "View more" link instead of
     // jumping straight to the row. Floats by the shape on wide maps; sits under the map on small ones.
@@ -341,13 +361,16 @@
       const r = (el.querySelector('.pin-s') || el).getBoundingClientRect();
       at = cx && r.width ? [(cx - r.left) / r.width, (cy - r.top) / r.height] : null;
       pop.hidden = false; place = position; position();
-      if (fig.classList.contains('small')) pop.scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' });
+      if (fig.classList.contains('small') && !full) pop.scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' });
       setTimeout(() => pop.focus({ preventScroll: true }), 0); // after the browser's own focus on tap
       const t = document.getElementById('viz-tip'); if (t) t.hidden = true;
     };
     svg.addEventListener('click', e => {
+      if (e.defaultPrevented) return;
+      // On a small map, the first tap opens full screen (where shapes are big enough to pick).
+      if (!full && fig.classList.contains('small') && e.detail) { e.preventDefault(); enter(); return; }
       const el = e.target.closest('[data-pop-n]');
-      if (!el || e.defaultPrevented) return;
+      if (!el) return;
       e.preventDefault();
       open(el, e.detail ? e.clientX : 0, e.detail ? e.clientY : 0); // e.detail is 0 for keyboard Enter
     });
@@ -364,6 +387,41 @@
       const id = more.getAttribute('href').split('#')[1], t = id && document.getElementById(id);
       if (t && more.pathname === location.pathname) { t.classList.remove('flash'); void t.offsetWidth; t.classList.add('flash'); setTimeout(() => close(), 0); }
     });
+    // Full-screen mode. Not the Fullscreen API (iPhones don't support it for elements): the figure is
+    // fixed over the page, the rest of the page is made inert, and Back, Escape or the button exit.
+    const fsBtn = btn('full'), inerted = [];
+    const setInert = on => {
+      if (!on) { for (const el of inerted.splice(0)) el.inert = false; return; }
+      for (let n = fig; n && n !== document.body; n = n.parentElement)
+        for (const sib of n.parentElement.children) if (sib !== n && !sib.inert && sib.tagName !== 'SCRIPT') { sib.inert = true; inerted.push(sib); }
+    };
+    const enter = () => {
+      if (full) return;
+      close(); full = true;
+      fig.classList.add('full'); document.documentElement.classList.add('map-open');
+      fig.setAttribute('role', 'dialog'); fig.setAttribute('aria-modal', 'true');
+      setInert(true);
+      fsBtn.setAttribute('aria-label', 'Exit full screen');
+      history.pushState({ mapFull: true }, '');
+      s = 1; tx = ty = 0; size();
+      fsBtn.focus({ preventScroll: true });
+      status.textContent = 'Full-screen map. Press Escape or Back to exit.';
+    };
+    const exit = fromHistory => {
+      if (!full) return;
+      close(); full = false;
+      fig.classList.remove('full'); document.documentElement.classList.remove('map-open');
+      fig.removeAttribute('role'); fig.removeAttribute('aria-modal');
+      setInert(false);
+      fsBtn.setAttribute('aria-label', 'Full-screen map');
+      vb = { x: 0, y: 0, w: W, h: H }; svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      s = 1; tx = ty = 0; size();
+      fsBtn.focus({ preventScroll: true });
+      if (!fromHistory && history.state && history.state.mapFull) history.back();
+    };
+    fsBtn.addEventListener('click', () => (full ? exit() : enter()));
+    addEventListener('popstate', () => { if (full) exit(true); });
+    fig.addEventListener('keydown', e => { if (e.key === 'Escape' && full && !cur) exit(); });
     size();
   }
 })();
