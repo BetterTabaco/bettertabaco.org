@@ -1,0 +1,52 @@
+name: Data correction
+description: Something on the site is wrong or out of date.
+title: "Correction: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping keep BetterTabaco accurate. Every correction needs a **public source** that anyone can open.
+  - type: input
+    id: page
+    attributes:
+      label: Page on BetterTabaco
+      description: Link to the page with the mistake.
+      placeholder: https://bettertabaco.org/contact/
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What is wrong?
+      description: Copy the text or number exactly as it appears on the site.
+    validations:
+      required: true
+  - type: textarea
+    id: right
+    attributes:
+      label: What should it say?
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source link
+      description: The exact page (not just the agency's home page). For a PDF, give the page number below.
+      placeholder: https://...
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else?
+      description: PDF page number, date of the source, or why the sources disagree.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I searched the open issues and this isn't already reported.
+          required: true
+        - label: The source is public and doesn't need a login.
+          required: true

@@ -1,0 +1,31 @@
+name: Idea or new feature
+description: Suggest a page, tool or improvement.
+title: "Idea: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would it solve, and for whom?
+      description: e.g. "Residents can't easily see which roads are being repaired."
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+    validations:
+      required: true
+  - type: textarea
+    id: data
+    attributes:
+      label: Where would the data come from?
+      description: Every feature needs public sources. Links help a lot.
+  - type: dropdown
+    id: help
+    attributes:
+      label: Can you help build it?
+      options:
+        - "Yes, I can open a pull request"
+        - "I can help find sources"
+        - "No, just suggesting"

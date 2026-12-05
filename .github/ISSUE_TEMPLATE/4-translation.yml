@@ -1,0 +1,38 @@
+name: Translation
+description: Fix or add Filipino (fil) or Central Bikol (bcl) text.
+title: "Translation: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: lang
+    attributes:
+      label: Language
+      options:
+        - Filipino (fil)
+        - Central Bikol (bcl)
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      placeholder: https://bettertabaco.org/bcl/
+  - type: textarea
+    id: change
+    attributes:
+      label: Current text → better text
+      description: One line per change. The strings live in src/i18n.mjs.
+      placeholder: |
+        "Maogmang pag-abot sa" → "..."
+    validations:
+      required: true
+  - type: dropdown
+    id: speaker
+    attributes:
+      label: Are you a native or fluent speaker?
+      options:
+        - "Yes, native"
+        - "Yes, fluent"
+        - "No, but I checked with one"
+        - "No"

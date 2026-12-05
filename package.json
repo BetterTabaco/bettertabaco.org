@@ -1,0 +1,14 @@
+{
+  "name": "bettertabaco",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Volunteer-run, open-source guide to Tabaco City, Albay. Not an official government website.",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "build": "node build.mjs",
+    "check:a11y": "node scripts/check-a11y.mjs",
+    "dev": "node build.mjs && python -m http.server 8790 --directory dist"
+  }
+}

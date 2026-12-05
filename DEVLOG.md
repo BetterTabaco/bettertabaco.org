@@ -1,0 +1,318 @@
+# DEVLOG
+
+## 2026-12-05 — Search keywords: only Tabaco–Legazpi Bikol
+
+- The owner noted that some Bikol keywords weren't Tabaco Bikol. Tabaco speaks Central Bikol, Tabaco–Legazpi dialect (eastern Albay). References file it under "Tabaco–Legazpi–Sorsogon". The owner says Sorsogon speech is quite different, so words used only in Sorsogon or Naga are left out. Western Albay towns (Oas, Ligao, Guinobatan) speak Miraya Bikol, so their words aren't used.
+- Each Bikol keyword was checked against Wiktionary's Central Bikol entries:
+  - Kept: tabang, kalayo, linog, baha, bagyo, abo, aksidente.
+  - Corrected: hilang (sick; "helang" is a misspelling) and wara (Tabaco–Legazpi for none/absent; "mayo" is the Naga form).
+  - Added: lunod (Tabaco–Legazpi) and butod (Legazpi), both meaning drowned.
+  - Removed: kawat (in Bikol it means a play or game; it's Cebuano for steal), lunop and nalumos (no source found).
+- Filipino and English keywords are unchanged. The owner can add Tabaco words a dictionary doesn't have.
+
+## 2026-12-05 — Search: Bikol spellings and everyday words
+
+- **Loose spelling** in the emergency page's search and the site search, applied to both the query and the text: o=u, e=i, ca/co/cu=ka/ko/ku, iya=ya, hyphens ignored. Spaced words also match joined.
+  - So polis/pulis, linog/lenog, koryente/kuryente, calamidad/kalamidad, ambulansiya/ambulansya and hold up/holdup/hold-up/holdap all find the same number.
+  - The function is `loose` in `src/emergency.mjs`, reused by the build's search index. `site.js` has the same one-liner; keep the two in step.
+- **More everyday words** (Bikol, Filipino, English) on each number:
+  - tabang, lunop, linog, bakwit, nalumos, helang/may helang, kalayo, disgrasya, bangga, mayong kuryente/tubig, holdap, kawat, snatcher, buntis/manganak, sugat, lahar and others.
+  - The search box example now reads "sunog, baha, linog, holdap, ospital".
+- **Tighter results:** a section's own words (e.g. "bagyo" for the typhoon signals) show the whole section only when none of its numbers match by themselves. So "kuryente" shows ALECO, not the water district too.
+- **Open question for the owner:** "sulo" and "dismayo" (from the owner's request) find nothing yet. Their meanings weren't confirmed, so they aren't mapped to any number. Tell us which number each should find.
+
+## 2026-12-05 — Footer buttons fixed
+
+- "Report a data issue" and "Contribute code" lost their side padding and icon gap: the general footer-link rule (`.foot a`: inline-block, `padding:4px 0`) out-ranked `.btn-foot`. The rule is now `.foot .btn-foot` (44px tall, 16px padding).
+
+## 2026-12-05 — Punta Beach and Beauyon pinned exactly
+
+- **Punta Beach:** from its Google Maps listing (plus code CQ48+C23, i.e. 7Q55CQ48+C23), at the northwest tip of San Miguel Island, in Barangay Rawis. Google lists it as a resort; the popover says so.
+- **Beauyon:** from its Google Maps listing "BeauYon-Mayon" (7MR9+QGV, Mt Mayon Park Rd), in Buang just north of the Planetarium.
+- Both plus codes were decoded against Tabaco and checked to fall inside those barangays. Both are cited as `gmPunta` and `gmBeauyon`.
+- **The owner chose barangay-level pins for Oras Falls (Oras), Sagurong Marine Sanctuary (Sagurong) and Tabak making (Cobo).** They stay hollow "approximate" pins, as does San Miguel Island.
+- All 11 places are now on the map: 7 exact, 4 approximate.
+- The map gets 46 units of top padding so a pin on the island's northern tip isn't cut off.
+
+## 2026-12-05 — Tourism: every place on the map (approximate pins), type filter
+
+- **Approximate pins:** places without an exact location but with a known barangay get a hollow, dashed pin in the middle of that barangay (or of San Miguel Island). The popup and screen-reader label say "Approximate location: somewhere in Barangay X".
+  - Oras Falls (Oras), Sagurong Marine Sanctuary (Sagurong), Beauyon (Buang), Tabak making (Cobo), San Miguel Island.
+  - Exact pins stay solid, from OpenStreetMap.
+  - Set with `area` in `TOURISM`; replace it with `at` once a source gives the spot.
+- **Still off the map:** Punta Beach. "Punta" isn't a barangay and no source says where it is. The caption says so.
+- **Filter:** All, Heritage & culture, Nature & views, Sea & islands (`cat` in `TOURISM`, `TOURISM_CATS`). It hides cards and map pins together, shows counts, and announces "N places shown".
+  - The buttons appear only with JavaScript, and an open popup closes if its pin is filtered out.
+
+## 2026-12-05 — Full-screen map; boulevard research (open question)
+
+- **Full screen:** a button beside + / − on every map, and on small maps (under 560 px) the first tap opens full screen instead of selecting. That's where shapes are big enough to pick.
+  - It's not the Fullscreen API, because iPhones don't support it for elements. The map is fixed over the page, the rest of the page is made `inert`, and page scroll is locked.
+  - The view box takes the screen's shape, so a portrait phone shows real land and sea above and below Tabaco. It refits on rotation.
+  - Exit with the button, Escape, or the phone's Back. Full screen adds a history entry, and the scroll position is kept.
+  - In full screen on phones, the popup is a sheet at the bottom.
+  - Tested with emulated touch: tap to open, tap a barangay, pinch, pan, rotate, Back.
+- **Map data widened** for full screen: land is now about ±39 km N–S and ±22 km E–W around the city. There are two levels of detail, coarse far away and detailed near Tabaco. Roads now include `trunk` (Maharlika Highway) so the network doesn't break up.
+  - Fixed a bug in `make-map.mjs`: Douglas–Peucker dropped closed rings, so whole islands vanished.
+  - Map pages are now about 50 KB gzipped, up from about 25 KB.
+- **San Vicente "New Road" added to /tourism/** (the "new boulevard"; the owner found it via a Google search).
+  - It is the Tabaco City Bypass Road, which OpenStreetMap maps from the Ligao–Tabaco Road at San Vicente south into Matagbac. The pin is at the San Vicente end.
+  - Sources: DOH Bicol release (bike lanes and walk paths launched 14 Feb 2025, ribbon-cutting with the mayor, a 205-cyclist fun ride); a Bicol Travel Guides TikTok (locals call it "New Road", open Mayon view); a Lakwatserong Irigenyo Facebook post (food trip there).
+  - The popover adds the planned San Vicente–San Lorenzo link via Matagbac and Pinagbobong, still under construction (Drawing is Real Facebook post), and says the food stalls are informal.
+  - Social posts are cited only for what they show (name, view, food stalls), not for official facts.
+  - Bonto Boulevard (coastal, Quinale) also has no source on whether it is still busy.
+
+## 2026-12-05 — Map popups, icon pins, touch
+
+- **Popups:** selecting a barangay or pin (tap, click or Enter) opens a small card instead of jumping to the table. The card's **View more** button goes to the row or place card and flashes it.
+  - Barangay card: name, 2020 population and its rank of 47, "Poblacion" where it applies, and on the Hazards map whether it has land in the 6-km zone.
+  - Pin card: name, where it is, and the first sentence of its description.
+  - On wide maps the card floats beside the shape and follows it while you zoom or pan. On maps narrower than 560 px it sits under the map so it never covers it or runs off-screen.
+  - The selected shape stays highlighted.
+  - It closes with ×, Escape or a tap elsewhere, and focus moves into the card and back to the shape.
+  - Without JavaScript, barangays and pins are still plain links to the row or card.
+- **Icon pins:** the tourism pins show what each place is instead of a number: church (St. John the Baptist), heritage building (Bahay na Bato), tree (Hiraya Manawari), planet (Mayon Planetarium). The place cards use the same icons. New icons are in `src/icons.mjs`: `church`, `landmark`, `tree`, `planet`.
+- **Touch, tested with emulated touch on a 390 px phone:**
+  - Tap opens the card and View more works.
+  - A one-finger swipe over the map at full view scrolls the page.
+  - Pinch zooms, and one finger pans once zoomed.
+  - The hover tooltip is mouse-only.
+  - Neighbouring tiny barangays (e.g. Magapo beside Comon) are hard to tell apart at full view on a phone; zooming in separates them.
+- **Fix:** the map script crashed on small screens (a missing reduced-motion variable), which stopped focus moving into the popup there.
+
+## 2026-12-05 — Map: zoom, highway, neighbouring towns, tourism pins
+
+- **Zoom and pan** on every map: + / − / reset buttons, drag, pinch, and Ctrl/⌘ + wheel. A plain mouse wheel still scrolls the page.
+  - Zoom runs from 1× to 8×, and the view can't leave the map's own area.
+  - The scale bar is redrawn at each zoom (5 km down to 500 m).
+  - Labels, pins and the north arrow stay the same size on screen.
+  - A drag never opens the barangay under it. When a keyboard user tabs to a barangay that's out of view, the map moves to show it.
+  - Zoom changes are announced to screen readers.
+  - On phones the buttons sit in a row above the map.
+  - Without JavaScript the map is complete, just fixed.
+- **National roads:** OpenStreetMap `highway=primary` ways, which here are N630 (Legazpi–Tabaco–Tiwi) and N636 (Ligao–Tabaco). They are fetched by `make-map.mjs` through the Overpass API and credited "© OpenStreetMap contributors, ODbL" on every map. Route labels are placed inside Tabaco.
+- **Neighbouring towns:** Bacacay, Guinobatan, Ligao City, Malilipot, Malinao, Oas, Santo Domingo and Tiwi, from the same PSA/NAMRIA bundle. Each name sits at the roomiest point of its visible area, with no borders or leader lines (the land stays one piece).
+  - The legend says they are not part of Tabaco and lists them for screen readers.
+  - On phones the four smallest labels (Oas, Tiwi, Guinobatan, Santo Domingo) show only once you zoom in.
+- **Tourism pins (/tourism/):** only places that OpenStreetMap maps under a matching name, each checked to fall inside its barangay.
+  - Pinned: St. John the Baptist Parish Church (San Juan, a poblacion barangay), Bahay na Bato (OSM "Manalang Ancestral House", in Cormidal), Hiraya Manawari Nature Park (San Vicente), Mayon Planetarium (Buang).
+  - **Not pinned, location unconfirmed:** Tabak making in Cobo (no single spot), San Miguel Island (already on the map), Sagurong Marine Sanctuary, Punta Beach, Oras Falls, Beauyon. Add `at: [lon, lat]` in `TOURISM` when a source confirms one.
+  - Pins 1 and 2 are 280 m apart and overlap until you zoom in.
+
+## 2026-12-05 — Barangay map
+
+- **Where:** a map of the 47 barangays at the top of /barangays/, and a danger-zone version under "Mayon alert levels" on /hazards/. Tourism pins are planned next, for places whose location can be confirmed.
+- **How it works:** inline SVG drawn at build time by `src/map.mjs`, with no library, map tiles or outside requests, so it works offline and keeps the privacy rules.
+  - Each barangay is a link to its table row.
+  - Typing in the table's search box lights up the matches on the map.
+  - Labels show on hover and keyboard focus.
+  - A "Skip the map" link lets keyboard users jump past it.
+  - Labels are drawn bigger on phones.
+- **Data:** `src/map/tabaco.topo.json` (30 KB, 1,768 points), Tabaco's file from faeldon/philippines-json-maps v1.1.1 (PSGC 3Q 2026). That project converts OCHA's COD-AB boundaries by NAMRIA and PSA (CC BY-IGO), and the credit is shown under each map.
+  - `scripts/make-map.mjs` downloads the 23 MB bundle, checks its SHA-256 against the release's SHA256SUMS, and keeps only Tabaco's file.
+  - All 47 names match `BARANGAYS`.
+- **Data not used:**
+  - OpenStreetMap has no barangay boundaries for Tabaco, only the city's outline, which runs through the sea.
+  - OCHA's own download is 360 MB–1 GB, and its query service was unreachable.
+- **Hazard version:**
+  - Shades Oson, Mariroc, Comon, Magapo and Buang (PHIVOLCS, June 2023).
+  - Draws a dashed 6-km ring around the summit (13.2567° N, 123.685° E, from Wikipedia; it matches where Tabaco's official boundary meets the crater).
+  - The caption says only part of each barangay is inside and the map is approximate.
+- **Surrounding land:** neighbouring towns are drawn as one plain landmass (Bicol's provinces from the same release, clipped to the map frame and simplified, about 8 KB), so the sea can be blue and the coast reads naturally. Only Tabaco's barangays are clickable.
+- **Accessibility:**
+  - The smallest poblacion shapes are under 24 px. WCAG 2.5.8 exempts map shapes because their size is essential, and every barangay is also a full-size row in the table. `check:a11y` skips them on that basis.
+  - Possible later: a zoomed inset of the town proper.
+- **Note button:** the "i" is redrawn as a clearer lowercase i (smaller dot set higher, a wider gap, a flag on the stem). The old one blurred into a capital I at text size.
+
+## 2026-12-05 — Tourism page
+
+- **New `/tourism/`** (owner request), in the menu as "Tourism". Data in `TOURISM` (`src/data.mjs`).
+  - **Places:** the city's 10 listed attractions, each with its barangay and only what sources say. The city's own pages give just a tagline, so some cards are short.
+  - **Festivals:** Tabak Festival and Tagati Festival.
+  - **Getting here:** air, land and sea, including Catanduanes ferries.
+  - **Stay safe:** Mayon danger zone barangays, and Coast Guard suspensions of boat trips.
+  - **Tourism office:** City Hall, 8–5 weekdays, Facebook.
+- **Policy:** no hotels, restaurants or tour operators; listing businesses is hard to keep neutral and current.
+- **Fixed a wrong fact:** the Tabak Festival was listed as "third week of March, ending on Charter Day", from Wikipedia. The Tourism Promotions Board and Proclamation No. 1286 (2026) put it at 15–24 June, ending on the feast of St. John the Baptist. Updated on /statistics/.
+- **Buang:** the planetarium and Beauyon are in Buang, which PHIVOLCS lists among barangays with land in the 6-km Permanent Danger Zone. The cards say so; we did not claim the sites themselves are inside it.
+- **Not used:**
+  - The 15-minute Oras Falls trek (BusinessMirror page blocked our check).
+  - "Planetarium inside the danger zone" (not in the cited page).
+  - The Tabaco Presidencia marker.
+  - The Agi-Fiesta (no date found).
+  - Ferry fares and the San Miguel boat schedule (not published).
+- **Open:** hours and fees for attractions, a tourism office phone or email, and whether the Hiraya rest area is finished.
+- Statistics' "Places to visit" list is now a link to the new page.
+
+## 2026-12-05 — Hotline bar, one more name story
+
+- **Hotline bar:** full width and always one line (owner: the second line wasted space at the top).
+  - Lower-priority items drop out as the screen narrows: City Hall, then Coast Guard, Fire, Police, All hotlines.
+  - Phones get short labels: "Call 911 · Rescue 0995 290 5288 · Offline page →".
+  - Priorities are in `HOTBAR` in `build.mjs`; breakpoints are `.hotlines .p*` in `site.css`, with wider ones for Filipino and Bikol.
+  - Tested at 15 widths in all three languages.
+- **Folk stories:** added the oldest written explanation found: Juan Álvarez Guerra, *Viajes por Filipinas* (1887), says the name comes from tobacco plants. The passage was read in the Project Gutenberg text. The note says he cites no source and his crop list for Tabaco has no tobacco.
+- **Researched but not used** (sources too weak):
+  - "Ata bako ako" ("it's not me"), from anonymous blog comments.
+  - Pagkamoot as a woman healer, from a 2008 travel-agency blog. The city's Local Tourism Plan 2020–2025 reportedly has this version; if someone finds a public copy, it can be added.
+  - The "tobacco" claim on blogs and Wikivoyage, which have nothing cited.
+  - No local historian, academic or news source on the name was found.
+
+## 2026-12-05 — Printable wallet card
+
+- Printing /emergency/ (owner request) now gives one compact cut-out card, about 128 × 97 mm, on a single page.
+  - Contents: 911, the four CDRRMO numbers, then every other number in two columns with short labels. A one-line Mayon and evacuation tip, and a small footer with "bettertabaco.org/emergency" and the date the numbers were checked.
+  - No sources or disclaimers, to save paper; the screen version still has them.
+  - Red accents are borders and text, not backgrounds, so it stays readable on black-and-white printers and when browsers skip backgrounds.
+  - **Save card as image** (owner request): the same card is drawn as an SVG at build time (`cardSvg` in `src/emergency.mjs`, kept in a `<template>`). The page turns it into a 2560 px PNG on the device, so it works offline with no outside service. On phones it opens the share sheet ("Save image"); elsewhere it downloads `tabaco-emergency-numbers.png`. The button appears only once the image is ready. If you change the print card's layout, change `cardSvg` too.
+  - The button is now "Print a wallet card". Print-only (`.pc` in `src/emergency.mjs`); built from `HOTLINES`, so it updates with the data.
+
+## 2026-12-05 — Note button, Mayon icon, folk stories
+
+- **Note (ⓘ) button** redrawn (owner: the old one was ugly and dropped below the text).
+  - The "i" is now a drawn shape centred in the circle, not an italic font glyph.
+  - The circle is 0.85 em, smaller than the text height.
+  - The build wraps the last word plus the button in a no-break span (`glueNotes` in `build.mjs`), so the button never starts a new line on its own.
+  - It keeps a 30 px tap area. Tested: 355 buttons on 11 pages at 5 widths, all on the same line as their text.
+- **Mayon icon** is now a single cone with a flat crater, not a mountain range.
+- **Logo:** the owner will design a new one. The current mark is `MARK` in `src/icons.mjs`; `favicon.svg` and the emergency icons (`scripts/make-icons.py`) need updating at the same time.
+- **Folk stories** about the name: a new section on /statistics/#lore (`LORE` in `src/data.mjs`).
+  - Two stories come from the city's Open Information page: the angry father and the wedding at Pagkamoot. A third comes from Wikipedia: the lost traveller, which Wikipedia doesn't source, so a note says so.
+  - All are labelled as legends, not history.
+  - Not included: the "named after tobacco" claim and the 1966 seal resolution. No reliable source found; both added to `GAPS`.
+
+## 2026-12-05 — Accessibility pass (screen readers)
+
+Owner request: make the whole site fully accessible, especially for screen readers. Audited all 18 pages in light and dark mode, then fixed:
+- **Dark-mode contrast:** white text on the light-blue language pill and small buttons was 2.7:1; now dark text.
+- **Duplicate id** `live` on /hazards/ broke the screen-reader announcement area there; the section is now `#updates`.
+- **Heading skip** on /procurement/ (h1 → h3): added a hidden "Procurement at a glance" h2.
+- **Tables:** the chart "Show as table" tables had no caption, and wide ones were clipped on phones. They now have captions and sit in keyboard-scrollable boxes.
+- **Dark-mode button** announced two different states at once ("Dark mode on. Switch to light mode, pressed"). It now has one fixed name, "Dark mode", and an on/off state.
+- **Search:** the arrow-key-selected result had no visible highlight (CSS selector bug). Fixed, and added a left bar. The result count is now announced once typing pauses, not on every key.
+- **Banner "×":** hiding it left keyboard focus on nothing. Focus now moves to the logo and the screen reader says where the emergency link still is.
+- **Small tap targets:** breadcrumb, footer, util-bar and card links are now at least 24 px tall.
+- **Hotline bar on phones** was a sideways strip with a hidden scrollbar, so "Offline emergency page" was off-screen. Below 1200 px it now wraps and shows 911, CDRRMO and the two links; the other numbers are one tap away.
+- **Tested:** skip link, search (arrows, Enter, Esc, announcements), popovers (open, Esc, focus returns), dark-mode toggle and banner with keyboard events in headless Chrome. No sideways scrolling at 320 px on any page.
+- **New `npm run check:a11y`** (`scripts/check-a11y.mjs`) repeats the audit on every page; it's in the PR checklist.
+
+**Open question:** the /fil/ and /bcl/ pages are marked `lang="fil"`/`lang="bcl"`, but names, data and some labels on them are still English, so a screen reader may read those parts with a Filipino accent. Marking each English part with `lang="en"` would fix it; worth doing when more pages are translated. Not yet tested with a real screen reader (TalkBack, VoiceOver, NVDA): the checks above use Chrome's accessibility tree.
+
+## 2026-12-05 — Offline emergency page
+
+- **Search added** (owner request):
+  - **Emergency page search box:** works offline, filters cards and sections as you type. It matches names, numbers and everyday words in English, Filipino and Bikol (`EMG_KW`, `EMG_SECTIONS` in `src/emergency.mjs`), e.g. sunog → fire station, baha → CDRRMO, bulkan → Mayon, lumikas → evacuation centers, kuryente → ALECO.
+  - 911 always stays visible during a search.
+  - "Save this page" moved below the numbers, so numbers come first in an emergency.
+  - **Site search:** the emergency page and each of its sections are now at the top of the index for those words. Hotline entries also carry the everyday words.
+  - Tested in headless Chrome with 11 queries.
+
+- **`/emergency/`** (owner request: a page that can be saved offline and added to the home screen):
+  - Standalone page with system fonts, inline CSS and one small script, about 20 KB in total.
+  - Big tap-to-call cards. An office with several numbers gets one card with stacked number buttons.
+  - Sections: 911, CDRRMO (4 numbers), police, fire, coast guard, PSO, Red Cross; hospital (marked unconfirmed); Mayon levels with the last advisory highlighted; wind signals; evacuation centers; utilities and City Hall.
+  - Large text, 56–84 px targets, high contrast in light and dark mode, prints cleanly.
+- **Offline:** `dist/sw.js` (generated) precaches the page, its script, the manifest and an icon, and is registered on every page. If any page can't load offline, the cached emergency page is shown with a note.
+  - **Tested** in headless Chrome with the server shut down: `/emergency/` loads from cache, and `/budget/` falls back to it.
+- **Home screen:** the manifest is scoped to `/emergency/` ("Tabaco SOS", red theme, 192/512 and maskable icons), plus an Apple touch icon.
+  - An "Add to Home screen" button appears when the browser offers installation.
+  - Step-by-step instructions for Android and iPhone otherwise.
+- **Banner:** on every page, "Save Tabaco's emergency numbers on your phone…" with *Open and save* and a dismiss button. The dismissal is remembered in `localStorage` (`emg`) and hidden before paint. Translated for /fil/ and /bcl/.
+- **Hotline bar** now links to "Offline emergency page →". The page is also in the footer, sitemap and search.
+- **Privacy text** on /about/ updated to mention the offline cache and the `emg` key.
+- **Headers:** `/sw.js` and `/emergency/*` are served with `no-cache`, so updates reach phones quickly.
+
+## 2026-12-05 — Contributor docs
+
+- **README** rewritten for newcomers: principles, page list, quick start, project map, how data works, a common-tasks table, quality standards, deploy, known gaps.
+- **CONTRIBUTING.md:**
+  - the source rule (what counts as a source)
+  - no-code ways to help
+  - a "what needs doing" table
+  - how to use issues (templates, labels, claiming work)
+  - pull requests step by step, including editing on github.com
+  - review rules, a maintainer guide (triage, data refresh every 3 months, post-election updates, handover) and conduct
+- **GitHub templates:** issue forms (Data correction, Missing information, Bug or usability, Translation, Idea) and a PR checklist. They use only the repo's existing labels. `home:*` labels are documented as reserved.
+- **Single place for the hazard advisory:** `ADVISORY` in `src/data.mjs` now drives Home, Contact and Hazards, including the highlighted alert-level row.
+- **Fixed:** the procurement chart on `/government/` used stale hand-typed counts (140 RFQs, 88 ITBs). It is now computed from `src/bac.json` (139, 80). Removed `BAC_POSTS` and a duplicate line in `GAPS`.
+
+## 2026-12-05 — Hazards, procurement, legislative, history, FAQ/terms/sitemap, Filipino & Bikol
+
+- **Hazards (`/hazards/`):** Mayon alert levels 0–5 paraphrased from PHIVOLCS (revised 14 Jan 2018); PAGASA wind signals 1–5 (wind and lead time); 12 evacuation centers; links to live sources. Level 3 is highlighted as “last advisory we saw”, not a live reading.
+  - **Not done:** an official go-bag checklist. OCD, NDRRMC, the Official Gazette and PIA blocked automated access (HTTP 403), and nothing is listed without a source. Needs a manual source check.
+- **Procurement (`/procurement/`):** `scripts/fetch-bac.mjs` reads category `bac` (id 6) from the city's WordPress API. 748 posts (3 Oct 2025 – 3 Dec 2026): 429 notices of award, 139 RFQs, 80 ITBs, 56 NTPs, 44 other. 208 titles state an Approved Budget for the Contract, totalling ₱353.3M; this can double-count, because RFQ/ITB/NOA posts for one project may repeat it.
+  - Supplier names are parsed from 166 of 429 award titles; older titles put the supplier only in the PDF.
+  - **Open:** the NOA PDFs are scanned images (no text layer), so award amounts need OCR, which is not installed here.
+- **Legislative (`/legislative/`):** executive orders by year, links to the official repository (still 0 ordinances), and how to request a copy.
+- **History:** 8 dated events on `/statistics/#history` and 4 on the home page. Each cites the city's History page and/or Wikipedia/RA 9020, with disagreements in notes: 1587 Cagsawa vs Tabaco; RA 9020 dated 5 Feb on Wikipedia vs 5 Mar on Lawphil. Wikipedia-only items with no visible citation (1731, 1952, 1966 seal) are left out.
+- **FAQ, Terms of use, Sitemap** pages, linked from the footer as on the template.
+- **Filipino and Central Bikol:** home page and site chrome at `/fil/` and `/bcl/`, with an EN · FIL · BCL switch in the top bar and hreflang links. **Draft translations, not reviewed by native speakers:** the pages say so and link to issues. Inner pages are still English.
+- **Multi-year budget:** the 2019–2027 chart already existed on `/budget/`; the home page now links to it under “Follow the Public Money”.
+- **Nav** is now Home · Services · Government · Legislative · Barangays · Statistics · Transparency · Hazards · Contact. The full menu shows at ≥1240 px; below that, a Menu button.
+
+## 2026-12-05 — Better LGU layout
+
+- **Survey (owner request: look like the other Better LGU sites):** read betterlaspinas, bettersolano, bettermarikina, bettersanfernando, betterbaguio, betterbacolod, bettercalapan and lgu.bettergov.ph/guide. The guide sets no required layout. The most common format is the BetterSolano template: Solano, Marikina and Las Piñas use it, and betterlegazpi's repo was created from it. betterlegazpi.org itself did not resolve on 5 Dec 2026. Betteririga and betternaic returned HTTP 402; betterlb and bettersanpedro render only with JavaScript.
+- **Adopted:** red hotline bar; nav Home · Services · Government · Barangays · Statistics · Transparency · Contact; hero “Welcome to BetterTabaco.org” with the template's subheadline and Browse Services / Contact Us buttons; Find a Service card with Popular tags; Popular Services cards; Tabaco at a Glance (4 tiles + View Statistics); Map, Weather and Mayon (links to OSM, PAGASA, PHIVOLCS instead of embeds, so there are still no third-party requests); Latest Updates (official channels, no reposted news); City Leadership; Contact Information; volunteer band; dark footer with Quick Links / Resources / Get Involved and “Cost to the people of Tabaco: ₱0”.
+- **Kept on purpose:** the visible “Unofficial” notice, citations and popovers, and the income chart on the home page.
+- **Routes renamed** to match the template: `/hotlines/` → `/contact/`, `/city/` → `/statistics/`. The site was not deployed yet, so no redirects are needed.
+- **Mayon advisory** now says when we last checked and points to PHIVOLCS for the current level.
+
+## 2026-12-05 — Citations, notes and charts
+
+- **Owner rule:** always cite sources; put clarifications and extra notes in a tooltip or popover. Now built in:
+  - Every figure has a visible source line.
+  - ⓘ buttons open a note with its sources and the date checked, using the native Popover API. Notes work without JavaScript and close with Esc.
+  - "Unconfirmed" tags are buttons that explain why, with a "Help confirm this" link to a new GitHub issue.
+  - The build fails if any source has no URL.
+- **Data fixes from source checks:**
+  - RA 9020 was approved 5 March 2001, not 5 February.
+  - LGC Sec. 457(a) does not use the term "ex officio", so the wording now follows the law.
+  - Office and service descriptions are trimmed to what the city site actually lists.
+  - Removed claims that had no source.
+- **Charts** (hand-written HTML/SVG, no library), following the dataviz method:
+  - Segmented bars for income and spending share.
+  - Ranked bars inside real tables.
+  - Population line, 1990–2024, spaced by census date, with a table toggle.
+  - CMCI rank meters.
+  - Tooltips on hover and keyboard focus.
+  - Palette: BetterGov blue `#0066eb`, then orange, aqua, yellow and pink. Validated with the dataviz script: light CVD ΔE 11.8, dark ΔE 11.1. Light-mode slots are below 3:1, so legends, labels and tables carry the values.
+- **Survey of Better LGU portals** (89 are 🟢 Active):
+  - None of the portals checked had accessible charts: Legazpi and Iriga use bare `<canvas>`, and BetterLB uses Recharts with only aria regions.
+  - Worth adopting later: Iriga's citation badge and "open gap" notice (done in our own way), Legazpi's multi-year SRE finance page and Flood Control Watch, BetterLB's legislative tracker, San Fernando's per-page data readiness matrix, and a Filipino/Bikol toggle.
+  - Closest neighbours: betterlegazpi.org (static HTML, Albay) and the Albay transparency portal (github.com/Pseudoman21/albay-transparency-portal), which lists Tabaco.
+- **Salary grades corrected (official cross-check):** DBM's Index of Occupational Services puts component-city positions at Mayor SG 30, Vice Mayor I SG 26, SP Member I SG 25 and Department Head I SG 25. The SG 28/27/26 used before apply to highly urbanized cities. The table now shows EO 64 national step-1 rates for 2025–2027 (checked against the lawphil text) and our calculation of the 90%/85% rates under EO 64 Section 4.
+- **Officials cross-check:** Bongao was Albay *Vice Governor* (acting governor Oct 2024, governor Apr–Jun 2025), not vice mayor at that time; fixed. Liga president Rogelio Burce III (city post 30 Sep 2026). 11 department heads added from city pages; City Treasurer page is still a placeholder. Rosal note now cites the COMELEC 2nd Division COC cancellation (21 Oct 2025); no en banc/SC ruling found. Council vote chart from Rappler (unofficial, 100% precincts). SK Federation president and the 47 Punong Barangays remain unpublished.
+- **Home banner:** centered "Welcome to BetterTabaco.org" hero in the style of other Better LGU portals.
+- **Multi-year finance — done via DBM BESF:** Tables F.13/F.14/F.15 (BLGF SRE data) list Tabaco by name. Rows read by coordinates and spot-checked: 2019, 2021–2025 actuals; 2026–2027 projections. FY2024 matches. 2020 (BESF2022 F.13) is a scanned image — still missing. FY2025 actual: income ₱1,143.12M, local ₱186.63M, NTA ₱953.32M, spending ₱830.87M.
+- **Cross-check results (5 Dec 2026):** income class 3rd since 2025 (DOF DO 074-2024); voters 89,304 confirmed by COMELEC (turnout 79,590, 89.12%); land area 117.14 km² (DBM IRA 2014); households 31,415 (2020, PSA via Wikidata); poverty 22.3% still flagged (PSA blocks automated access); COA 88-lots finding is from the CY2023 audit; PSGC codes added for all 47 barangays; PhilSys link now psa.gov.ph/philsys; Ziga hospital numbers remain third-party only.
+- **From tabacocity.com.ph (WordPress API crawl):** City Hall trunk line (052) 732-7527 (Citizen’s Charter portal); 12 evacuation centers; Mayon Alert Level 3 advisory (1 Dec 2026); EOs posted by year; 748 BAC posts by type; 10 attractions; office Facebook pages. Still not online: appropriation ordinances 2025–2027, CDP/CLUP/AIP, ordinances (repository shows 0), punong barangays, SK Federation president. Procurement award amounts sit inside PDFs (possible future work: parse notices of award).
+- **Multi-year finance — remaining:**
+  - BLGF SRE spreadsheets still block automated downloads; a manual download would fill 2020.
+  - The BetterGov Budget API (budget.bettergov.ph) has GAA lines that mention "Tabaco", but name matching catches multi-town roads and NEA lines. They are not charted as city money.
+
+## 2026-12-04 — First version
+
+Built the first version: a static site with no dependencies, rendered from `src/data.mjs` by `build.mjs`. It follows BetterGov.ph / Kapwa tokens and the Kusa approach (progressive enhancement, subtle motion, reduced-motion safe). All data was checked on 4 Dec 2026 against the sources linked on `/about/#sources`.
+
+### Open questions (need a public source or an owner decision)
+
+- **Ex-officio council members:** the Liga ng mga Barangay (ABC) President and the SK Federation President are not published.
+- **Punong Barangays:** the 47 Punong Barangays elected in the 2023 BSKE are not listed. RA 12326 moved the next BSKE to November 2028; confirm the signing date in the Official Gazette.
+- **Department heads:** names are not published on tabacocity.com.ph.
+- **City Hall:** no trunk line found, and no official city-government Facebook page found (only the Mayor's page and the Tourism page).
+- **Barangay data:** PSGC codes, urban/rural classification and 2024 POPCEN counts per barangay. psa.gov.ph blocked automated fetches.
+- **Income class:** was Tabaco reclassified from 4th to 3rd class in 2025 (DOF DO 074-2024)? This decides which salary column applies. Also unknown: which SSL VI schedule the Sangguniang Panlungsod adopted.
+- **Budget:** the 2025 and 2026 appropriation ordinances and the per-city NTA for 2025–2027 are not online. The 2027 budget is under SP deliberation (city news, 4 Dec 2026).
+- **Governor:** Noel Rosal is marked unconfirmed while eligibility questions remain open.
+- **Unconfirmed figures:** poverty incidence 22.3% (2023) is from Wikipedia only and should be confirmed on PSA OpenStat. The hospital phone number is from a third-party directory.
+- **Conflicting figures:**
+  - Registered voters: 89,304 (Rappler, used on the site) vs 80,465 (Wikipedia).
+  - Land area: 117.14 km² (PhilAtlas, used on the site) vs 117.45 km² (PSA 2015 via Wikipedia).
+- **Directory listing:** add BetterTabaco to the BetterLGU directory (PR to `jmacj/better-lgu-directory`, status 🔵 Planned or 🟡 Work in Progress). This is public, so it is left for the owner to decide.
+
+### Ideas, not started
+
+- Filipino and Central Bikol versions.
+- Recently passed ordinances, once the city publishes them (its counter currently shows 0).
+- A barangay map using a self-hosted, lazy-loaded SVG (no tile server).
