@@ -8,7 +8,7 @@
   "engines": { "node": ">=18" },
   "scripts": {
     "build": "node build.mjs",
-    "test": "node --test test/",
+    "test": "node --test \"test/*.test.mjs\"",
     "check:a11y": "node scripts/check-a11y.mjs",
     "check:ui": "node scripts/check-ui.mjs",
     "check": "npm test && npm run check:ui && npm run check:a11y",
