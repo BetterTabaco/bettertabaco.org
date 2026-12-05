@@ -7,7 +7,7 @@ import { join, dirname } from 'node:path';
 import * as D from './src/data.mjs';
 import { ico, MARK, NAV } from './src/icons.mjs';
 import { I18N, LANGS } from './src/i18n.mjs';
-import { emergencyPage, serviceWorker, emergencyJs, EMG_PATH } from './src/emergency.mjs';
+import { emergencyPage, serviceWorker, emergencyJs, EMG_PATH, EMG_KW, EMG_SECTIONS } from './src/emergency.mjs';
 import { esc, num, peso, pct, norm, slug, tel, dateLong, cite, note, term, unconfirmed, notesFor, resetIds, segBar, rankTable, lineChart, rankMeters, columns, stackCols } from './src/ui.mjs';
 
 const BAC = JSON.parse(await readFile('src/bac.json', 'utf8'));
@@ -590,14 +590,17 @@ const PAGES = [
 const searchIndex = () => {
   const r = [];
   const add = (t, k, u, extra = '') => r.push({ t, k, u, s: ' ' + norm(`${t} ${k} ${extra}`).replace(/[^a-z0-9]+/g, ' ') });
+  // Emergency entries first, so they top the results for emergency words.
+  add('Emergency numbers (works offline)', 'Page · save on your phone', '/emergency/', 'emergency sos offline save phone hotline rescue 911 cdrrmo saklolo tulong ' + Object.values(EMG_KW).join(' '));
+  const EMG_T = { calls: 'Call for help', health: 'Hospital & health', mayon: 'Mayon Volcano alert levels', typhoon: 'Typhoon wind signals', evac: 'Evacuation centers', utilities: 'Power, water & City Hall' };
+  for (const [k, words] of Object.entries(EMG_SECTIONS)) add(`Emergency: ${EMG_T[k]}`, 'Emergency page · works offline', `/emergency/#${k}`, words);
   for (const [u, t, d] of PAGES) add(t, 'Page', u, d);
   for (const s of D.SERVICES) add(s.title, `Service · ${s.office}`, `/services/#${slug(s.title)}`, s.cat);
-  for (const g of Object.values(D.HOTLINES)) for (const h of g) add(h.name, `Hotline · ${h.phones[0]}`, `/contact/#${slug(h.name)}`, 'phone number contact call emergency');
+  for (const g of Object.values(D.HOTLINES)) for (const h of g) add(h.name, `Hotline · ${h.phones[0]}`, `/contact/#${slug(h.name)}`, 'phone number contact call emergency ' + Object.entries(EMG_KW).filter(([k]) => h.name.includes(k)).map(([, v]) => v).join(' '));
   for (const o of D.OFFICES) add(o.name, `Office · ${o.phone}`, '/contact/#offices', o.does + ' phone contact');
   for (const b of D.BARANGAYS) add(`Barangay ${b.name}`, `Population ${num(b.pop)} (2020)`, `/barangays/#${b.slug}`, 'brgy');
   for (const p of D.OFFICIALS.executive) add(p.name, p.role, '/government/#executive', 'official');
   D.OFFICIALS.council.forEach(([n]) => add(n, 'City Councilor', '/government/#council', 'sangguniang panlungsod konsehal official'));
-  add('Emergency numbers (works offline)', 'Page', '/emergency/', 'emergency sos offline save phone hotline rescue 911 cdrrmo');
   add('Salaries of officials', 'Transparency', '/government/#salaries', 'salary pay sweldo');
   add('Income & spending 2024', 'Budget', '/budget/', 'budget nta tax money');
   return r;

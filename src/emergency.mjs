@@ -5,6 +5,32 @@ import { esc, tel, dateLong } from './ui.mjs';
 
 export const EMG_PATH = '/emergency/';
 
+// Everyday words (English, Filipino, Bikol) people may type when searching. Matched against
+// office names; used by the emergency page's own search and by the site search index.
+export const EMG_KW = {
+  '911': 'emergency saklolo tulong help police fire medical ambulance ambulansya',
+  CDRRMO: 'rescue sagip disaster kalamidad flood baha bagyo typhoon earthquake lindol landslide guho evacuation lumikas ambulance',
+  PNP: 'police pulis crime krimen holdap theft nakaw',
+  BFP: 'fire sunog bumbero bombero kalayo',
+  'Coast Guard': 'sea dagat boat bangka drowning nalunod ferry port',
+  'Public Safety': 'traffic trapiko safety accident aksidente',
+  'Red Cross': 'blood dugo first aid ambulance ambulansya',
+  Ziga: 'hospital ospital doctor doktor sick sakit maysakit emergency room ambulance',
+  'City Health': 'health kalusugan clinic sanitation',
+  Water: 'water tubig leak',
+  ALECO: 'power electricity kuryente brownout blackout',
+  'City Hall': 'city hall munisipyo mayor office',
+};
+export const EMG_SECTIONS = {
+  calls: 'call help emergency hotline tawag saklolo',
+  health: 'hospital health ospital kalusugan doctor',
+  mayon: 'mayon volcano bulkan lava ash abo ashfall phivolcs alert level eruption pagputok danger zone',
+  typhoon: 'typhoon bagyo signal wind hangin pagasa storm unos',
+  evac: 'evacuation center evacuate lumikas likas paglikas shelter',
+  utilities: 'power water city hall kuryente tubig brownout',
+};
+const kw = name => Object.entries(EMG_KW).filter(([k]) => name.includes(k)).map(([, v]) => v).join(' ');
+
 const css = `
 :root{color-scheme:light dark;--bg:#fff;--fg:#0c1b33;--mut:#3d4b63;--line:#c4cfdf;--card:#f4f7fc;--red:#b00020;--red-ink:#fff;--blue:#0032a0;--ok:#00703c;--warn-bg:#fff6df;--warn:#5c4100}
 @media(prefers-color-scheme:dark){:root{--bg:#0e131a;--fg:#f2f5f9;--mut:#c3ccd8;--line:#3a475a;--card:#161e29;--red:#ff5c6c;--red-ink:#1a0005;--blue:#8fb8ff;--ok:#5fe0a0;--warn-bg:#2a2108;--warn:#ffd98a}}
@@ -54,6 +80,11 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 .nums a{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:56px;padding:0 14px;border-radius:10px;background:var(--bg);border:2px solid var(--line);color:var(--fg);font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;text-decoration:none;white-space:nowrap}
 .nums a:hover{border-color:var(--fg)}
 .nums small{font-size:13px;font-weight:700;color:var(--mut)}
+.find{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0 8px;margin:8px 0 0;border-bottom:1px solid var(--line)}
+.find label{display:block;font-weight:700;margin-bottom:6px}
+.find input{width:100%;font:inherit;font-size:19px;min-height:56px;padding:0 14px;border:2px solid var(--fg);border-radius:10px;background:var(--bg);color:var(--fg)}
+.find-out{margin:6px 0 0;font-size:16px;min-height:1.2em}
+.find-out a{font-weight:800}
 .tag{display:inline-block;font-size:13px;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--warn-bg);color:var(--warn);margin-left:6px}
 .note{padding:12px 14px;border-radius:10px;background:var(--warn-bg);color:var(--warn);font-size:16px}
 ol.levels{list-style:none;margin:0;padding:0;display:grid;gap:8px}
@@ -66,16 +97,16 @@ footer{margin:40px 0 0;padding:20px 0 32px;border-top:1px solid var(--line);font
 footer .src a{word-break:break-word}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 [hidden]{display:none!important}
-@media print{header a,.save,.status,.skip{display:none!important}body{font-size:14px}.call{min-height:0;break-inside:avoid}.call.big .num{font-size:24px}h2{break-after:avoid}}
+@media print{header a,.save,.status,.skip,.find{display:none!important}body{font-size:14px}.call{min-height:0;break-inside:avoid}.call.big .num{font-size:24px}h2{break-after:avoid}}
 `;
 
 export const emergencyPage = ({ D, SRC_LIST, BUILT, JS_URL }) => {
   const H = D.HOTLINES, A = D.ADVISORY;
   const call = (who, p, sub = '', cls = '', tag = '') =>
-    `<li><a class="call${cls}" href="tel:${tel(p)}" aria-label="Call ${esc(who)}: ${esc(p)}"><span><span class="who">${esc(who)}${tag}</span>${sub ? `<span class="sub">${esc(sub)}</span>` : ''}</span><span class="num" aria-hidden="true">${esc(p)}</span></a></li>`;
+    `<li data-item${cls.includes('big') ? ' data-always' : ''} data-k="${esc(kw(who))}"><a class="call${cls}" href="tel:${tel(p)}" aria-label="Call ${esc(who)}: ${esc(p)}"><span><span class="who">${esc(who)}${tag}</span>${sub ? `<span class="sub">${esc(sub)}</span>` : ''}</span><span class="num" aria-hidden="true">${esc(p)}</span></a></li>`;
   // One card per office; several numbers become stacked number buttons inside it.
   const multi = (who, phones, sub = '', tag = '') => phones.length === 1 ? call(who, phones[0], sub, '', tag)
-    : `<li class="multi"><span class="who">${esc(who)}${tag}</span>${sub ? `<span class="sub">${esc(sub)}</span>` : ''}<span class="nums">${phones.map((p, i) => `<a href="tel:${tel(p)}" aria-label="Call ${esc(who)}, ${i ? 'alternate number' : 'main number'}: ${esc(p)}">${esc(p)}${i ? '' : '<small>main</small>'}</a>`).join('')}</span></li>`;
+    : `<li class="multi" data-item data-k="${esc(kw(who))}"><span class="who">${esc(who)}${tag}</span>${sub ? `<span class="sub">${esc(sub)}</span>` : ''}<span class="nums">${phones.map((p, i) => `<a href="tel:${tel(p)}" aria-label="Call ${esc(who)}, ${i ? 'alternate number' : 'main number'}: ${esc(p)}">${esc(p)}${i ? '' : '<small>main</small>'}</a>`).join('')}</span></li>`;
   const group = list => list.map(h => multi(h.name, h.phones, h.note || h.where || '', h.check ? `<span class="tag">Unconfirmed</span>` : '')).join('');
   const em = H.emergency, cdrrmo = em.find(h => h.name.startsWith('CDRRMO'));
   const trunk = D.OFFICES.find(o => o.name === 'City Hall trunk line');
@@ -104,7 +135,23 @@ export const emergencyPage = ({ D, SRC_LIST, BUILT, JS_URL }) => {
 <h1>Tabaco City emergency numbers</h1>
 <p>Tap a number to call. Unofficial: from public records, checked ${dateLong(D.CHECKED)}.</p>
 
-<section class="save" aria-labelledby="save-h">
+<div class="find" data-find hidden>
+<label for="eq">Search numbers and topics</label>
+<input id="eq" type="search" autocomplete="off" enterkeyhint="search" placeholder="e.g. sunog, baha, hospital, bulkan">
+<p id="eq-out" class="find-out" aria-live="polite"></p>
+</div>
+
+<section data-sec="calls" data-k="${EMG_SECTIONS.calls}" aria-labelledby="calls">
+<h2 id="calls">Call for help</h2>
+<ul class="calls">
+${call('National Emergency Hotline', '911', 'Police, fire and medical, nationwide', ' big')}
+${multi('CDRRMO Tabaco — Rescue & Disaster', cdrrmo.phones, 'If one number is busy, try the next.')}
+${group(em.filter(h => h !== cdrrmo && h.phones[0] !== '911'))}
+${call('Philippine Red Cross', '143', 'Emergency hotline')}
+</ul>
+</section>
+
+<section class="save" data-save aria-labelledby="save-h">
 <h2 id="save-h">Save this page for emergencies</h2>
 <p>Once saved, it opens even with <strong>no internet or signal</strong>. Add it to your home screen so it’s one tap away.</p>
 <div class="btns"><button type="button" data-install hidden>Add to Home screen</button><button type="button" class="alt" data-print>Print a copy</button></div>
@@ -116,32 +163,34 @@ export const emergencyPage = ({ D, SRC_LIST, BUILT, JS_URL }) => {
 </ul></details>
 </section>
 
-<h2 id="calls">Call for help</h2>
-<ul class="calls">
-${call('National Emergency Hotline', '911', 'Police, fire and medical, nationwide', ' big')}
-${multi('CDRRMO Tabaco — Rescue & Disaster', cdrrmo.phones, 'If one number is busy, try the next.')}
-${group(em.filter(h => h !== cdrrmo && h.phones[0] !== '911'))}
-${call('Philippine Red Cross', '143', 'Emergency hotline')}
-</ul>
-
+<section data-sec="health" data-k="${EMG_SECTIONS.health}" aria-labelledby="health">
 <h2 id="health">Hospital &amp; health</h2>
 <ul class="calls">${group(H.health)}</ul>
 <p class="note" style="margin-top:10px">The hospital numbers come from a third-party directory and haven’t been confirmed by the city. If you can’t get through, call 911 or CDRRMO.</p>
+</section>
 
+<section data-sec="mayon" data-k="${EMG_SECTIONS.mayon}" aria-labelledby="mayon">
 <h2 id="mayon">Mayon Volcano</h2>
 <p class="note"><strong>Last city advisory we saw:</strong> ${esc(A.title)} (${dateLong(A.date)}). This saved page does <strong>not</strong> update itself: confirm the current level on the radio, with your barangay, or at phivolcs.dost.gov.ph.</p>
 <p>The <strong>6-km Permanent Danger Zone</strong> is closed at every level. What each level means:</p>
-<ol class="levels">${D.ALERT_LEVELS.map(a => `<li${a.n === A.level ? ' class="now"' : ''}><b>Level ${a.n}: ${esc(a.name)}${a.n === A.level ? ' (last advisory)' : ''}</b>${esc(a.act)}</li>`).join('')}</ol>
+<ol class="levels">${D.ALERT_LEVELS.map(a => `<li data-item${a.n === A.level ? ' class="now"' : ''}><b>Level ${a.n}: ${esc(a.name)}${a.n === A.level ? ' (last advisory)' : ''}</b>${esc(a.act)}</li>`).join('')}</ol>
+</section>
 
+<section data-sec="typhoon" data-k="${EMG_SECTIONS.typhoon}" aria-labelledby="typhoon">
 <h2 id="typhoon">Typhoon wind signals</h2>
-<ol class="levels">${D.WIND_SIGNALS.map(w => `<li><b>Signal No. ${w.n}: ${w.wind}</b>Winds expected within ${w.lead}</li>`).join('')}</ol>
+<ol class="levels">${D.WIND_SIGNALS.map(w => `<li data-item><b>Signal No. ${w.n}: ${w.wind}</b>Winds expected within ${w.lead}</li>`).join('')}</ol>
+</section>
 
+<section data-sec="evac" data-k="${EMG_SECTIONS.evac}" aria-labelledby="evac">
 <h2 id="evac">Evacuation centers</h2>
 <p>City-owned centers listed by CDRRMO. Go where CDRRMO or your barangay tells you.</p>
-<ul class="plain">${D.EVAC.map(e => `<li>${esc(e)}</li>`).join('')}</ul>
+<ul class="plain">${D.EVAC.map(e => `<li data-item>${esc(e)}</li>`).join('')}</ul>
+</section>
 
+<section data-sec="utilities" data-k="${EMG_SECTIONS.utilities}" aria-labelledby="utilities">
 <h2 id="utilities">Power, water &amp; City Hall</h2>
 <ul class="calls">${group(H.utilities)}${call('City Hall trunk line', trunk.phone, 'Mon–Fri, 8 AM–5 PM')}</ul>
+</section>
 </main>
 <footer><div class="wrap">
 <p><strong>Not official.</strong> BetterTabaco.org is volunteer-run and not part of the City Government of Tabaco. Numbers checked ${dateLong(D.CHECKED)}; this page was built ${dateLong(BUILT)}. Official site: <a href="https://tabacocity.com.ph/">tabacocity.com.ph</a>.</p>
@@ -196,5 +245,33 @@ export const emergencyJs = `(() => {
   inst.addEventListener('click', async () => { if (!prompt) return; prompt.prompt(); await prompt.userChoice; prompt = null; inst.hidden = true; });
   addEventListener('appinstalled', () => { inst.hidden = true; saved.textContent = '✓ Added to your home screen and saved for offline use.'; });
   $('[data-print]').addEventListener('click', () => print());
+
+  // Search: filters cards and sections as you type. Words are matched against each item's text
+  // and keywords (English, Filipino, Bikol); every typed word must match. Works offline.
+  const box = $('[data-find]'), q = $('#eq'), out = $('#eq-out');
+  const fold = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const secs = [...document.querySelectorAll('[data-sec]')].map(el => {
+    const head = fold(el.dataset.k + ' ' + el.querySelector('h2').textContent);
+    const items = [...el.querySelectorAll('[data-item]')].map(it => { const t = fold((it.dataset.k || '') + ' ' + it.textContent); return { it, t: t + ' ' + t.replace(/[^0-9]/g, '') }; });
+    return { el, head, items };
+  });
+  const save = $('[data-save]');
+  box.hidden = false;
+  q.addEventListener('input', () => {
+    const words = fold(q.value).split(' ').filter(Boolean);
+    let n = 0;
+    for (const s of secs) {
+      const secHit = words.length && words.every(w => s.head.includes(w));
+      let shown = 0;
+      for (const { it, t } of s.items) {
+        if (it.hasAttribute('data-always')) { it.hidden = false; continue; } // 911 stays visible
+        const hit = !words.length || secHit || words.every(w => t.includes(w)); it.hidden = !hit; shown += hit;
+      }
+      s.el.hidden = words.length > 0 && !shown && !secHit && !s.el.querySelector('[data-always]');
+      if (words.length) n += shown;
+    }
+    if (save) save.hidden = words.length > 0;
+    out.innerHTML = !words.length ? '' : n ? n + ' result' + (n > 1 ? 's' : '') : 'No match. 911 is always shown above.';
+  });
 })();
 `;

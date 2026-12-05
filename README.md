@@ -52,7 +52,7 @@ These rules decide what goes on the site. Every change is reviewed against them.
 | `/budget/` | Income and spending 2019–2027 (DBM/BLGF), audit (COA) findings, what is not yet published |
 | `/procurement/` | Searchable table of every Bids & Awards post on the city's website, approved budgets, most frequent awardees |
 | `/hazards/` | Mayon alert levels (PHIVOLCS), typhoon wind signals (PAGASA), evacuation centers, live-update links |
-| `/emergency/` | **Works offline.** Emergency numbers as big tap-to-call buttons, Mayon alert levels, typhoon signals, evacuation centers. Can be added to the home screen as "Tabaco SOS" and printed. Every page shows a banner offering to save it |
+| `/emergency/` | **Works offline.** Emergency numbers as big tap-to-call buttons, an offline search box that understands English, Filipino and Bikol words (e.g. *sunog*, *baha*, *bulkan*; 911 always stays visible), Mayon alert levels, typhoon signals, evacuation centers. Can be added to the home screen as "Tabaco SOS" and printed. Every page shows a banner offering to save it |
 | `/about/` | Disclaimer, gaps to fill, all sources, privacy, accessibility, funding, license |
 | `/faq/`, `/terms/`, `/sitemap/` | Help, terms of use, list of pages |
 | `/fil/`, `/bcl/` | Home page in Filipino and Central Bikol (draft translations) |
@@ -136,7 +136,7 @@ export const SRC = {
 | Explain a term in plain language | Add it to `TERMS`, then use `term('key')` in `build.mjs` |
 | Refresh procurement data | `node scripts/fetch-bac.mjs`, check the counts it prints, commit `src/bac.json` |
 | Update the Mayon advisory | Edit `ADVISORY` in `src/data.mjs` (title, date, level, url). Home, Contact and Hazards all update |
-| Change the emergency page | Numbers come from `HOTLINES` in `src/data.mjs`; layout and offline logic are in `src/emergency.mjs`. The service worker's cache name changes automatically when the page changes, so phones pick up the new version the next time they're online |
+| Change the emergency page | Numbers come from `HOTLINES` in `src/data.mjs`; search words are in `EMG_KW` and `EMG_SECTIONS` in `src/emergency.mjs` (they also feed the site search); layout and offline logic are in `src/emergency.mjs`. The service worker's cache name changes automatically when the page changes, so phones pick up the new version the next time they're online |
 | Improve a translation | Edit `src/i18n.mjs`; keys are the English text, values the translation |
 | Add a page | Write a function in `build.mjs`, add it to `PAGES`, and add it to `NAV` in `src/icons.mjs` if it belongs in the menu |
 | Change styles | Edit `src/assets/site.css`; reuse the tokens at the top instead of new colours |

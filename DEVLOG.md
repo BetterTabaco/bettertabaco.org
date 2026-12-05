@@ -2,6 +2,13 @@
 
 ## 2026-12-05 — Offline emergency page
 
+- **Search added** (owner request):
+  - **Emergency page search box:** works offline, filters cards and sections as you type. It matches names, numbers and everyday words in English, Filipino and Bikol (`EMG_KW`, `EMG_SECTIONS` in `src/emergency.mjs`), e.g. sunog → fire station, baha → CDRRMO, bulkan → Mayon, lumikas → evacuation centers, kuryente → ALECO.
+  - 911 always stays visible during a search.
+  - "Save this page" moved below the numbers, so numbers come first in an emergency.
+  - **Site search:** the emergency page and each of its sections are now at the top of the index for those words. Hotline entries also carry the everyday words.
+  - Tested in headless Chrome with 11 queries.
+
 - **`/emergency/`** (owner request: a page that can be saved offline and added to the home screen):
   - Standalone page with system fonts, inline CSS and one small script, about 20 KB in total.
   - Big tap-to-call cards. An office with several numbers gets one card with stacked number buttons.
