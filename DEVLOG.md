@@ -1,5 +1,22 @@
 # DEVLOG
 
+## 2026-12-05 — Offline emergency page
+
+- **`/emergency/`** (owner request: a page that can be saved offline and added to the home screen):
+  - Standalone page with system fonts, inline CSS and one small script, about 20 KB in total.
+  - Big tap-to-call cards. An office with several numbers gets one card with stacked number buttons.
+  - Sections: 911, CDRRMO (4 numbers), police, fire, coast guard, PSO, Red Cross; hospital (marked unconfirmed); Mayon levels with the last advisory highlighted; wind signals; evacuation centers; utilities and City Hall.
+  - Large text, 56–84 px targets, high contrast in light and dark mode, prints cleanly.
+- **Offline:** `dist/sw.js` (generated) precaches the page, its script, the manifest and an icon, and is registered on every page. If any page can't load offline, the cached emergency page is shown with a note.
+  - **Tested** in headless Chrome with the server shut down: `/emergency/` loads from cache, and `/budget/` falls back to it.
+- **Home screen:** the manifest is scoped to `/emergency/` ("Tabaco SOS", red theme, 192/512 and maskable icons), plus an Apple touch icon.
+  - An "Add to Home screen" button appears when the browser offers installation.
+  - Step-by-step instructions for Android and iPhone otherwise.
+- **Banner:** on every page, "Save Tabaco's emergency numbers on your phone…" with *Open and save* and a dismiss button. The dismissal is remembered in `localStorage` (`emg`) and hidden before paint. Translated for /fil/ and /bcl/.
+- **Hotline bar** now links to "Offline emergency page →". The page is also in the footer, sitemap and search.
+- **Privacy text** on /about/ updated to mention the offline cache and the `emg` key.
+- **Headers:** `/sw.js` and `/emergency/*` are served with `no-cache`, so updates reach phones quickly.
+
 ## 2026-12-05 — Contributor docs
 
 - **README** rewritten for newcomers: principles, page list, quick start, project map, how data works, a common-tasks table, quality standards, deploy, known gaps.

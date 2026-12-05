@@ -1,0 +1,200 @@
+// Emergency page: one self-contained page that works offline once saved.
+// Own minimal layout (system fonts, inline CSS, one small script) so the service worker
+// only needs to cache a handful of small files. Every number comes from src/data.mjs.
+import { esc, tel, dateLong } from './ui.mjs';
+
+export const EMG_PATH = '/emergency/';
+
+const css = `
+:root{color-scheme:light dark;--bg:#fff;--fg:#0c1b33;--mut:#3d4b63;--line:#c4cfdf;--card:#f4f7fc;--red:#b00020;--red-ink:#fff;--blue:#0032a0;--ok:#00703c;--warn-bg:#fff6df;--warn:#5c4100}
+@media(prefers-color-scheme:dark){:root{--bg:#0e131a;--fg:#f2f5f9;--mut:#c3ccd8;--line:#3a475a;--card:#161e29;--red:#ff5c6c;--red-ink:#1a0005;--blue:#8fb8ff;--ok:#5fe0a0;--warn-bg:#2a2108;--warn:#ffd98a}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif}
+a{color:var(--blue)}
+:focus-visible{outline:4px solid #f77f00;outline-offset:2px}
+.skip{position:absolute;left:8px;top:-80px;background:var(--bg);color:var(--fg);padding:10px 14px;font-weight:700;z-index:9}
+.skip:focus{top:8px}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+header{background:var(--red);color:var(--red-ink)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px}
+header b{font-size:20px;letter-spacing:.02em;white-space:nowrap}
+@media(max-width:360px){header b{font-size:17px}}
+header a{color:var(--red-ink);font-weight:700;font-size:16px;min-height:44px;display:inline-flex;align-items:center}
+.status{font-size:16px;padding:10px 0;border-bottom:1px solid var(--line)}
+.status [data-net]{font-weight:700}
+.status .off{color:var(--red)}
+.status .on{color:var(--ok)}
+h1{font-size:28px;line-height:1.2;margin:20px 0 4px}
+h2{font-size:22px;margin:32px 0 12px;padding-top:4px;border-top:3px solid var(--fg)}
+p{margin:0 0 12px}
+.save{margin:16px 0;padding:16px;border:2px solid var(--blue);border-radius:12px;background:var(--card)}
+.save h2{border:0;margin:0 0 6px;font-size:20px}
+.save .saved{color:var(--ok);font-weight:700}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 4px}
+button,.btn{font:inherit;font-weight:700;min-height:52px;padding:0 18px;border-radius:10px;border:2px solid var(--blue);background:var(--blue);color:var(--bg);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+button.alt{background:transparent;color:var(--blue)}
+details{margin-top:8px}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.calls{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.call{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;min-height:64px;padding:10px 16px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--fg);text-decoration:none}
+.call:hover{border-color:var(--fg)}
+.call span{display:block}
+.call .who{font-weight:700;line-height:1.25}
+.call .sub{font-size:15px;color:var(--mut)}
+.call>span:first-child{flex:1 1 150px;min-width:0}
+.call .num{margin-left:auto;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.call.big{background:var(--red);border-color:var(--red);color:var(--red-ink);min-height:84px}
+.call.big .num{font-size:40px}
+.call.big .sub{color:var(--red-ink)}
+.multi{padding:12px 16px;border:2px solid var(--line);border-radius:12px;background:var(--card)}
+.multi>.who{display:block;font-weight:700;line-height:1.25}
+.multi>.sub{display:block;font-size:15px;color:var(--mut)}
+.nums{display:grid;gap:8px;margin-top:10px;grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+.nums a{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:56px;padding:0 14px;border-radius:10px;background:var(--bg);border:2px solid var(--line);color:var(--fg);font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;text-decoration:none;white-space:nowrap}
+.nums a:hover{border-color:var(--fg)}
+.nums small{font-size:13px;font-weight:700;color:var(--mut)}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--warn-bg);color:var(--warn);margin-left:6px}
+.note{padding:12px 14px;border-radius:10px;background:var(--warn-bg);color:var(--warn);font-size:16px}
+ol.levels{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+ol.levels li{padding:10px 14px;border:2px solid var(--line);border-radius:10px}
+ol.levels li.now{border-color:var(--red);background:var(--warn-bg);color:var(--warn)}
+ol.levels b{display:block}
+ul.plain{margin:0;padding-left:22px}
+ul.plain li{margin-bottom:4px}
+footer{margin:40px 0 0;padding:20px 0 32px;border-top:1px solid var(--line);font-size:15px;color:var(--mut)}
+footer .src a{word-break:break-word}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+[hidden]{display:none!important}
+@media print{header a,.save,.status,.skip{display:none!important}body{font-size:14px}.call{min-height:0;break-inside:avoid}.call.big .num{font-size:24px}h2{break-after:avoid}}
+`;
+
+export const emergencyPage = ({ D, SRC_LIST, BUILT, JS_URL }) => {
+  const H = D.HOTLINES, A = D.ADVISORY;
+  const call = (who, p, sub = '', cls = '', tag = '') =>
+    `<li><a class="call${cls}" href="tel:${tel(p)}" aria-label="Call ${esc(who)}: ${esc(p)}"><span><span class="who">${esc(who)}${tag}</span>${sub ? `<span class="sub">${esc(sub)}</span>` : ''}</span><span class="num" aria-hidden="true">${esc(p)}</span></a></li>`;
+  // One card per office; several numbers become stacked number buttons inside it.
+  const multi = (who, phones, sub = '', tag = '') => phones.length === 1 ? call(who, phones[0], sub, '', tag)
+    : `<li class="multi"><span class="who">${esc(who)}${tag}</span>${sub ? `<span class="sub">${esc(sub)}</span>` : ''}<span class="nums">${phones.map((p, i) => `<a href="tel:${tel(p)}" aria-label="Call ${esc(who)}, ${i ? 'alternate number' : 'main number'}: ${esc(p)}">${esc(p)}${i ? '' : '<small>main</small>'}</a>`).join('')}</span></li>`;
+  const group = list => list.map(h => multi(h.name, h.phones, h.note || h.where || '', h.check ? `<span class="tag">Unconfirmed</span>` : '')).join('');
+  const em = H.emergency, cdrrmo = em.find(h => h.name.startsWith('CDRRMO'));
+  const trunk = D.OFFICES.find(o => o.name === 'City Hall trunk line');
+  const desc = 'Tabaco City emergency numbers, Mayon alert levels, typhoon signals and evacuation centers. Works offline once saved.';
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emergency numbers — Tabaco City (works offline) — BetterTabaco</title>
+<meta name="description" content="${esc(desc)}">
+<link rel="canonical" href="https://bettertabaco.org${EMG_PATH}">
+<meta name="theme-color" content="#b00020">
+<link rel="manifest" href="${EMG_PATH}manifest.webmanifest">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="${EMG_PATH}icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Tabaco SOS">
+<style>${css.replace(/\s*\n\s*/g, '')}</style>
+<script src="${JS_URL}" defer></script>
+</head>
+<body>
+<a class="skip" href="#calls">Skip to emergency numbers</a>
+<header><div class="wrap"><b>EMERGENCY · Tabaco</b><a href="/">Full site →</a></div></header>
+<main class="wrap">
+<p class="status" role="status"><span data-net></span> <span data-saved></span></p>
+<h1>Tabaco City emergency numbers</h1>
+<p>Tap a number to call. Unofficial: from public records, checked ${dateLong(D.CHECKED)}.</p>
+
+<section class="save" aria-labelledby="save-h">
+<h2 id="save-h">Save this page for emergencies</h2>
+<p>Once saved, it opens even with <strong>no internet or signal</strong>. Add it to your home screen so it’s one tap away.</p>
+<div class="btns"><button type="button" data-install hidden>Add to Home screen</button><button type="button" class="alt" data-print>Print a copy</button></div>
+<details><summary>How to add it to your home screen</summary>
+<ul class="plain">
+<li><strong>Android (Chrome):</strong> tap the ⋮ menu, then <em>Add to Home screen</em> or <em>Install app</em>.</li>
+<li><strong>iPhone (Safari):</strong> tap the Share button, then <em>Add to Home Screen</em>.</li>
+<li><strong>Any phone:</strong> bookmark this page. Opening it once with internet saves it on your device.</li>
+</ul></details>
+</section>
+
+<h2 id="calls">Call for help</h2>
+<ul class="calls">
+${call('National Emergency Hotline', '911', 'Police, fire and medical, nationwide', ' big')}
+${multi('CDRRMO Tabaco — Rescue & Disaster', cdrrmo.phones, 'If one number is busy, try the next.')}
+${group(em.filter(h => h !== cdrrmo && h.phones[0] !== '911'))}
+${call('Philippine Red Cross', '143', 'Emergency hotline')}
+</ul>
+
+<h2 id="health">Hospital &amp; health</h2>
+<ul class="calls">${group(H.health)}</ul>
+<p class="note" style="margin-top:10px">The hospital numbers come from a third-party directory and haven’t been confirmed by the city. If you can’t get through, call 911 or CDRRMO.</p>
+
+<h2 id="mayon">Mayon Volcano</h2>
+<p class="note"><strong>Last city advisory we saw:</strong> ${esc(A.title)} (${dateLong(A.date)}). This saved page does <strong>not</strong> update itself: confirm the current level on the radio, with your barangay, or at phivolcs.dost.gov.ph.</p>
+<p>The <strong>6-km Permanent Danger Zone</strong> is closed at every level. What each level means:</p>
+<ol class="levels">${D.ALERT_LEVELS.map(a => `<li${a.n === A.level ? ' class="now"' : ''}><b>Level ${a.n}: ${esc(a.name)}${a.n === A.level ? ' (last advisory)' : ''}</b>${esc(a.act)}</li>`).join('')}</ol>
+
+<h2 id="typhoon">Typhoon wind signals</h2>
+<ol class="levels">${D.WIND_SIGNALS.map(w => `<li><b>Signal No. ${w.n}: ${w.wind}</b>Winds expected within ${w.lead}</li>`).join('')}</ol>
+
+<h2 id="evac">Evacuation centers</h2>
+<p>City-owned centers listed by CDRRMO. Go where CDRRMO or your barangay tells you.</p>
+<ul class="plain">${D.EVAC.map(e => `<li>${esc(e)}</li>`).join('')}</ul>
+
+<h2 id="utilities">Power, water &amp; City Hall</h2>
+<ul class="calls">${group(H.utilities)}${call('City Hall trunk line', trunk.phone, 'Mon–Fri, 8 AM–5 PM')}</ul>
+</main>
+<footer><div class="wrap">
+<p><strong>Not official.</strong> BetterTabaco.org is volunteer-run and not part of the City Government of Tabaco. Numbers checked ${dateLong(D.CHECKED)}; this page was built ${dateLong(BUILT)}. Official site: <a href="https://tabacocity.com.ph/">tabacocity.com.ph</a>.</p>
+<p class="src">Sources: ${SRC_LIST.map(s => `<a href="${s.url}">${esc(s.name)}</a>`).join('; ')}; <a href="https://tabacocity.com.ph/cdrrmo-cdu/">tabacocity.com.ph — CDRRMO</a>.</p>
+<p>Wrong number? <a href="https://github.com/juuerlrsr/BetterTabaco/issues/new">Tell us</a>.</p>
+</div></footer>
+</body>
+</html>`;
+};
+
+// Offline: precache the emergency page and its files; when any page can't load offline,
+// show the saved emergency page instead. Network first, so online visitors always get fresh pages.
+export const serviceWorker = (version, files) => `// BetterTabaco service worker. Caches only the emergency page and its files.
+const CACHE = 'bt-emergency-${version}';
+const FILES = ${JSON.stringify(files)};
+self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('bt-emergency-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener('fetch', e => {
+  const r = e.request;
+  if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;
+  const path = new URL(r.url).pathname;
+  if (r.mode === 'navigate') {
+    e.respondWith(fetch(r).then(res => {
+      if (path === '${EMG_PATH}' && res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put('${EMG_PATH}', copy)); }
+      return res;
+    }).catch(() => caches.match('${EMG_PATH}')));
+  } else if (FILES.includes(path)) {
+    e.respondWith(caches.match(path).then(hit => hit || fetch(r)));
+  }
+});
+`;
+
+// Small script for the emergency page: connection status, "saved" status, install prompt, print.
+export const emergencyJs = `(() => {
+  // fallback: the service worker served this page in place of one that isn't cached
+  const $ = s => document.querySelector(s);
+  const net = $('[data-net]'), saved = $('[data-saved]'), inst = $('[data-install]');
+  const fallback = location.pathname !== '${EMG_PATH}';
+  const showNet = () => {
+    const on = navigator.onLine;
+    net.textContent = fallback ? 'That page isn’t saved on this device, so here are the emergency numbers instead.' : on ? '' : 'Offline: showing the saved copy.';
+    net.className = on && !fallback ? 'on' : 'off';
+  };
+  addEventListener('online', showNet); addEventListener('offline', showNet); showNet();
+  const markSaved = () => { saved.textContent = '✓ Saved on this device: works without internet.'; saved.className = 'saved'; };
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js').then(() => navigator.serviceWorker.ready).then(markSaved)
+      .catch(() => { saved.textContent = 'Couldn’t save for offline use in this browser. Bookmark or print it instead.'; });
+  } else saved.textContent = 'This browser can’t save pages for offline use. Print or bookmark it instead.';
+  let prompt = null;
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompt = e; inst.hidden = false; });
+  inst.addEventListener('click', async () => { if (!prompt) return; prompt.prompt(); await prompt.userChoice; prompt = null; inst.hidden = true; });
+  addEventListener('appinstalled', () => { inst.hidden = true; saved.textContent = '✓ Added to your home screen and saved for offline use.'; });
+  $('[data-print]').addEventListener('click', () => print());
+})();
+`;

@@ -481,3 +481,17 @@ a.svc-card:hover{border-color:var(--color-primary-500);box-shadow:var(--shadow);
 .lang{display:inline-flex;gap:2px;margin-left:8px}
 .lang a{display:inline-grid;place-items:center;min-width:40px;min-height:32px;padding:0 6px;border-radius:var(--r-sm);font-weight:700;text-decoration:none}
 .lang a[aria-current]{background:var(--color-primary-500);color:#fff}
+
+/* "Save emergency numbers" banner */
+.emg-banner{background:#fff6df;color:#4a3500;border-bottom:1px solid #f0d79a}
+.emg-banner .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding-top:10px;padding-bottom:10px}
+.emg-banner p{margin:0;flex:1 1 260px;font-size:15px}
+.emg-ico{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#b00020;color:#fff;flex:none}
+.emg-go{display:inline-flex;align-items:center;min-height:var(--tap);padding:0 16px;border-radius:var(--r);background:#b00020;color:#fff;font-weight:800;text-decoration:none}
+.emg-go:hover{background:#8f001a}
+.emg-x{width:var(--tap);height:var(--tap);border:0;border-radius:50%;background:transparent;color:inherit;font-size:26px;line-height:1;cursor:pointer}
+.emg-x:hover{background:rgb(0 0 0/.08)}
+:root[data-mode=dark] .emg-banner{background:#2a2108;color:#ffe2a3;border-color:#4a3b12}
+@media(prefers-color-scheme:dark){:root:not([data-mode=light]) .emg-banner{background:#2a2108;color:#ffe2a3;border-color:#4a3b12}}
+:root[data-emg="0"] .emg-banner{display:none}
+@media print{.emg-banner{display:none}}

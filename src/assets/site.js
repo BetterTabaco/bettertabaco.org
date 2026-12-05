@@ -201,3 +201,13 @@
   addEventListener('beforeprint', () => $$('details:not([open])').forEach(d => { d.dataset.shut = ''; d.open = true; }));
   addEventListener('afterprint', () => $$('details[data-shut]').forEach(d => { d.open = false; delete d.dataset.shut; }));
 })();
+
+// Offline emergency page: register the service worker (it caches only /emergency/), and let
+// people hide the "save emergency numbers" banner. Hidden before paint by the head script.
+(() => {
+  if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+  const x = document.querySelector('[data-emg-dismiss]');
+  if (!x) return;
+  x.hidden = false;
+  x.addEventListener('click', () => { try { localStorage.setItem('emg', '0'); } catch (e) {} document.documentElement.dataset.emg = '0'; });
+})();

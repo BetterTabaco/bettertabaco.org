@@ -7,6 +7,7 @@ import { join, dirname } from 'node:path';
 import * as D from './src/data.mjs';
 import { ico, MARK, NAV } from './src/icons.mjs';
 import { I18N, LANGS } from './src/i18n.mjs';
+import { emergencyPage, serviceWorker, emergencyJs, EMG_PATH } from './src/emergency.mjs';
 import { esc, num, peso, pct, norm, slug, tel, dateLong, cite, note, term, unconfirmed, notesFor, resetIds, segBar, rankTable, lineChart, rankMeters, columns, stackCols } from './src/ui.mjs';
 
 const BAC = JSON.parse(await readFile('src/bac.json', 'utf8'));
@@ -58,9 +59,15 @@ ${['/', '/fil/', '/bcl/'].includes(path) ? LANGS.map(([c, , , h]) => `<link rel=
 <body>
 <a class="skip" href="#main">${L(`Skip to main content`)}</a>
 <div class="hotline-bar" role="region" aria-label="Emergency hotlines"><div class="wrap">
-<ul class="hotlines">${HOTBAR.map(([icon, label, p]) => `<li><a href="tel:${tel(p)}">${ico(icon)}<span>${esc(L(label))}: ${esc(p)}</span></a></li>`).join('')}<li><a class="all" href="/contact/">${L(`All hotlines →`)}</a></li></ul>
+<ul class="hotlines">${HOTBAR.map(([icon, label, p]) => `<li><a href="tel:${tel(p)}">${ico(icon)}<span>${esc(L(label))}: ${esc(p)}</span></a></li>`).join('')}<li><a class="all" href="/emergency/">${L(`Offline emergency page →`)}</a></li><li><a class="all" href="/contact/">${L(`All hotlines →`)}</a></li></ul>
 </div></div>
 <div class="util-bar"><div class="wrap"><span><b>${L(`Unofficial`)}</b> ${L(`A community-run portal, not the City Government’s website.`)}</span><span class="util-links"><span class="lang" aria-label="Language">${LANGS.map(([c, ab, name, h]) => `<a href="${h}" lang="${c}" title="${name}"${c === LANG ? ' aria-current="true"' : ''}>${ab}</a>`).join('')}</span><a href="/about/">${L(`About BetterTabaco.org`)}</a><a href="https://tabacocity.com.ph/" rel="noopener">${L(`Official Tabaco City website`)} ${ico('ext')}</a></span></div></div>
+<aside class="emg-banner" aria-label="${L(`Offline emergency page`)}"><div class="wrap">
+<span class="emg-ico" aria-hidden="true">${ico('phone')}</span>
+<p><strong>${L(`Save Tabaco’s emergency numbers on your phone.`)}</strong> ${L(`The emergency page works even without internet or signal.`)}</p>
+<a class="emg-go" href="/emergency/">${L(`Open and save`)}</a>
+<button type="button" class="emg-x" data-emg-dismiss hidden aria-label="${L(`Hide this message`)}">×</button>
+</div></aside>
 <header class="bar"><div class="wrap">
 <a class="logo" href="/" aria-label="BetterTabaco.org home">${MARK}<span aria-hidden="true">Better<span>Tabaco</span></span></a>
 <nav class="nav" aria-label="Main"><ul>${links}</ul></nav>
@@ -76,7 +83,7 @@ ${body}
 <p>${L(`Empowering the people of Tabaco with transparent access to the services, programs and public funds of the City Government of Tabaco.`)}</p>
 <p class="disclaim">BetterTabaco.org is independent and volunteer-run. It is <strong>not</strong> an official City Government website and is not affiliated with or endorsed by it. For official notices and transactions, use <a href="https://tabacocity.com.ph/" rel="noopener">tabacocity.com.ph</a>. Every figure cites its public source; last checked ${dateLong(D.CHECKED)}.</p>
 <p class="foot-cta"><a class="btn-foot" href="${REPO}/issues/new" rel="noopener">${ico('chat')}${L(`Report a data issue`)}</a><a class="btn-foot" href="${REPO}" rel="noopener">${ico('code')}${L(`Contribute code`)}</a></p></div>
-<div><h2>${L(`Quick links`)}</h2><ul><li><a href="/services/">${L(`Services`)}</a></li><li><a href="/contact/">Hotlines &amp; offices</a></li><li><a href="/government/#salaries">${L(`Salaries of officials`)}</a></li><li><a href="/hazards/">Mayon &amp; hazards</a></li><li><a href="/procurement/">${L(`Procurement tracker`)}</a></li><li><a href="/faq/">FAQ</a></li><li><a href="/terms/">Terms of use</a></li><li><a href="/about/#privacy">Privacy</a></li><li><a href="/about/#accessibility">Accessibility</a></li><li><a href="/sitemap/">Sitemap</a></li></ul></div>
+<div><h2>${L(`Quick links`)}</h2><ul><li><a href="/services/">${L(`Services`)}</a></li><li><a href="/contact/">Hotlines &amp; offices</a></li><li><a href="/government/#salaries">${L(`Salaries of officials`)}</a></li><li><a href="/emergency/">Offline emergency page</a></li><li><a href="/hazards/">Mayon &amp; hazards</a></li><li><a href="/procurement/">${L(`Procurement tracker`)}</a></li><li><a href="/faq/">FAQ</a></li><li><a href="/terms/">Terms of use</a></li><li><a href="/about/#privacy">Privacy</a></li><li><a href="/about/#accessibility">Accessibility</a></li><li><a href="/sitemap/">Sitemap</a></li></ul></div>
 <div><h2>${L(`Resources`)}</h2><ul>${FOOT_RES.map(([t, u]) => `<li><a href="${u}" rel="noopener">${t}</a></li>`).join('')}</ul></div>
 <div><h2>${L(`Get involved`)}</h2><ul><li><a href="/about/#help">What we still need</a></li><li><a href="${REPO}/issues" rel="noopener">Volunteer with us</a></li><li><a href="${REPO}" rel="noopener">Source code (GitHub)</a></li><li><a href="https://lgu.bettergov.ph/" rel="noopener">Better LGU directory</a></li><li><a href="https://bettergov.ph/" rel="noopener">BetterGov.ph</a></li></ul></div>
 </div>
@@ -433,7 +440,7 @@ const about = () => pageHead('About', 'About BetterTabaco', 'A volunteer-run, op
 
 <h2 id="privacy">Privacy</h2>
 <p>No accounts, no forms, no cookies, no analytics, no ads and no third-party scripts or fonts. The site makes no requests to anyone but itself.</p>
-<p>If you choose light or dark mode, that choice is saved in your own browser (one <code>localStorage</code> entry called <code>mode</code>) and never sent anywhere. Our web host keeps standard server logs, such as IP addresses, for security; we do not use them to track you.</p>
+<p>If you choose light or dark mode, or hide the “save emergency numbers” message, that choice is saved in your own browser (<code>localStorage</code> entries called <code>mode</code> and <code>emg</code>) and never sent anywhere. So that the <a href="/emergency/">emergency page</a> opens without internet, your browser keeps a small offline copy of it (about 20 KB, using a service worker). You can remove it by clearing this site’s data in your browser settings. Our web host keeps standard server logs, such as IP addresses, for security; we do not use them to track you.</p>
 
 <h2 id="accessibility">Accessibility</h2>
 <p>We aim for <strong>WCAG 2.2 Level AA</strong>. The site works with a keyboard and screen readers, has visible focus, enough contrast in light and dark mode, large tap targets, and never relies on colour alone. Every chart has its numbers in text and a table version. Notes open with a keyboard and close with Esc. Animations are small and stop entirely if your device asks for reduced motion. Everything works without JavaScript, and pages print cleanly. If something is hard to use, <a href="${REPO}/issues" rel="noopener">tell us</a>.</p>
@@ -558,7 +565,7 @@ const terms = () => pageHead('Legal', 'Terms of use', `Plain-language terms for 
 
 const sitemap = () => pageHead('Help', 'Sitemap', 'Every page on BetterTabaco.org.') +
 `<div class="sec"><div class="wrap"><ul class="svc-grid">${PAGES.filter(([p]) => p !== '/sitemap/').map(([p, t, d]) => `<li><a class="svc-card" href="${p}"><span><b>${esc(t)}</b><small>${esc(d)}</small></span></a></li>`).join('')}
-<li><a class="svc-card" href="/fil/"><span><b>Filipino</b><small>Home page in Filipino</small></span></a></li><li><a class="svc-card" href="/bcl/"><span><b>Bikol</b><small>Home page in Central Bikol</small></span></a></li></ul></div></div>`;
+<li><a class="svc-card" href="/emergency/"><span><b>Emergency numbers (offline)</b><small>Save on your phone; works without internet</small></span></a></li><li><a class="svc-card" href="/fil/"><span><b>Filipino</b><small>Home page in Filipino</small></span></a></li><li><a class="svc-card" href="/bcl/"><span><b>Bikol</b><small>Home page in Central Bikol</small></span></a></li></ul></div></div>`;
 
 const notFound = () => `<div class="sec"><div class="wrap prose"><span class="kicker">Error 404</span><h1>Page not found</h1><p>The page you’re looking for isn’t here. Try one of these:</p><ul class="chips">${NAV.map(([h, t]) => `<li><a href="${h}">${t}</a></li>`).join('')}</ul></div></div>`;
 
@@ -590,6 +597,7 @@ const searchIndex = () => {
   for (const b of D.BARANGAYS) add(`Barangay ${b.name}`, `Population ${num(b.pop)} (2020)`, `/barangays/#${b.slug}`, 'brgy');
   for (const p of D.OFFICIALS.executive) add(p.name, p.role, '/government/#executive', 'official');
   D.OFFICIALS.council.forEach(([n]) => add(n, 'City Councilor', '/government/#council', 'sangguniang panlungsod konsehal official'));
+  add('Emergency numbers (works offline)', 'Page', '/emergency/', 'emergency sos offline save phone hotline rescue 911 cdrrmo');
   add('Salaries of officials', 'Transparency', '/government/#salaries', 'salary pay sweldo');
   add('Income & spending 2024', 'Budget', '/budget/', 'budget nta tax money');
   return r;
@@ -607,7 +615,7 @@ const js = await readFile('src/assets/site.js', 'utf8');
 CSS_URL = `/assets/site.${hash(css)}.css`; JS_URL = `/assets/site.${hash(js)}.js`;
 // Runs before paint: applies the saved colour mode, so there is no flash. site.js adds .js itself,
 // so content is never hidden if that script fails to load.
-HEAD_JS = "try{var m=localStorage.getItem('mode');if(m)document.documentElement.dataset.mode=m}catch(e){}";
+HEAD_JS = "try{var m=localStorage.getItem('mode');if(m)document.documentElement.dataset.mode=m;if(localStorage.getItem('emg')==='0')document.documentElement.dataset.emg='0'}catch(e){}";
 const HEAD_HASH = createHash('sha256').update(HEAD_JS).digest('base64');
 await write(join(OUT, CSS_URL), css);
 await write(join(OUT, JS_URL), js);
@@ -618,12 +626,28 @@ await copyFile('src/assets/fonts/OFL.txt', join(OUT, 'assets/fonts/OFL.txt'));
 for (const [path, title, desc, fn] of PAGES) { resetIds(); await write(join(OUT, path, 'index.html'), layout({ path, title, desc, body: fn() })); }
 for (const [code, , , href] of LANGS.slice(1)) { LANG = code; resetIds(); await write(join(OUT, href, 'index.html'), layout({ path: href, title: 'Home', desc: PAGES[0][2], body: home() })); }
 LANG = 'en';
+// Emergency page (offline): page, script, manifest, icons and service worker.
+{
+  const ejs = emergencyJs, EJS_URL = `/assets/emergency.${hash(ejs)}.js`;
+  await write(join(OUT, EJS_URL), ejs);
+  const SRC_LIST = ['eo56', 'city', 'clinic', 'redcross', 'phivolcsAlert', 'pagasaTcws'].map(k => D.SRC[k]);
+  const page = emergencyPage({ D, SRC_LIST, BUILT: D.CHECKED, JS_URL: EJS_URL });
+  await write(join(OUT, EMG_PATH, 'index.html'), page);
+  for (const f of ['icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png']) await copyFile(join('src/assets/emergency', f), join(OUT, EMG_PATH, f));
+  await write(join(OUT, EMG_PATH, 'manifest.webmanifest'), JSON.stringify({
+    name: 'Tabaco Emergency Numbers — BetterTabaco', short_name: 'Tabaco SOS', description: 'Emergency numbers, Mayon alert levels and evacuation centers for Tabaco City. Works offline.',
+    start_url: EMG_PATH, scope: EMG_PATH, display: 'standalone', background_color: '#ffffff', theme_color: '#b00020', lang: 'en',
+    icons: [{ src: `${EMG_PATH}icon-192.png`, sizes: '192x192', type: 'image/png' }, { src: `${EMG_PATH}icon-512.png`, sizes: '512x512', type: 'image/png' }, { src: `${EMG_PATH}icon-maskable-512.png`, sizes: '512x512', type: 'image/png', purpose: 'maskable' }],
+  }, null, 1));
+  const files = [EMG_PATH, EJS_URL, `${EMG_PATH}manifest.webmanifest`, `${EMG_PATH}icon-192.png`, '/favicon.svg'];
+  await write(join(OUT, 'sw.js'), serviceWorker(hash(page + ejs), files));
+}
 resetIds();
 await write(join(OUT, '404.html'), layout({ path: '/404', title: 'Page not found', desc: 'Page not found.', body: notFound() }));
 await write(join(OUT, 'search.json'), JSON.stringify(searchIndex()));
 await write(join(OUT, 'favicon.svg'), MARK.replace(' aria-hidden="true" focusable="false"', ' xmlns="http://www.w3.org/2000/svg"'));
 await write(join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
-await write(join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${[...PAGES.map(([p]) => p), '/fil/', '/bcl/'].map(p => `<url><loc>${SITE}${p}</loc><lastmod>${D.CHECKED}</lastmod></url>`).join('')}</urlset>\n`);
+await write(join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${[...PAGES.map(([p]) => p), '/fil/', '/bcl/', EMG_PATH].map(p => `<url><loc>${SITE}${p}</loc><lastmod>${D.CHECKED}</lastmod></url>`).join('')}</urlset>\n`);
 // Cloudflare Pages / Netlify headers: strict CSP (the one inline script is allowed by hash), long cache for hashed assets.
 await write(join(OUT, '_headers'), `/*
   Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-${HEAD_HASH}'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'none'; frame-ancestors 'none'; base-uri 'none'
@@ -635,6 +659,10 @@ await write(join(OUT, '_headers'), `/*
   Cache-Control: public, max-age=31536000, immutable
 /search.json
   Cache-Control: public, max-age=3600
+/sw.js
+  Cache-Control: no-cache
+/emergency/*
+  Cache-Control: no-cache
 `);
 // Check: every source key used exists and has a real URL.
 for (const [k, s] of Object.entries(D.SRC)) if (!/^https:\/\//.test(s.url)) throw new Error(`Source ${k} has no URL`);
