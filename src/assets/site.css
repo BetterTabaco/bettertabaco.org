@@ -523,3 +523,24 @@ a.svc-card:hover{border-color:var(--color-primary-500);box-shadow:var(--shadow);
 .lore h3{font-size:19px;margin:4px 0 8px}
 .lore p{margin:0 0 8px}
 .lore-k{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--color-primary-600)}
+
+/* Tourism */
+.places{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
+.places>li{display:flex;gap:16px;align-items:flex-start;padding:20px;border:1px solid var(--rule);border-radius:12px;background:var(--surface)}
+.places .ico-box{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:10px;background:var(--color-primary-50);color:var(--color-primary-600)}
+.places .ico-box .ico{width:24px;height:24px}
+.places h3{font-size:18px;margin:0 0 4px}
+.places p{margin:0 0 8px}
+.places .where{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--ink-3)}
+.places .where .ico{width:15px;height:15px;flex:none}
+.places .pdz{display:flex;gap:8px;align-items:flex-start;font-size:14px;padding:8px 10px;border-radius:8px;background:var(--color-warning-50);color:var(--color-warning-800)}
+.places .pdz .ico{width:16px;height:16px;flex:none;margin-top:3px}
+.places .pdz a{color:inherit}
+.events{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:14px}
+.events>li{display:grid;grid-template-columns:minmax(120px,160px) 1fr;gap:16px;padding:18px 20px;border:1px solid var(--rule);border-radius:12px;background:var(--surface)}
+.events .when{font-size:17px;color:var(--color-primary-600)}
+.events h3{font-size:18px;margin:0 0 4px}
+.events p{margin:0 0 6px}
+@media(max-width:560px){.events>li{grid-template-columns:1fr;gap:4px}}
+.note.warn>div>p{margin:0 0 8px}
+.note.warn>div>p:last-child{margin:0}

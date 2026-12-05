@@ -1,5 +1,25 @@
 # DEVLOG
 
+## 2026-12-05 — Tourism page
+
+- **New `/tourism/`** (owner request), in the menu as "Tourism". Data in `TOURISM` (`src/data.mjs`).
+  - **Places:** the city's 10 listed attractions, each with its barangay and only what sources say. The city's own pages give just a tagline, so some cards are short.
+  - **Festivals:** Tabak Festival and Tagati Festival.
+  - **Getting here:** air, land and sea, including Catanduanes ferries.
+  - **Stay safe:** Mayon danger zone barangays, and Coast Guard suspensions of boat trips.
+  - **Tourism office:** City Hall, 8–5 weekdays, Facebook.
+- **Policy:** no hotels, restaurants or tour operators; listing businesses is hard to keep neutral and current.
+- **Fixed a wrong fact:** the Tabak Festival was listed as "third week of March, ending on Charter Day", from Wikipedia. The Tourism Promotions Board and Proclamation No. 1286 (2026) put it at 15–24 June, ending on the feast of St. John the Baptist. Updated on /statistics/.
+- **Buang:** the planetarium and Beauyon are in Buang, which PHIVOLCS lists among barangays with land in the 6-km Permanent Danger Zone. The cards say so; we did not claim the sites themselves are inside it.
+- **Not used:**
+  - The 15-minute Oras Falls trek (BusinessMirror page blocked our check).
+  - "Planetarium inside the danger zone" (not in the cited page).
+  - The Tabaco Presidencia marker.
+  - The Agi-Fiesta (no date found).
+  - Ferry fares and the San Miguel boat schedule (not published).
+- **Open:** hours and fees for attractions, a tourism office phone or email, and whether the Hiraya rest area is finished.
+- Statistics' "Places to visit" list is now a link to the new page.
+
 ## 2026-12-05 — Hotline bar, one more name story
 
 - **Hotline bar:** full width and always one line (owner: the second line wasted space at the top).

@@ -22,6 +22,20 @@ export const SRC = {
   bske: { name: 'GMA News — the law moving the BSKE to 2028', url: 'https://www.gmanetwork.com/news/topstories/nation/1003757/explainer-what-to-know-about-the-new-law-moving-the-bske-to-2028/story/' },
   phivolcs: { name: 'PHIVOLCS contact information', url: 'https://www.phivolcs.dost.gov.ph/announcement-phivolcs-contact-information/' },
   wiki: { name: 'Wikipedia — Tabaco', url: 'https://en.wikipedia.org/wiki/Tabaco' },
+  travelInfo: { name: 'tabacocity.com.ph — Travel information', url: 'https://tabacocity.com.ph/travel-information/' },
+  bizTourism: { name: 'tabacocity.com.ph — Business & tourism', url: 'https://tabacocity.com.ph/business-tourism/' },
+  tourismFb: { name: 'Tabaco City Tourism (Facebook)', url: 'https://www.facebook.com/tourismtabaco/' },
+  tpbTabak: { name: 'Tourism Promotions Board — Tabak Festival', url: 'https://tpb.gov.ph/?p=83922' },
+  proc2026: { name: 'Proclamation No. 1286 (2026): 24 June a special day in Tabaco — Lawphil', url: 'https://lawphil.net/executive/proc/proc2026/proc_1286_2026.html' },
+  tagati: { name: 'tabacocity.com.ph — Sangguniang Panlungsod on the Tagati Festival (2026)', url: 'https://tabacocity.com.ph/?p=19686' },
+  smithBell: { name: 'Wikipedia — Smith, Bell and Company House', url: 'https://en.wikipedia.org/wiki/Smith,_Bell_and_Company_House' },
+  planetarium: { name: 'Wikipedia — Mayon Planetarium and Science Park', url: 'https://en.wikipedia.org/wiki/Mayon_Planetarium_and_Science_Park' },
+  sagurong2002: { name: 'Philstar, 17 March 2002 — BU marine protection project helps increase catch', url: 'https://www.philstar.com/business/agriculture/2002/03/17/154181/bu-marine-protection-project-helps-increase-catch' },
+  hirayaRest: { name: 'The Manila Times, 1 August 2024 — First tourist rest area in Bicol unveiled', url: 'https://manilatimes.net/2024/08/01/regions/first-tourist-rest-area-in-bicol-unveiled/1961102' },
+  coboSmiths: { name: 'LionhearTV, 15 December 2024 — Tabaco blacksmiths of Cobo', url: 'https://lionheartv.net/?p=777854' },
+  ports: { name: 'Dateline Ibalon, 4 June 2025 — The ports of Tabaco, San Andres and Virac', url: 'https://dateline-ibalon.com/2025/06/the-ports-of-tabaco-san-andres-and-virac-maritime-gateways-in-albay-and-catanduanes/' },
+  phivolcsPdz: { name: 'PHIVOLCS — Mayon activity report, 1–10 June 2023 (barangays in the 6-km danger zone)', url: 'https://www.phivolcs.dost.gov.ph/volcanic-activity-report-mayon-volcano-albay-province-1-10-june-2023/' },
+  seaSuspend: { name: 'Daily Tribune, 21 October 2026 — Sea travel suspended in 5 Bicol provinces due to gale warning', url: 'https://tribune.net.ph/2026/10/21/sea-travel-suspended-in-5-bicol-provinces-due-to-gale-warning' },
   alvarezGuerra: { name: 'Juan Álvarez Guerra, Viajes por Filipinas: De Manila á Albay (Madrid, 1887), ch. XIII — Project Gutenberg', url: 'https://www.gutenberg.org/ebooks/12275' },
   bske23: { name: 'Manila Bulletin — law moving the BSKE to November 2026 (RA 12232)', url: 'https://mb.com.ph/2025/08/13/marcos-signs-law-postponing-bske-polls-to-nov-2026-extends-bsk-officials-term-to-4-years' },
   bskeSC: { name: 'Manila Bulletin — Supreme Court upholds the BSKE reset', url: 'https://mb.com.ph/2025/11/11/sc-declares-constitutional-bskes-resetting-from-dec-1-2025-to-november-2026' },
@@ -147,7 +161,7 @@ export const CITY = {
   cityhood: 'Republic Act No. 9020, approved 5 March 2001; ratified by plebiscite on 24 March 2001 (Charter Day)',
   languages: 'Central Bikol, Filipino, English',
   patron: 'St. John the Baptist — city fiesta every 24 June',
-  festival: 'Tabak Festival — third week of March, ending on Charter Day (24 March). Named after the city\'s cutlery-making tradition.',
+  festival: 'Tabak Festival — 15 to 24 June, for the city\'s founding anniversary and the feast of St. John the Baptist (24 June). Named after the city\'s bolo-making tradition.',
   hall: 'City Hall, Llorente St., Brgy. Quinale Cabasan (Poblacion), Tabaco City 4511',
   hours: 'Monday to Friday, 8:00 AM to 5:00 PM',
 };
@@ -415,6 +429,7 @@ export const GAPS = [
   'Barangay PSGC codes, urban/rural classification and 2024 POPCEN counts per barangay',
   'The 2025 and 2026 annual budgets (appropriation ordinances) and the per-city NTA for 2025–2027',
   'Whether Tabaco adopted the full national salary schedule',
+  'Hours and entrance fees for the city’s attractions, and the San Miguel Island boat schedule',
   'When the city seal was adopted (Wikipedia says Municipal Council Resolution No. 29, 23 February 1966, without a source)',
 ];
 
@@ -480,3 +495,24 @@ export const WIND_SIGNALS = [
   { n: 3, wind: '89–117 km/h', lead: '18 hours' }, { n: 4, wind: '118–184 km/h', lead: '12 hours' },
   { n: 5, wind: '185 km/h or more', lead: '12 hours' },
 ];
+
+// Tourism page. Every line comes from the cited pages; the city's own attraction pages give only a
+// name, a tagline and a barangay, so most cards are short on purpose. No hours, fees or businesses.
+export const TOURISM = {
+  places: [
+    { name: 'St. John the Baptist Parish Church', where: 'Poblacion', icon: 'home', text: 'The city’s main church. Tabaco’s first permanent priest, Fr. Pedro de Alcareso, built a stone church here for St. John the Baptist in 1616, and the saint has been the town’s patron ever since.', src: ['attractions', 'openInfo'] },
+    { name: 'Tabak making in Cobo', where: 'Cobo', icon: 'fire', text: 'Blacksmiths in Barangay Cobo forge bolos, knives, scissors and other blades, and some workshops show visitors how it’s done. The tabak (bolo) is behind the city’s name legends and its festival.', src: ['attractions', 'coboSmiths'] },
+    { name: 'Bahay na Bato ni Angela Manalang-Gloria', where: 'J.B. Berces Street', icon: 'book', text: 'A stone house that was once the trading office of Smith, Bell & Co., an abacá firm. The poet Angela Manalang-Gloria bought it in 1965 and made it her home.', src: ['attractions', 'smithBell'], info: 'We found no source saying whether the house is open to visitors. Ask the tourism office.' },
+    { name: 'San Miguel Island', where: 'San Miguel', icon: 'anchor', text: 'An island off Tabaco’s coast; the city calls itself the gateway to it. Boats leave from Tabaco Port.', src: ['attractions', 'travelInfo'], info: 'We found no published boat schedule or fare. Ask at the port or the tourism office.' },
+    { name: 'Sagurong Marine Sanctuary', where: 'Sagurong, San Miguel Island', icon: 'map', text: 'A protected reef where fishing is not allowed. Protection began in 1998 over about 2 km² as the San Miguel Island Marine Fishery Reserve, and in 2002 it was named the country’s second best managed reef.', src: ['attractions', 'sagurong2002'], info: 'The size, rules and award are from a 2002 news report. Check the current rules with the tourism office before you go.' },
+    { name: 'Punta Beach', where: 'Punta', icon: 'sun', text: 'A quiet stretch of coast for fresh seafood and sunsets.', src: ['attractions', 'travelInfo'] },
+    { name: 'Oras Falls', where: 'Oras', icon: 'cloud', text: 'A waterfall in the uplands, which the city describes as a hidden cascade.', src: ['attractions'] },
+    { name: 'Hiraya Manawari Nature Park', where: 'San Vicente, on the Ligao–Tabaco Road', icon: 'pin', text: 'A nature park. In 2024, work began near its entrance on Bicol’s first DOT–TIEZA Tourist Rest Area, with restrooms, a lounge and a tourist information hub.', src: ['attractions', 'hirayaRest'], info: 'We haven’t confirmed whether the rest area is finished.' },
+    { name: 'Mayon Planetarium and Science Park', where: 'Buang', icon: 'mountain', text: 'A planetarium and geology museum with a view of Mayon, opened in 2006.', src: ['attractions', 'planetarium'], pdz: true },
+    { name: 'Beauyon Mayon Vulkanik Garden Park', where: 'Buang', icon: 'mountain', text: 'A garden park facing Mayon Volcano.', src: ['attractions'], pdz: true },
+  ],
+  events: [
+    { when: '15–24 June', name: 'Tabak Festival', text: 'A yearly celebration of the city’s founding anniversary and the feast of its patron, St. John the Baptist, on 24 June. In 2026, 24 June was declared a special non-working day in Tabaco.', src: ['tpbTabak', 'proc2026'] },
+    { when: '26 Oct – 4 Nov', name: 'Tagati Festival', text: 'A barangay festival in San Carlos, set every year by Barangay Ordinance No. 1, series of 2024.', src: ['tagati'] },
+  ],
+};

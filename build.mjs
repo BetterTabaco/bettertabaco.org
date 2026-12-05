@@ -422,8 +422,58 @@ ${cite(['ra9020', 'wiki', 'philatlas', 'city'])}</section>
 <ul class="lore">${D.LORE.map(l => `<li><span class="lore-k">${esc(l.by)}</span><h3>${esc(l.t)}${l.info ? note(l.t, l.info, l.src) : ''}</h3><p>${esc(l.text)}</p>${cite(l.src)}</li>`).join('')}</ul>
 </section>
 <section aria-labelledby="visit-h" style="margin-top:48px"><h2 id="visit-h">Places to visit</h2>
-<ul class="chips" data-stagger>${D.ATTRACTIONS.map(a => `<li><span>${esc(a)}</span></li>`).join('')}</ul>
-${cite(['attractions'])}</section>
+<p class="prose">Churches, the bolo-makers of Cobo, San Miguel Island, waterfalls and parks with views of Mayon: see the <a href="/tourism/">tourism page</a> for places, festivals and how to get here.</p></section>
+</div></div>`;
+};
+
+// ---------- Tourism ----------
+const tourism = () => {
+  const T = D.TOURISM, cg = em('Philippine Coast Guard');
+  return pageHead('Tourism', 'Visiting Tabaco', 'Places to see, yearly festivals and how to get here, from the city’s tourism pages and other public sources. We don’t list or rate hotels, restaurants or tours.') +
+`<div class="sec"><div class="wrap">
+<nav aria-label="On this page"><ul class="chips"><li><a href="#places">Places to see</a></li><li><a href="#events">Festivals</a></li><li><a href="#getting">Getting here</a></li><li><a href="#safety">Stay safe</a></li><li><a href="#office">Tourism office</a></li></ul></nav>
+
+<section aria-labelledby="places" style="margin:32px 0 48px"><h2 id="places">Places to see</h2>
+<p class="prose">The ten places the city lists on its tourism pages. Hours and entrance fees aren’t published, so ask the <a href="#office">tourism office</a> before you go.</p>
+<ul class="places" data-stagger>${T.places.map(p => `<li><span class="ico-box">${ico(p.icon)}</span><div><h3>${esc(p.name)}${p.info ? note(p.name, p.info, p.src) : ''}</h3><p class="where">${ico('pin')}<span>${esc(p.where)}</span></p><p>${esc(p.text)}</p>${p.pdz ? `<p class="pdz">${ico('alert')}<span>Buang is one of the barangays with land inside Mayon’s 6-km Permanent Danger Zone. Check the <a href="/hazards/#mayon">alert level</a> before going.</span></p>` : ''}${cite(p.pdz ? [...p.src, 'phivolcsPdz'] : p.src)}</div></li>`).join('')}</ul>
+</section>
+
+<section aria-labelledby="events" style="margin-bottom:48px"><h2 id="events">Festivals</h2>
+<ul class="events">${T.events.map(e => `<li><b class="when">${esc(e.when)}</b><div><h3>${esc(e.name)}</h3><p>${esc(e.text)}</p>${cite(e.src)}</div></li>`).join('')}</ul>
+<p class="prose" style="margin-top:16px">Curious why the festival is named after a bolo? Read <a href="/statistics/#lore">how Tabaco got its name</a>.</p>
+</section>
+
+<section aria-labelledby="getting" style="margin-bottom:48px"><h2 id="getting">Getting here and around</h2>
+<div class="two">
+<div><h3>By air and land</h3><ul class="plain">
+<li>The nearest airport is <strong>Bicol International Airport</strong>, about 45 to 60 minutes away by van, bus or car.</li>
+<li><strong>Buses and vans</strong> run to Tabaco from Legazpi City and other cities in Luzon.</li>
+<li><strong>In the city:</strong> tricycles, jeepneys, vans and padjaks.</li>
+<li><strong>Best time to visit:</strong> November to May, when the weather is better for going out.</li>
+</ul>${cite(['travelInfo'])}</div>
+<div><h3>By sea</h3><ul class="plain">
+<li><strong>Tabaco Port</strong> has regular boat trips to nearby islands, especially San Miguel Island.</li>
+<li><strong>To Catanduanes:</strong> ferries to San Andres (about 3 hours, four trips a day) and to Virac. Check times and fares with the shipping lines.</li>
+</ul>${cite(['travelInfo', 'ports'])}</div>
+</div>
+<p class="prose">Try the local food while you’re here: the city suggests Bicol Express, laing and pinangat.</p>${cite(['travelInfo'])}
+</section>
+
+<section aria-labelledby="safety" style="margin-bottom:48px"><h2 id="safety">Stay safe</h2>
+<div class="note warn">${ico('alert')}<div><p><strong>Mayon Volcano:</strong> the 6-km Permanent Danger Zone is closed at every alert level. In Tabaco it includes parts of Oson, Mariroc, Comon, Magapo and Buang. See the <a href="/hazards/#mayon">alert levels</a>.</p>
+<p><strong>Boats:</strong> the Coast Guard stops sea trips when there are gale warnings or storms, as it did across Albay in October 2026. Before an island trip, check the weather and ask the Coast Guard (<a href="tel:${tel(cg)}">${esc(cg)}</a>).</p>
+<p><strong>In an emergency</strong> call 911 or CDRRMO at <a href="tel:${tel(em('CDRRMO'))}">${esc(em('CDRRMO'))}</a>. Save the <a href="/emergency/">offline emergency page</a> on your phone before you travel.</p></div></div>
+${cite(['phivolcsPdz', 'seaSuspend'])}
+</section>
+
+<section aria-labelledby="office"><h2 id="office">Tabaco City Tourism office</h2>
+<dl class="facts">
+<dt>Where</dt><dd>Tabaco City Hall, Llorente St., Brgy. Quinale-Cabasan (Poblacion)</dd>
+<dt>Open</dt><dd>8 AM–5 PM, Monday to Friday</dd>
+<dt>Online</dt><dd><a href="https://www.facebook.com/tourismtabaco/" rel="noopener">Tabaco City Tourism on Facebook</a></dd>
+</dl>
+${cite(['bizTourism', 'tourismFb'])}<p class="src">The city site doesn’t publish a phone number or email for the tourism office yet; the City Hall trunk line is <a href="tel:${tel(D.OFFICES.find(o => o.name === 'City Hall trunk line').phone)}">${esc(D.OFFICES.find(o => o.name === 'City Hall trunk line').phone)}</a>.</p>
+</section>
 </div></div>`;
 };
 
@@ -584,6 +634,7 @@ const PAGES = [
   ['/barangays/', 'Barangays', 'All 47 barangays of Tabaco City with 2020 census population.', barangays],
   ['/budget/', 'Transparency: budget & spending', 'Tabaco City income, spending, national tax allotment and audit findings from public records.', budget],
   ['/statistics/', 'Statistics', 'Population, land area, households, competitiveness and profile of Tabaco City, Albay.', city],
+  ['/tourism/', 'Visiting Tabaco', 'Places to see in Tabaco City, Albay, the Tabak Festival, how to get here by air, land and sea, and visitor safety near Mayon.', tourism],
   ['/hazards/', 'Hazards & evacuation', 'Mayon Volcano alert levels, typhoon wind signals and evacuation centers for Tabaco City, from PHIVOLCS, PAGASA and CDRRMO.', hazards],
   ['/procurement/', 'Procurement tracker', 'Searchable list of every Bids & Awards Committee post by the City Government of Tabaco: awards, quotations, bids and approved budgets.', procurement],
   ['/legislative/', 'Legislative', 'Ordinances, resolutions and executive orders of Tabaco City, and where to find them.', legislative],

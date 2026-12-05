@@ -42,6 +42,6 @@ export const MARK = '<svg viewBox="0 0 32 32" aria-hidden="true" focusable="fals
 
 export const NAV = [
   ['/', 'Home'], ['/services/', 'Services'], ['/government/', 'Government'], ['/legislative/', 'Legislative'], ['/barangays/', 'Barangays'],
-  ['/statistics/', 'Statistics'], ['/budget/', 'Transparency'], ['/hazards/', 'Hazards'], ['/contact/', 'Contact'],
+  ['/statistics/', 'Statistics'], ['/budget/', 'Transparency'], ['/tourism/', 'Tourism'], ['/hazards/', 'Hazards'], ['/contact/', 'Contact'],
 ];
 

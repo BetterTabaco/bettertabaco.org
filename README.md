@@ -52,6 +52,7 @@ These rules decide what goes on the site. Every change is reviewed against them.
 | `/budget/` | Income and spending 2019–2027 (DBM/BLGF), audit (COA) findings, what is not yet published |
 | `/procurement/` | Searchable table of every Bids & Awards post on the city's website, approved budgets, most frequent awardees |
 | `/hazards/` | Mayon alert levels (PHIVOLCS), typhoon wind signals (PAGASA), evacuation centers, live-update links |
+| `/tourism/` | Visiting Tabaco: the 10 places the city lists (with barangay and sourced details), festivals, getting here by air, land and sea, Mayon and boat safety, tourism office. No business listings or ratings |
 | `/emergency/` | **Works offline.** Emergency numbers as big tap-to-call buttons, an offline search box that understands English, Filipino and Bikol words (e.g. *sunog*, *baha*, *bulkan*; 911 always stays visible), Mayon alert levels, typhoon signals, evacuation centers. Can be added to the home screen as "Tabaco SOS" and printed. Every page shows a banner offering to save it |
 | `/about/` | Disclaimer, gaps to fill, all sources, privacy, accessibility, funding, license |
 | `/faq/`, `/terms/`, `/sitemap/` | Help, terms of use, list of pages |
