@@ -22,6 +22,7 @@ BetterTabaco is part of the [BetterGov.ph](https://bettergov.ph/) volunteer move
 - [Common tasks](#common-tasks)
 - [Design and layout](#design-and-layout)
 - [Quality standards](#quality-standards)
+- [Tests](#tests)
 - [Deploy](#deploy)
 - [Known gaps](#known-gaps)
 - [License](#license)
@@ -72,7 +73,10 @@ Other commands:
 
 ```sh
 npm run build                 # build only (writes dist/)
-npm run check:a11y            # accessibility check of every built page (needs Chrome or Edge; Node 22+)
+npm test                      # data, search-word and build checks (Node 18+, a few seconds)
+npm run check:ui              # browser checks: map, tourism filter, searches, layout (Chrome or Edge; Node 22+)
+npm run check:a11y            # accessibility check of every built page (Chrome or Edge; Node 22+)
+npm run check                 # all three (run npm run build first)
 node scripts/fetch-bac.mjs    # refresh procurement data from the city's website (see below)
 node scripts/make-map.mjs     # refresh map data: boundaries, neighbouring towns, national roads (OpenStreetMap)
 ```
@@ -183,6 +187,24 @@ Check these before you open a pull request. The [pull request template](.github/
 - **Privacy:** no cookies, analytics or forms. The browser stores only your colour mode and whether you hid the emergency banner (`localStorage` keys `mode` and `emg`), plus a ~20 KB offline copy of `/emergency/` (service worker cache).
 - **Motion:** small, and fully off under `prefers-reduced-motion`.
 - **Offline:** `/sw.js` caches only the emergency page and its files. When any page can't load offline, the saved emergency page is shown instead. Online visitors always get fresh pages (network first).
+
+## Tests
+
+GitHub Actions (`.github/workflows/check.yml`) runs all of these on every pull request and every push to `main`. Nothing is deployed from there.
+
+- **`npm test`** (`test/`, Node's built-in test runner, no packages):
+  - **data:** every source has a name and an https link; 47 barangays with unique names and codes; hotline numbers are dialable; every tourism place has a type, an icon and real sources; every exact pin is inside Tabaco and inside the barangay its text names; places in the danger zone are flagged.
+  - **search words:** the loose spelling (o/u, e/i, ca/ka) and a table of everyday and Tabaco–Legazpi Bikol words with the number each must find. Words that aren't Tabaco Bikol must find nothing. `site.js` and `emergency.mjs` must share the same spelling rule.
+  - **build:** every page exists; nothing shows "undefined" or "NaN"; each page has one h1 and no duplicate ids; every internal link, asset and `#anchor` resolves, including the search index; the Content Security Policy allows the inline script; the offline files exist.
+- **`npm run check:ui`** (`scripts/check-ui.mjs`): real clicks, taps and typing in headless Chrome:
+  - map zoom and its scale bar, barangay and pin popups, and full screen on a phone;
+  - the tourism filter;
+  - both searches;
+  - layout bugs fixed before (footer buttons, the full-width Unofficial bar, the logo).
+- **`npm run check:a11y`**: see [Quality standards](#quality-standards).
+- The build itself stops on a citation to a source key that doesn't exist.
+
+When you fix a bug, add a check that would have caught it.
 
 ## Deploy
 

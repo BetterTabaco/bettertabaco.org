@@ -14,7 +14,12 @@ export const dateLong = iso => new Date(iso + 'T00:00:00').toLocaleDateString('e
 
 // ---------- Sources ----------
 const asList = k => (k == null ? [] : Array.isArray(k) ? k : [k]);
-export const srcObjs = keys => asList(keys).map(k => (typeof k === 'string' ? D.SRC[k] : k)).filter(Boolean);
+// An unknown source key is a typo that would silently drop a citation, so it stops the build.
+export const srcObjs = keys => asList(keys).filter(Boolean).map(k => {
+  if (typeof k !== 'string') return k;
+  if (!D.SRC[k]) throw new Error(`Unknown source key "${k}" (add it to SRC in src/data.mjs)`);
+  return D.SRC[k];
+});
 const link = s => `<a href="${s.url}" rel="noopener">${esc(s.name)}</a>`;
 // A visible citation line. Every figure on the site sits under one of these or carries a note with sources.
 export const cite = (keys, lead = 'Source') => {
