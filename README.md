@@ -12,14 +12,18 @@ Part of the [BetterGov.ph](https://bettergov.ph/) volunteer movement; follows th
 
 | Path | What it holds |
 |---|---|
-| `/` | Search, emergency numbers, popular online services, city at a glance |
+| `/` | Welcome hero with Find a Service, Popular Services, Tabaco at a Glance, Map/Weather/Mayon, Latest Updates (official channels), City Leadership, Contact Information |
 | `/services/` | City services by category, with office, phone and online link |
-| `/hotlines/` | Emergency, health, utilities, national hotlines; City Hall office directory |
+| `/contact/` | Emergency, health, utilities, national hotlines; City Hall office directory |
 | `/government/` | Mayor, Vice Mayor, City Council 2025–2028, district and province; salaries by salary grade (EO 64) |
 | `/barangays/` | All 47 barangays, 2020 population, sortable and searchable |
 | `/budget/` | FY 2024 income and spending (DBM/BLGF), COA findings, what is not yet published |
-| `/city/` | Population, households, area, voters, poverty, CMCI ranking, profile |
+| `/statistics/` | Population, households, area, voters, poverty, CMCI ranking, profile |
 | `/about/` | Disclaimer, gaps to fill, sources, privacy, accessibility, funding, license |
+
+## Layout
+
+The home page and site chrome follow the format most Better LGU portals share (the BetterSolano template, also used by BetterLegazpi, BetterMarikina and BetterLasPiñas): red hotline bar, sticky header (Home · Services · Government · Barangays · Statistics · Transparency · Contact), blue “Welcome to BetterTabaco.org” hero with a Find a Service box, and a dark footer with Quick Links, Resources and Get Involved. We keep a visible “Unofficial” utility bar because the template has none.
 
 ## How it works
 

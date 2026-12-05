@@ -29,13 +29,18 @@ export const P = {
   chart: '<path d="M3 3v18h18"/><path d="M7 16v-4M11 16V8M15 16v-6M19 16V5"/>',
   pin: '<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>',
   code: '<path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/>',
+  shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+  anchor: '<circle cx="12" cy="5" r="3"/><path d="M12 22V8M5 12H2a10 10 0 0 0 20 0h-3"/>',
+  cloud: '<path d="M17.5 19H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 1 1 0 9z"/>',
+  mountain: '<path d="m8 3 4 8 5-5 5 15H2L8 3z"/>',
+  clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
 };
 export const ico = (n, cls = 'ico') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${P[n] || P.info}</svg>`;
 // Mark: Mayon's cone over the sea, in a BetterGov-blue square.
 export const MARK = '<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="8" fill="#0066eb"/><path d="M5 23 13.6 9.6c.9-1.4 1.9-1.4 2.8 0L27 23" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/><path d="M5 26.5c2 0 2-1.2 4-1.2s2 1.2 4 1.2 2-1.2 4-1.2 2 1.2 4 1.2 2-1.2 4-1.2" fill="none" stroke="#9cc3ff" stroke-width="1.8" stroke-linecap="round"/></svg>';
 
 export const NAV = [
-  ['/services/', 'Services'], ['/hotlines/', 'Hotlines'], ['/government/', 'Officials'], ['/barangays/', 'Barangays'],
-  ['/budget/', 'Budget'], ['/city/', 'City data'], ['/about/', 'About'],
+  ['/', 'Home'], ['/services/', 'Services'], ['/government/', 'Government'], ['/barangays/', 'Barangays'],
+  ['/statistics/', 'Statistics'], ['/budget/', 'Transparency'], ['/contact/', 'Contact'],
 ];
 

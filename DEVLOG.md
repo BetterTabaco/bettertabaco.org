@@ -1,5 +1,13 @@
 # DEVLOG
 
+## 2026-12-05 — Better LGU layout
+
+- **Survey (owner request: look like the other Better LGU sites):** read betterlaspinas, bettersolano, bettermarikina, bettersanfernando, betterbaguio, betterbacolod, bettercalapan and lgu.bettergov.ph/guide. The guide sets no required layout. The most common format is the BetterSolano template: Solano, Marikina and Las Piñas use it, and betterlegazpi's repo was created from it. betterlegazpi.org itself did not resolve on 5 Dec 2026. Betteririga and betternaic returned HTTP 402; betterlb and bettersanpedro render only with JavaScript.
+- **Adopted:** red hotline bar; nav Home · Services · Government · Barangays · Statistics · Transparency · Contact; hero “Welcome to BetterTabaco.org” with the template's subheadline and Browse Services / Contact Us buttons; Find a Service card with Popular tags; Popular Services cards; Tabaco at a Glance (4 tiles + View Statistics); Map, Weather and Mayon (links to OSM, PAGASA, PHIVOLCS instead of embeds, so there are still no third-party requests); Latest Updates (official channels, no reposted news); City Leadership; Contact Information; volunteer band; dark footer with Quick Links / Resources / Get Involved and “Cost to the people of Tabaco: ₱0”.
+- **Kept on purpose:** the visible “Unofficial” notice, citations and popovers, and the income chart on the home page.
+- **Routes renamed** to match the template: `/hotlines/` → `/contact/`, `/city/` → `/statistics/`. The site was not deployed yet, so no redirects are needed.
+- **Mayon advisory** now says when we last checked and points to PHIVOLCS for the current level.
+
 ## 2026-12-05 — Citations, notes and charts
 
 - **Owner rule:** always cite sources; put clarifications and extra notes in a tooltip or popover. Now built in:
