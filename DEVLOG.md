@@ -6,6 +6,7 @@
   - Contents: 911, the four CDRRMO numbers, then every other number in two columns with short labels. A one-line Mayon and evacuation tip, and a small footer with "bettertabaco.org/emergency" and the date the numbers were checked.
   - No sources or disclaimers, to save paper; the screen version still has them.
   - Red accents are borders and text, not backgrounds, so it stays readable on black-and-white printers and when browsers skip backgrounds.
+  - **Save card as image** (owner request): the same card is drawn as an SVG at build time (`cardSvg` in `src/emergency.mjs`, kept in a `<template>`). The page turns it into a 2560 px PNG on the device, so it works offline with no outside service. On phones it opens the share sheet ("Save image"); elsewhere it downloads `tabaco-emergency-numbers.png`. The button appears only once the image is ready. If you change the print card's layout, change `cardSvg` too.
   - The button is now "Print a wallet card". Print-only (`.pc` in `src/emergency.mjs`); built from `HOTLINES`, so it updates with the data.
 
 ## 2026-12-05 — Note button, Mayon icon, folk stories

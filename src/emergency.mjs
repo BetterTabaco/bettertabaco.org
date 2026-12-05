@@ -141,6 +141,46 @@ export const emergencyPage = ({ D, SRC_LIST, BUILT, JS_URL }) => {
   const find = (list, key) => list.find(h => h.name.includes(key));
   const nums = h => h ? h.phones.map(p => `<b>${esc(p)}</b>`).join('<i> · </i>') : '';
   const row = (label, h) => h ? `<div class="pc-r"><span>${label}</span><span>${h.phones.map(p => `<b>${esc(p)}</b>`).join('')}</span></div>` : '';
+  // The same card as an SVG drawing, for "Save as image" (turned into a PNG on the device).
+  // Units are tenths of a millimetre-ish: 1280 wide, like the 128 mm printed card.
+  const cardSvg = (() => {
+    const W = 1280, X0 = 50, X1 = 1230, RED = '#b00020';
+    const FONT = `system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif`;
+    const t = (x, y, txt, a = '') => `<text x="${x}" y="${y}" ${a}>${esc(txt)}</text>`;
+    const out = [];
+    out.push(t(X0, 95, 'TABACO CITY', `font-size="44" font-weight="800" fill="${RED}" letter-spacing="3"`));
+    out.push(t(X1, 93, 'Emergency numbers · keep this by the phone', 'font-size="25" fill="#333" text-anchor="end"'));
+    out.push(`<rect x="${X0}" y="112" width="${X1 - X0}" height="6" fill="${RED}"/>`);
+    out.push(`<rect x="${X0 + 2.5}" y="142.5" width="${X1 - X0 - 5}" height="105" rx="18" fill="none" stroke="${RED}" stroke-width="5"/>`);
+    out.push(t(X0 + 34, 207, 'Police · Fire · Medical', 'font-size="34" font-weight="700"'));
+    out.push(t(X1 - 34, 226, '911', `font-size="84" font-weight="800" fill="${RED}" text-anchor="end"`));
+    out.push(t(X0, 298, 'RESCUE & DISASTERS (CDRRMO)', 'font-size="26" font-weight="700" letter-spacing="1"'));
+    cdrrmo.phones.forEach((p, i) => out.push(t(i % 2 ? 640 : X0, 348 + Math.floor(i / 2) * 48, p, 'font-size="38" font-weight="800" class="n"')));
+    let y = 348 + Math.ceil(cdrrmo.phones.length / 2) * 48 - 10;
+    out.push(`<rect x="${X0}" y="${y}" width="${X1 - X0}" height="2" fill="#999"/>`);
+    const col = (x0, x1, rows) => {
+      let yy = y + 12;
+      for (const [label, phones] of rows) {
+        out.push(t(x0, yy + 40, label, 'font-size="28"'));
+        phones.forEach((p, i) => out.push(t(x1, yy + 40 + i * 38, p, 'font-size="32" font-weight="800" text-anchor="end" class="n"')));
+        yy += 58 + (phones.length - 1) * 38;
+        out.push(`<line x1="${x0}" x2="${x1}" y1="${yy - 4}" y2="${yy - 4}" stroke="#aaa" stroke-width="1.5" stroke-dasharray="2 5"/>`);
+      }
+      return yy;
+    };
+    const L1 = [['Police (PNP)', find(em, 'PNP')], ['Fire (BFP)', find(em, 'BFP')], ['Coast Guard', find(em, 'Coast Guard')], ['Public Safety', find(em, 'Public Safety')], ['Red Cross', { phones: ['143'] }]];
+    const L2 = [['Hospital (Ziga)', find(H.health, 'Ziga')], ['City Health', find(H.health, 'City Health')], ['Power (ALECO)', find(H.utilities, 'ALECO')], ['Water District', find(H.utilities, 'Water')], ['City Hall', { phones: [trunk.phone] }]];
+    const rows = l => l.filter(([, h]) => h).map(([k, h]) => [k, h.phones]);
+    y = Math.max(col(X0, 610, rows(L1)), col(670, X1, rows(L2)));
+    out.push(`<text x="${X0}" y="${y + 40}" font-size="25"><tspan font-weight="700">Mayon:</tspan> the 6-km danger zone is closed at every alert level.</text>`);
+    out.push(`<text x="${X0}" y="${y + 76}" font-size="25"><tspan font-weight="700">Evacuating?</tspan> Go where CDRRMO or your barangay tells you.</text>`);
+    y += 100;
+    out.push(`<rect x="${X0}" y="${y}" width="${X1 - X0}" height="2" fill="#999"/>`);
+    out.push(t(X0, y + 34, 'bettertabaco.org/emergency', 'font-size="22" fill="#555"'));
+    out.push(t(X1, y + 34, `Checked ${dateLong(D.CHECKED)}`, 'font-size="22" fill="#555" text-anchor="end"'));
+    const H2 = y + 62;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H2}" width="${W}" height="${H2}" font-family="${FONT}" fill="#000"><style>.n{font-variant-numeric:tabular-nums}</style><rect width="${W}" height="${H2}" fill="#fff"/><rect x="6" y="6" width="${W - 12}" height="${H2 - 12}" rx="30" fill="none" stroke="#555" stroke-width="3" stroke-dasharray="14 9"/>${out.join('')}</svg>`;
+  })();
   const printCard = `<section class="pc" aria-hidden="true">
 <div class="pc-card">
 <div class="pc-h"><b>TABACO CITY</b><span>Emergency numbers · keep this by the phone</span></div>
@@ -198,7 +238,7 @@ ${call('Philippine Red Cross', '143', 'Emergency hotline')}
 <section class="save" data-save aria-labelledby="save-h">
 <h2 id="save-h">Save this page for emergencies</h2>
 <p>Once saved, it opens even with <strong>no internet or signal</strong>. Add it to your home screen so it’s one tap away.</p>
-<div class="btns"><button type="button" data-install hidden>Add to Home screen</button><button type="button" class="alt" data-print>Print a wallet card</button></div>
+<div class="btns"><button type="button" data-install hidden>Add to Home screen</button><button type="button" class="alt" data-print>Print a wallet card</button><button type="button" class="alt" data-save-img hidden>Save card as image</button></div>
 <details><summary>How to add it to your home screen</summary>
 <ul class="plain">
 <li><strong>Android (Chrome):</strong> tap the ⋮ menu, then <em>Add to Home screen</em> or <em>Install app</em>.</li>
@@ -242,6 +282,7 @@ ${call('Philippine Red Cross', '143', 'Emergency hotline')}
 <p>Wrong number? <a href="https://github.com/juuerlrsr/BetterTabaco/issues/new">Tell us</a>.</p>
 </div></footer>
 ${printCard}
+<template id="card-svg">${cardSvg}</template>
 </body>
 </html>`;
 };
@@ -290,6 +331,33 @@ export const emergencyJs = `(() => {
   inst.addEventListener('click', async () => { if (!prompt) return; prompt.prompt(); await prompt.userChoice; prompt = null; inst.hidden = true; });
   addEventListener('appinstalled', () => { inst.hidden = true; saved.textContent = '✓ Added to your home screen and saved for offline use.'; });
   $('[data-print]').addEventListener('click', () => print());
+
+  // Save the wallet card as a PNG, made on this device from the SVG in <template id="card-svg">.
+  // Ready before the tap, so phones can open the share sheet ("Save image") right away.
+  const saveBtn = $('[data-save-img]'), tpl = document.getElementById('card-svg');
+  if (saveBtn && tpl && window.HTMLCanvasElement) {
+    let png = null;
+    const svg = tpl.innerHTML;
+    const img = new Image();
+    img.onload = () => {
+      const k = 2, c = document.createElement('canvas');
+      c.width = img.width * k; c.height = img.height * k;
+      const g = c.getContext('2d'); g.scale(k, k); g.drawImage(img, 0, 0);
+      c.toBlob(b => { if (b) { png = new File([b], 'tabaco-emergency-numbers.png', { type: 'image/png' }); saveBtn.hidden = false; } }, 'image/png');
+    };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    saveBtn.addEventListener('click', async () => {
+      if (!png) return;
+      const phone = matchMedia('(pointer: coarse)').matches;
+      if (phone && navigator.canShare && navigator.canShare({ files: [png] })) {
+        try { await navigator.share({ files: [png], title: 'Tabaco emergency numbers' }); return; } catch (e) { if (e.name === 'AbortError') return; }
+      }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(png); a.download = png.name;
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    });
+  }
 
   // Search: filters cards and sections as you type. Words are matched against each item's text
   // and keywords (English, Filipino, Bikol); every typed word must match. Works offline.
