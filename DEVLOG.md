@@ -1,5 +1,15 @@
 # DEVLOG
 
+## 2026-12-05 — Search keywords: only Tabaco (Albay) Bikol
+
+- The owner noted that some Bikol keywords weren't Tabaco Bikol. Tabaco speaks Central Bikol, Tabaco–Legazpi–Sorsogon dialect (eastern Albay; Wikipedia "Central Bikol"). Western Albay towns (Oas, Ligao, Guinobatan) speak Miraya Bikol, so their words aren't used.
+- Each Bikol keyword was checked against Wiktionary's Central Bikol entries:
+  - Kept: tabang, kalayo, linog, baha, bagyo, abo, aksidente.
+  - Corrected: hilang (sick; "helang" is a misspelling) and wara (TLS for none/absent; "mayo" is the Naga form).
+  - Added: lunod (TLS) and butod (Legazpi), both meaning drowned.
+  - Removed: kawat (in Bikol it means a play or game; it's Cebuano for steal), lunop and nalumos (no source found).
+- Filipino and English keywords are unchanged. The owner can add Tabaco words a dictionary doesn't have.
+
 ## 2026-12-05 — Search: Bikol spellings and everyday words
 
 - **Loose spelling** in the emergency page's search and the site search, applied to both the query and the text: o=u, e=i, ca/co/cu=ka/ko/ku, iya=ya, hyphens ignored. Spaced words also match joined.

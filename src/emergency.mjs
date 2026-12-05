@@ -5,25 +5,28 @@ import { esc, tel, dateLong } from './ui.mjs';
 
 export const EMG_PATH = '/emergency/';
 
-// Everyday words (English, Filipino, Bikol) people may type when searching. Matched against
+// Everyday words (English, Filipino, Central Bikol as spoken in Tabaco) people may type when searching.
+// Bikol words were checked against Wiktionary's Central Bikol entries, keeping only general or
+// Tabaco–Legazpi–Sorsogon forms (wara, not Naga "mayo"; lunod/butod for drowned; hilang, sick).
+// Not added: kawat (in Bikol it means a play or game), lunop and nalumos (no source found). Matched against
 // office names; used by the emergency page's own search and by the site search index.
 export const EMG_KW = {
   '911': 'emergency saklolo tulong tabang tabangi help police fire medical ambulance ambulansya ambulansiya disgrasya',
-  CDRRMO: 'rescue sagip saklolo tabang disaster kalamidad calamidad flood baha lunop bagyo typhoon earthquake lindol linog landslide guho pagguho evacuation lumikas likas bakwit ambulance ambulansya nalumos nalunod',
-  PNP: 'police pulis polis crime krimen holdap holdup hold-up snatcher snatch nakaw nakawan magnanakaw kawat kidnap away riot gulo patay pinatay',
+  CDRRMO: 'rescue sagip saklolo tabang disaster kalamidad calamidad flood baha bagyo typhoon earthquake lindol linog landslide guho pagguho evacuation lumikas likas bakwit ambulance ambulansya nalunod lunod butod',
+  PNP: 'police pulis polis crime krimen holdap holdup hold-up snatcher snatch nakaw nakawan magnanakaw kidnap away riot gulo patay pinatay',
   BFP: 'fire sunog nasusunog bumbero bombero kalayo',
-  'Coast Guard': 'sea dagat boat bangka barko drowning nalunod nalumos ferry port pantalan',
+  'Coast Guard': 'sea dagat boat bangka barko drowning nalunod lunod butod ferry port pantalan',
   'Public Safety': 'traffic trapiko safety accident aksidente disgrasya bangga nabangga banggaan',
   'Red Cross': 'blood dugo first aid ambulance ambulansya ambulansiya',
-  Ziga: 'hospital ospital doctor doktor sick sakit maysakit may helang helang emergency room ambulance ambulansya nanganganak manganak buntis injured nasugatan sugat',
+  Ziga: 'hospital ospital doctor doktor sick sakit maysakit hilang may hilang emergency room ambulance ambulansya nanganganak manganak buntis injured nasugatan sugat',
   'City Health': 'health kalusugan clinic sanitation bakuna vaccine kagat bite',
-  Water: 'water tubig leak mayong tubig walang tubig',
-  ALECO: 'power electricity kuryente koryente brownout blackout mayong kuryente walang kuryente',
+  Water: 'water tubig leak wara tubig walang tubig',
+  ALECO: 'power electricity kuryente koryente brownout blackout wara kuryente walang kuryente',
   'City Hall': 'city hall munisipyo munisipyo mayor office',
 };
 export const EMG_SECTIONS = {
   calls: 'call help emergency hotline tawag saklolo tulong tabang',
-  health: 'hospital health ospital kalusugan doctor doktor sakit helang',
+  health: 'hospital health ospital kalusugan doctor doktor sakit hilang',
   mayon: 'mayon volcano bulkan lava ash abo ashfall phivolcs alert level eruption pagputok bulkan danger zone lahar',
   typhoon: 'typhoon bagyo signal wind hangin pagasa storm unos',
   evac: 'evacuation center evacuate lumikas likas paglikas bakwit shelter',
