@@ -1,5 +1,23 @@
 # DEVLOG
 
+## 2026-12-05 — Map popups, icon pins, touch
+
+- **Popups:** selecting a barangay or pin (tap, click or Enter) opens a small card instead of jumping to the table. The card's **View more** button goes to the row or place card and flashes it.
+  - Barangay card: name, 2020 population and its rank of 47, "Poblacion" where it applies, and on the Hazards map whether it has land in the 6-km zone.
+  - Pin card: name, where it is, and the first sentence of its description.
+  - On wide maps the card floats beside the shape and follows it while you zoom or pan. On maps narrower than 560 px it sits under the map so it never covers it or runs off-screen.
+  - The selected shape stays highlighted.
+  - It closes with ×, Escape or a tap elsewhere, and focus moves into the card and back to the shape.
+  - Without JavaScript, barangays and pins are still plain links to the row or card.
+- **Icon pins:** the tourism pins show what each place is instead of a number: church (St. John the Baptist), heritage building (Bahay na Bato), tree (Hiraya Manawari), planet (Mayon Planetarium). The place cards use the same icons. New icons are in `src/icons.mjs`: `church`, `landmark`, `tree`, `planet`.
+- **Touch, tested with emulated touch on a 390 px phone:**
+  - Tap opens the card and View more works.
+  - A one-finger swipe over the map at full view scrolls the page.
+  - Pinch zooms, and one finger pans once zoomed.
+  - The hover tooltip is mouse-only.
+  - Neighbouring tiny barangays (e.g. Magapo beside Comon) are hard to tell apart at full view on a phone; zooming in separates them.
+- **Fix:** the map script crashed on small screens (a missing reduced-motion variable), which stopped focus moving into the popup there.
+
 ## 2026-12-05 — Map: zoom, highway, neighbouring towns, tourism pins
 
 - **Zoom and pan** on every map: + / − / reset buttons, drag, pinch, and Ctrl/⌘ + wheel. A plain mouse wheel still scrolls the page.

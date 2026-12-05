@@ -7,6 +7,7 @@
 // JavaScript the map is still complete, just not zoomable.
 import { readFileSync } from 'node:fs';
 import { esc, num } from './ui.mjs';
+import { P as ICON } from './icons.mjs';
 
 const TOPO = JSON.parse(readFileSync(new URL('./map/tabaco.topo.json', import.meta.url), 'utf8'));
 const OBJ = Object.values(TOPO.objects)[0];
@@ -72,26 +73,35 @@ const islandTop = (() => {
 
 // A label or marker fixed to a map point. `body` is drawn around (0, 0).
 const at = ([x, y], body, cls = '', extra = '') => `<g class="at ${cls}" data-x="${f(x)}" data-y="${f(y)}" transform="translate(${f(x)} ${f(y)})"${extra}><g class="u">${body}</g></g>`;
-const PIN = '<path class="pin-s" d="M0 0C-3-7-11-11-11-19a11 11 0 0 1 22 0c0 8-8 12-11 19z"/>';
+// Pin: a teardrop whose head (centre 0,-20, radius 13) holds the place's icon.
+const PIN = '<path class="pin-s" d="M0 0C-3.5-6.5-13-11-13-20a13 13 0 0 1 26 0c0 9-9.5 13.5-13 20z"/>';
+const ordinal = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+// First sentence (or ~170 characters) of a description, for the popup.
+const short = t => { const m = t.match(/^.{40,170}?(?<!\b(?:Fr|St|Sto|Sta|Sr|Dr|Mr|Mrs|Jr|Co|No|J|B))[.!?](?=\s|$)/); return m ? m[0] : t.length > 170 ? t.slice(0, 167).replace(/\s+\S*$/, '') + '…' : t; };
+// Popup content (site.js): data-pop-n is the title, data-pop-l the lines (one per newline); href is "View more".
+const popAttrs = (name, lines) => `data-pop-n="${esc(name)}" data-pop-l="${esc(lines.filter(Boolean).join('\n')).replace(/\n/g, '&#10;')}"`;
 
 /**
  * mapSvg({ id, brgys, mode, highlight, pins, title })
  *  brgys: D.BARANGAYS (name, slug, pop) for links and tooltips
  *  mode: 'barangays' (each barangay links to its row), 'hazard' (danger-zone ring, highlighted
- *        barangays, also linked) or 'places' (barangays not interactive; numbered pins link to `href`)
+ *        barangays, also linked) or 'places' (barangays not interactive; icon pins link to `href`)
+ *  Every barangay and pin opens a popup (site.js) with a View more link to `href`.
  *  highlight: barangay names to mark (hazard mode)
- *  pins: [{ name, at: [lon, lat], href }] (places mode)
+ *  pins: [{ name, at: [lon, lat], href, icon, where, text }] (places mode)
  */
 export const mapSvg = ({ id, brgys, mode = 'barangays', highlight = [], pins = [], title }) => {
   const by = new Map(brgys.map(b => [norm(b.name), b]));
   const hl = new Set(highlight.map(norm));
+  const rank = new Map([...brgys].sort((a, b) => b.pop - a.pop).map((b, i) => [b.slug, i + 1]));
   const shapes = OBJ.geometries.map(g => {
     const name = g.properties.adm4_en, b = by.get(norm(name)) || { name, slug: norm(name) };
     if (mode === 'places') return `<path d="${dOf(g)}"/>`;
     const pop = b.pop ? `population ${num(b.pop)} (2020)` : '';
     const mark = hl.has(norm(name));
     const label = `${b.name}${mark ? ', has land in the 6-km danger zone' : ''}${pop ? `, ${pop}` : ''}`;
-    return `<a href="/barangays/#${b.slug}" class="${mark ? 'hl' : ''}" data-b="${b.slug}" aria-label="${esc(label)}" data-tip="${esc(b.name)}" data-tip-v="${esc(mark ? 'Land in the 6-km danger zone' : pop ? `Population ${num(b.pop)} (2020)` : '')}"><path d="${dOf(g)}"/></a>`;
+    const lines = [b.pop && `Population ${num(b.pop)} (2020), ${ordinal(rank.get(b.slug))} largest of ${brgys.length}`, b.pob && 'Poblacion: part of the town proper', mark && 'Has land inside Mayon’s 6-km Permanent Danger Zone (only part of the barangay is inside)'];
+    return `<a href="/barangays/#${b.slug}" class="${mark ? 'hl' : ''}" data-b="${b.slug}" aria-label="${esc(label)}" aria-haspopup="dialog" ${popAttrs(b.name, lines)} data-tip="${esc(b.name)}" data-tip-v="${esc(mark ? 'Land in the 6-km danger zone' : pop ? `Population ${num(b.pop)} (2020)` : '')}"><path d="${dOf(g)}"/></a>`;
   }).join('');
   const [mx, my] = P(MAYON), r6 = 6 * KM, a = -0.4;
   const ringD = mode === 'hazard' ? `<circle class="pdz-ring" cx="${f(mx)}" cy="${f(my)}" r="${f(r6)}"/>` : '';
@@ -99,7 +109,8 @@ export const mapSvg = ({ id, brgys, mode = 'barangays', highlight = [], pins = [
     ? at([mx, my], '<path class="cone" d="M-11 8L0-11L11 8Z"/><text x="16" y="5" class="pdz-t">Mayon summit</text>', 'pdz', ' aria-hidden="true"') +
       at([mx + r6 * Math.cos(a), my + r6 * Math.sin(a)], '<text x="8" y="0" class="pdz-t">6-km danger zone</text>', 'pdz', ' aria-hidden="true"')
     : '';
-  const pinsAt = pins.map((p, i) => [p, i]).reverse().map(([p, i]) => at(P(p.at), `<a href="${p.href}" aria-label="${esc(`${i + 1}: ${p.name}`)}" data-tip="${esc(p.name)}" data-tip-v="See the description below">${PIN}<text x="0" y="-14.5" text-anchor="middle">${i + 1}</text></a>`, 'pin')).join('');
+  // Drawn last-first so the first pin sits on top where two overlap.
+  const pinsAt = pins.map(p => at(P(p.at), `<a href="${p.href}" aria-label="${esc(p.name)}" aria-haspopup="dialog" ${popAttrs(p.name, [p.where, p.text && short(p.text)])} data-tip="${esc(p.name)}" data-tip-v="${esc(p.where || '')}">${PIN}<g class="pin-i" transform="translate(-8 -28) scale(.667)">${ICON[p.icon] || ICON.pin}</g></a>`, 'pin')).reverse().join('');
   const towns = TOWNS.map(t => at(P(t.at), `<text text-anchor="middle" y="5">${esc(t.name)}</text>`, t.room_km < 1.5 ? 'town minor' : 'town', ' aria-hidden="true"')).join('');
   const shields = SHIELDS.map(([ref, pt]) => at(P(pt), `<rect x="-21" y="-10" width="42" height="20" rx="4"/><text text-anchor="middle" y="5">${ref}</text>`, 'shield', ' aria-hidden="true"')).join('');
   const bar = 5 * KM;
@@ -108,6 +119,7 @@ export const mapSvg = ({ id, brgys, mode = 'barangays', highlight = [], pins = [
 <a class="skip-map" href="#${id}-after">Skip the map</a>
 <div class="map-box">
 <div class="map-tools" role="group" aria-label="Map zoom" hidden><button type="button" data-zoom="in" aria-label="Zoom in">+</button><button type="button" data-zoom="out" aria-label="Zoom out" disabled>−</button><button type="button" data-zoom="reset" aria-label="Reset the map" disabled><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg></button><span class="sr" aria-live="polite"></span></div>
+<div class="map-pop" role="dialog" aria-labelledby="${id}-pn" tabindex="-1" hidden><button type="button" class="map-pop-x" aria-label="Close">×</button><p class="map-pop-n" id="${id}-pn"></p><ul class="map-pop-l"></ul><a class="map-pop-more" href="#">View more</a></div>
 <svg viewBox="0 0 ${W} ${H}" role="group" aria-labelledby="${id}-t">
 <g class="zoom">
 <path class="land" d="${LAND}" aria-hidden="true"/>
@@ -127,7 +139,7 @@ ${towns}${shields}${at(islandTop, '<text text-anchor="middle" y="16" class="isl"
 <ul class="map-legend">
 <li><i class="k-brgy"></i>${mode === 'places' ? 'Tabaco City' : 'Tabaco’s barangays'}</li>
 ${mode === 'hazard' ? '<li><i class="k-hl"></i>Barangays with land in the danger zone</li><li><i class="k-pdz"></i>6 km from Mayon’s summit</li>' : ''}
-${mode === 'places' ? '<li><i class="k-pin"></i>Place to visit (numbered in the note below)</li>' : ''}
+${mode === 'places' ? '<li><i class="k-pin"></i>Place to visit (select a pin for details)</li>' : ''}
 <li><i class="k-land"></i>Neighbouring towns, not part of Tabaco: ${esc(TOWNS.map(t => t.name).sort().join(', '))}</li>
 <li><i class="k-road"></i>National road${SHIELDS.length ? ` (${SHIELDS.map(s => s[0]).join(', ')})` : ''}</li>
 <li><i class="k-sea"></i>Sea</li>

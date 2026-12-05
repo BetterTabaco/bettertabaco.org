@@ -441,8 +441,8 @@ const tourism = () => {
 
 <section aria-labelledby="places" style="margin:32px 0 48px"><h2 id="places">Places to see</h2>
 <p class="prose">The ten places the city lists on its tourism pages. Hours and entrance fees aren’t published, so ask the <a href="#office">tourism office</a> before you go.</p>
-${(() => { const pinned = T.places.filter(p => p.at); const un = T.places.filter(p => !p.at); return `<div style="margin:20px 0 28px">${mapSvg({ id: 'tmap', brgys: D.BARANGAYS, mode: 'places', pins: pinned.map(p => ({ name: p.name, at: p.at, href: `#${slugOf(p.name)}` })), title: 'Where the places are' })}
-<p class="src">Pins mark only the ${pinned.length} places whose location we could confirm on OpenStreetMap: ${pinned.map((p, i) => `${i + 1}. <a href="#${slugOf(p.name)}">${esc(p.name)}</a>`).join(', ')}. Not pinned yet: ${un.map(p => esc(p.name)).join(', ')}.</p>${cite(['osm', 'brgyMap'])}</div>`; })()}
+${(() => { const pinned = T.places.filter(p => p.at); const un = T.places.filter(p => !p.at); return `<div style="margin:20px 0 28px">${mapSvg({ id: 'tmap', brgys: D.BARANGAYS, mode: 'places', pins: pinned.map(p => ({ name: p.name, at: p.at, icon: p.icon, where: p.where, text: p.text, href: `#${slugOf(p.name)}` })), title: 'Where the places are' })}
+<p class="src">Pins mark only the ${pinned.length} places whose location we could confirm on OpenStreetMap: ${pinned.map(p => `<a href="#${slugOf(p.name)}">${esc(p.name)}</a>`).join(', ')}. Not pinned yet: ${un.map(p => esc(p.name)).join(', ')}.</p>${cite(['osm', 'brgyMap'])}</div>`; })()}
 <ul class="places" data-stagger>${T.places.map(p => `<li id="${slugOf(p.name)}"><span class="ico-box">${ico(p.icon)}</span><div><h3>${esc(p.name)}${p.info ? note(p.name, p.info, p.src) : ''}</h3><p class="where">${ico('pin')}<span>${esc(p.where)}</span></p><p>${esc(p.text)}</p>${p.pdz ? `<p class="pdz">${ico('alert')}<span>Buang is one of the barangays with land inside Mayon’s 6-km Permanent Danger Zone. Check the <a href="/hazards/#mayon">alert level</a> before going.</span></p>` : ''}${cite(p.pdz ? [...p.src, 'phivolcsPdz'] : p.src)}</div></li>`).join('')}</ul>
 </section>
 

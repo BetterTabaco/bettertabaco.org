@@ -183,6 +183,7 @@
     };
     const hide = () => { tip.hidden = true; };
     document.addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse') return hide();
       const el = e.target.closest('[data-tip]');
       if (!el || e.target.closest('.q,.pop,button') || (e.target.closest('a') && !e.target.closest('.map'))) return hide();
       show(el, e.clientX, e.clientY);
@@ -225,12 +226,13 @@
 // Map zoom and pan (src/map.mjs). Buttons, drag, pinch, Ctrl/⌘ + wheel. The view never leaves the
 // map's own area, zoom is 1×–8×, and the scale bar is redrawn for the current zoom.
 (() => {
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   for (const fig of document.querySelectorAll('[data-map]')) {
     const svg = fig.querySelector('svg[role=group]'), z = svg.querySelector('.zoom'), tools = fig.querySelector('.map-tools');
     const fixed = [...svg.querySelectorAll('.at')], sb = svg.querySelector('.sb'), sbPath = sb.querySelector('path'), sbText = sb.querySelector('text');
     const W = +fig.dataset.w, H = +fig.dataset.h, KM = +fig.dataset.km, MAX = 8;
     const btn = k => tools.querySelector(`[data-zoom="${k}"]`), status = tools.querySelector('[aria-live]');
-    let s = 1, tx = 0, ty = 0, u = 1;
+    let s = 1, tx = 0, ty = 0, u = 1, place = null;
     tools.hidden = false; fig.querySelector('.map-hint').hidden = false;
 
     const clamp = () => { s = Math.min(MAX, Math.max(1, s)); tx = Math.min(0, Math.max(W - W * s, tx)); ty = Math.min(0, Math.max(H - H * s, ty)); };
@@ -248,6 +250,7 @@
       scaleBar();
       btn('in').disabled = s >= MAX; btn('out').disabled = s <= 1; btn('reset').disabled = s <= 1;
       fig.classList.toggle('zoomed', s > 1);
+      if (place) place();
       if (announce) status.textContent = s <= 1 ? 'Whole map shown' : `Zoomed to ${Math.round(s * 10) / 10} times`;
     };
     const size = () => { const w = svg.getBoundingClientRect().width; if (!w) return; u = Math.max(1, W / w); fig.style.setProperty('--u', u.toFixed(3)); fig.classList.toggle('small', w < 560); apply(); };
@@ -305,6 +308,61 @@
       if (r.left >= v.left && r.right <= v.right && r.top >= v.top && r.bottom <= v.bottom) return;
       const [px, py] = toMap((r.left + r.right) / 2, (r.top + r.bottom) / 2);
       tx += W / 2 - px; ty += H / 2 - py; apply();
+    });
+    // Popup: selecting a barangay or pin shows its details and a "View more" link instead of
+    // jumping straight to the row. Floats by the shape on wide maps; sits under the map on small ones.
+    const pop = fig.querySelector('.map-pop'), popN = pop.querySelector('.map-pop-n'), popL = pop.querySelector('.map-pop-l'), more = pop.querySelector('.map-pop-more'), box = fig.querySelector('.map-box');
+    let cur = null, at = null;
+    const close = (back) => {
+      if (!cur) return;
+      pop.hidden = true; cur.classList.remove('sel'); place = null;
+      if (back) cur.focus({ preventScroll: true });
+      cur = null;
+    };
+    const position = () => {
+      if (!cur || fig.classList.contains('small')) { pop.style.left = pop.style.top = ''; return; }
+      const b = box.getBoundingClientRect(), r = (cur.querySelector('.pin-s') || cur).getBoundingClientRect(), v = svg.getBoundingClientRect();
+      // Anchor: where it was tapped (kept relative to the shape), else the shape's centre.
+      const x = at ? r.left + at[0] * r.width : r.left + r.width / 2, y = at ? r.top + at[1] * r.height : r.top + r.height / 2;
+      if (x < v.left || x > v.right || y < v.top || y > v.bottom) return close();
+      const w = pop.offsetWidth, h = pop.offsetHeight;
+      let left = x - b.left + 14, top = y - b.top - h / 2;
+      if (left + w > b.width - 8) left = x - b.left - w - 14;
+      pop.style.left = Math.max(8, Math.min(b.width - w - 8, left)) + 'px';
+      pop.style.top = Math.max(8, Math.min(b.height - h - 8, top)) + 'px';
+    };
+    const open = (el, cx, cy) => {
+      if (cur) cur.classList.remove('sel');
+      cur = el; el.classList.add('sel');
+      popN.textContent = el.dataset.popN;
+      popL.replaceChildren(...(el.dataset.popL || '').split('\n').filter(Boolean).map(t => { const li = document.createElement('li'); li.textContent = t; return li; }));
+      more.href = el.getAttribute('href');
+      more.setAttribute('aria-label', `View more about ${el.dataset.popN}`);
+      const r = (el.querySelector('.pin-s') || el).getBoundingClientRect();
+      at = cx && r.width ? [(cx - r.left) / r.width, (cy - r.top) / r.height] : null;
+      pop.hidden = false; place = position; position();
+      if (fig.classList.contains('small')) pop.scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' });
+      setTimeout(() => pop.focus({ preventScroll: true }), 0); // after the browser's own focus on tap
+      const t = document.getElementById('viz-tip'); if (t) t.hidden = true;
+    };
+    svg.addEventListener('click', e => {
+      const el = e.target.closest('[data-pop-n]');
+      if (!el || e.defaultPrevented) return;
+      e.preventDefault();
+      open(el, e.detail ? e.clientX : 0, e.detail ? e.clientY : 0); // e.detail is 0 for keyboard Enter
+    });
+    // Don't let a press focus the shape: focus goes to the popup instead (and returns to the shape on close).
+    svg.addEventListener('mousedown', e => { if (e.target.closest('[data-pop-n]')) e.preventDefault(); });
+    pop.querySelector('.map-pop-x').addEventListener('click', () => close(true));
+    pop.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); close(true); } });
+    svg.addEventListener('keydown', e => { if (e.key === 'Escape' && cur) close(true); });
+    document.addEventListener('pointerdown', e => { if (cur && !pop.contains(e.target) && !svg.contains(e.target) && !tools.contains(e.target)) close(); });
+    svg.addEventListener('pointerdown', e => { if (cur && !e.target.closest('[data-pop-n]')) svg.dataset.bg = '1'; else delete svg.dataset.bg; });
+    svg.addEventListener('click', e => { if (svg.dataset.bg && !moved && !e.target.closest('[data-pop-n]')) close(); });
+    // "View more" on the same page: scroll to the row/card and flash it.
+    more.addEventListener('click', () => {
+      const id = more.getAttribute('href').split('#')[1], t = id && document.getElementById(id);
+      if (t && more.pathname === location.pathname) { t.classList.remove('flash'); void t.offsetWidth; t.classList.add('flash'); setTimeout(() => close(), 0); }
     });
     size();
   }
