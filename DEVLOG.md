@@ -1,5 +1,12 @@
 # DEVLOG
 
+## 2026-12-05 — Emergency page: save reminder moved
+
+- The "Save this page" box sat between "Call for help" and the hospitals, about two phone screens down, and split the numbers. Now:
+  - **Top:** a small tip under the title: "Save this page: it works without signal. How to save it", with a one-tap **Add to Home screen** button where the browser offers it. Hidden while searching, after installing, when opened from the home screen, or once closed with × (remembered in this browser, `emg-tip`). Hidden without JavaScript, since offline saving needs it.
+  - **Bottom:** the full box after all the numbers: Add to Home screen, **Share with family** (new, where the phone can share), print or save the wallet card, the phone steps shown openly (no longer folded away), and a note that a saved copy only updates when opened online.
+- `check:ui` has a new check for this (tip size, numbers on the first screen, box last, search, ×).
+
 ## 2026-12-05 — Readable source, minified output, source code map
 
 - **Prettier** (pinned 3.10.2) formats all code; `npm run format`, and CI fails on unformatted code. Formatting changed no output: the built pages were identical.

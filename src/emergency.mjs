@@ -76,6 +76,13 @@ p{margin:0 0 12px}
 .save{margin:16px 0;padding:16px;border:2px solid var(--blue);border-radius:12px;background:var(--card)}
 .save h2{border:0;margin:0 0 6px;font-size:20px}
 .save .saved{color:var(--ok);font-weight:700}
+.save h3{font-size:18px;margin:16px 0 4px}
+.save .note{margin-top:12px}
+.tip{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 8px;margin:12px 0;padding:6px 4px 6px 14px;border-left:4px solid var(--blue);border-radius:8px;background:var(--card);font-size:16px;line-height:1.4}
+.tip p{margin:0}
+.tip [data-install]{grid-column:1/-1;grid-row:2;justify-self:start;min-height:44px;font-size:16px;padding:0 14px;margin-bottom:6px}
+.tip .x{grid-column:2;grid-row:1;width:44px;min-height:44px;padding:0;justify-content:center;border-color:transparent;background:transparent;color:var(--fg);font-size:26px;line-height:1}
+@media(min-width:560px){.tip{grid-template-columns:1fr auto auto}.tip [data-install]{grid-column:2;grid-row:1;margin:0}.tip .x{grid-column:3}}
 .btns{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 4px}
 button,.btn{font:inherit;font-weight:700;min-height:52px;padding:0 18px;border-radius:10px;border:2px solid var(--blue);background:var(--blue);color:var(--bg);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
 button.alt{background:transparent;color:var(--blue)}
@@ -322,6 +329,12 @@ export const emergencyPage = ({ D, SRC_LIST, BUILT, JS_URL }) => {
 <h1>Tabaco City emergency numbers</h1>
 <p>Tap a number to call. Unofficial: from public records, checked ${dateLong(D.CHECKED)}.</p>
 
+<div class="tip" data-tip hidden>
+<p><strong>Save this page:</strong> it works without signal. <a href="#save">How to save it</a></p>
+<button type="button" data-install hidden>Add to Home screen</button>
+<button type="button" class="x" data-tip-close aria-label="Hide this tip">×</button>
+</div>
+
 <div class="find" data-find hidden>
 <label for="eq">Search numbers and topics</label>
 <input id="eq" type="search" autocomplete="off" enterkeyhint="search" placeholder="e.g. sunog, baha, linog, holdap, ospital">
@@ -336,18 +349,6 @@ ${multi('CDRRMO Tabaco — Rescue & Disaster', cdrrmo.phones, 'If one number is 
 ${group(em.filter(h => h !== cdrrmo && h.phones[0] !== '911'))}
 ${call('Philippine Red Cross', '143', 'Emergency hotline')}
 </ul>
-</section>
-
-<section class="save" data-save aria-labelledby="save-h">
-<h2 id="save-h">Save this page for emergencies</h2>
-<p>Once saved, it opens even with <strong>no internet or signal</strong>. Add it to your home screen so it’s one tap away.</p>
-<div class="btns"><button type="button" data-install hidden>Add to Home screen</button><button type="button" class="alt" data-print>Print a wallet card</button><button type="button" class="alt" data-save-img hidden>Save card as image</button></div>
-<details><summary>How to add it to your home screen</summary>
-<ul class="plain">
-<li><strong>Android (Chrome):</strong> tap the ⋮ menu, then <em>Add to Home screen</em> or <em>Install app</em>.</li>
-<li><strong>iPhone (Safari):</strong> tap the Share button, then <em>Add to Home Screen</em>.</li>
-<li><strong>Any phone:</strong> bookmark this page. Opening it once with internet saves it on your device.</li>
-</ul></details>
 </section>
 
 <section data-sec="health" data-k="${EMG_SECTIONS.health}" aria-labelledby="health">
@@ -377,6 +378,19 @@ ${call('Philippine Red Cross', '143', 'Emergency hotline')}
 <section data-sec="utilities" data-k="${EMG_SECTIONS.utilities}" aria-labelledby="utilities">
 <h2 id="utilities">Power, water &amp; City Hall</h2>
 <ul class="calls">${group(H.utilities)}${call('City Hall trunk line', trunk.phone, 'Mon–Fri, 8 AM–5 PM')}</ul>
+</section>
+
+<section class="save" id="save" data-save aria-labelledby="save-h">
+<h2 id="save-h">Save this page for emergencies</h2>
+<p>Do this now, while you have signal. Once it’s saved, this page opens with <strong>no internet or signal</strong>, and putting it on your home screen makes it one tap away.</p>
+<div class="btns"><button type="button" data-install hidden>Add to Home screen</button><button type="button" class="alt" data-share hidden>Share with family</button><button type="button" class="alt" data-print>Print a wallet card</button><button type="button" class="alt" data-save-img hidden>Save card as image</button></div>
+<h3>Add it to your home screen</h3>
+<ul class="plain">
+<li><strong>Android (Chrome):</strong> tap the ⋮ menu, then <em>Add to Home screen</em> or <em>Install app</em>.</li>
+<li><strong>iPhone (Safari):</strong> tap the Share button, then <em>Add to Home Screen</em>.</li>
+<li><strong>Any phone:</strong> bookmark this page. Opening it once with internet saves it on your device.</li>
+</ul>
+<p class="note">A saved page shows the numbers from the day you saved it. Open it with internet now and then to get updates.</p>
 </section>
 </main>
 <footer><div class="wrap">
@@ -419,7 +433,7 @@ self.addEventListener('fetch', e => {
 export const emergencyJs = `(() => {
   // fallback: the service worker served this page in place of one that isn't cached
   const $ = s => document.querySelector(s);
-  const net = $('[data-net]'), saved = $('[data-saved]'), inst = $('[data-install]');
+  const net = $('[data-net]'), saved = $('[data-saved]'), inst = [...document.querySelectorAll('[data-install]')];
   const fallback = location.pathname !== '${EMG_PATH}';
   const showNet = () => {
     const on = navigator.onLine;
@@ -432,10 +446,28 @@ export const emergencyJs = `(() => {
     navigator.serviceWorker.register('/sw.js').then(() => navigator.serviceWorker.ready).then(markSaved)
       .catch(() => { saved.textContent = 'Couldn’t save for offline use in this browser. Bookmark or print it instead.'; });
   } else saved.textContent = 'This browser can’t save pages for offline use. Print or bookmark it instead.';
+  // The tip at the top: shown unless the page was opened from the home screen or the tip was
+  // closed. Hidden without JavaScript, since saving for offline use needs it.
+  const tip = $('[data-tip]');
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  let closed = false;
+  try { closed = localStorage.getItem('emg-tip') === '0'; } catch (e) {}
+  const showTip = on => { if (tip) tip.hidden = !on || standalone || closed; };
+  showTip(true);
+  $('[data-tip-close]').addEventListener('click', () => {
+    closed = true; showTip(false);
+    try { localStorage.setItem('emg-tip', '0'); } catch (e) {}
+  });
   let prompt = null;
-  addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompt = e; inst.hidden = false; });
-  inst.addEventListener('click', async () => { if (!prompt) return; prompt.prompt(); await prompt.userChoice; prompt = null; inst.hidden = true; });
-  addEventListener('appinstalled', () => { inst.hidden = true; saved.textContent = '✓ Added to your home screen and saved for offline use.'; });
+  const showInst = on => inst.forEach(b => (b.hidden = !on));
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompt = e; showInst(true); });
+  inst.forEach(b => b.addEventListener('click', async () => { if (!prompt) return; prompt.prompt(); await prompt.userChoice; prompt = null; showInst(false); }));
+  addEventListener('appinstalled', () => { showInst(false); closed = true; showTip(false); saved.textContent = '✓ Added to your home screen and saved for offline use.'; });
+  const share = $('[data-share]');
+  if (navigator.share) {
+    share.hidden = false;
+    share.addEventListener('click', () => navigator.share({ title: 'Tabaco City emergency numbers', text: 'Save this: it works without signal.', url: location.origin + '${EMG_PATH}' }).catch(() => {}));
+  }
   $('[data-print]').addEventListener('click', () => print());
 
   // Save the wallet card as a PNG, made on this device from the SVG in <template id="card-svg">.
@@ -497,6 +529,7 @@ export const emergencyJs = `(() => {
       if (words.length) n += shown;
     }
     if (save) save.hidden = words.length > 0;
+    showTip(!words.length);
     out.innerHTML = !words.length ? '' : n ? n + ' result' + (n > 1 ? 's' : '') : 'No match. 911 is always shown above.';
   });
 })();

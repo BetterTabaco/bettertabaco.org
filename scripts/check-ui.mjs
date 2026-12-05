@@ -193,6 +193,38 @@ await check(
   },
 );
 
+await check(
+  'emergency page: small save tip at the top, full save box after the numbers',
+  async () => {
+    await b.goto('/emergency/', { width: 390, height: 844, phone: true });
+    await b.ev(`localStorage.removeItem('emg-tip')`);
+    await b.goto('/emergency/', { width: 390, height: 844, phone: true });
+    const tip = () => b.ev(`!document.querySelector('[data-tip]').hidden`);
+    expect(await tip(), 'the save tip should show at the top');
+    const h = await b.ev(`document.querySelector('[data-tip]').getBoundingClientRect().height`);
+    expect(h <= 120, `the save tip is ${Math.round(h)}px tall; keep it small`);
+    expect(
+      (await b.ev(`document.querySelector('.calls').getBoundingClientRect().top`)) < 844,
+      'the call numbers should start on the first screen',
+    );
+    expect(
+      await b.ev(`(s => s.parentElement.lastElementChild === s)(document.querySelector('#save'))`),
+      'the save box should come after all the numbers',
+    );
+    await b.type('#eq', 'baha');
+    expect(!(await tip()), 'searching should hide the tip');
+    await b.ev(
+      `(q => { q.value = ''; q.dispatchEvent(new Event('input')) })(document.querySelector('#eq'))`,
+    );
+    expect(await tip(), 'clearing the search should bring the tip back');
+    await b.tap(await b.centre('[data-tip-close]'));
+    expect(!(await tip()), 'tapping × should hide the tip');
+    await b.goto('/emergency/', { width: 390, height: 844, phone: true });
+    expect(!(await tip()), 'a closed tip should stay closed');
+    await b.ev(`localStorage.removeItem('emg-tip')`);
+  },
+);
+
 await check('site search: Bikol spellings reach the emergency numbers', async () => {
   await b.goto('/');
   for (const [q, want] of [
