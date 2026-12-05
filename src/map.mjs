@@ -65,6 +65,25 @@ export const MAP_NAMES = OBJ.geometries.map(g => g.properties.adm4_en);
 // Mayon's summit (Wikipedia, "Mayon"), for the 6-km Permanent Danger Zone ring.
 const MAYON = [123.685, 13.25666667];
 const ISLAND = ['Agnas', 'Hacienda', 'Rawis', 'Sagurong', 'Visita'];
+// Middle of one or more barangays, for approximate pins: for one barangay, the point of its largest
+// ring farthest from the edge; for several (San Miguel Island), the middle of their combined extent.
+const areaPoint = names => {
+  const gs = OBJ.geometries.filter(g => names.includes(g.properties.adm4_en));
+  const rings = gs.flatMap(g => polys(g).map(p => ring(p[0]).map(P)));
+  if (!rings.length) throw new Error(`No barangay named ${names.join(', ')}`);
+  const xs = rings.flat().map(p => p[0]), ys = rings.flat().map(p => p[1]);
+  if (names.length > 1) return [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2];
+  const big = rings.sort((a, b) => b.length - a.length)[0];
+  const inR = ([x, y]) => inRing([x, y], big), seg = ([px, py], [ax, ay], [bx, by]) => { const dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(px - ax - t * dx, py - ay - t * dy); };
+  let best = null, bd = -1;
+  for (let i = 1; i < 40; i++) for (let j = 1; j < 40; j++) {
+    const q = [Math.min(...xs) + (Math.max(...xs) - Math.min(...xs)) * i / 40, Math.min(...ys) + (Math.max(...ys) - Math.min(...ys)) * j / 40];
+    if (!inR(q)) continue;
+    let d = Infinity; for (let k = 0, m = big.length - 1; k < big.length; m = k++) d = Math.min(d, seg(q, big[m], big[k]));
+    if (d > bd) { bd = d; best = q; }
+  }
+  return [best[0], best[1] + 10]; // the pin's tip sits a little below the middle, so the head is centred
+};
 const islandTop = (() => {
   const pts = OBJ.geometries.filter(g => ISLAND.includes(g.properties.adm4_en)).flatMap(g => polys(g).flatMap(p => ring(p[0]))).map(P);
   const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
@@ -110,7 +129,12 @@ export const mapSvg = ({ id, brgys, mode = 'barangays', highlight = [], pins = [
       at([mx + r6 * Math.cos(a), my + r6 * Math.sin(a)], '<text x="8" y="0" class="pdz-t">6-km danger zone</text>', 'pdz', ' aria-hidden="true"')
     : '';
   // Drawn last-first so the first pin sits on top where two overlap.
-  const pinsAt = pins.map(p => at(P(p.at), `<a href="${p.href}" aria-label="${esc(p.name)}" aria-haspopup="dialog" ${popAttrs(p.name, [p.where, p.text && short(p.text)])} data-tip="${esc(p.name)}" data-tip-v="${esc(p.where || '')}">${PIN}<g class="pin-i" transform="translate(-8 -28) scale(.667)">${ICON[p.icon] || ICON.pin}</g></a>`, 'pin')).reverse().join('');
+  // Exact pins (`at`) are solid; approximate ones (`area`: barangays) are hollow, in the middle of the area.
+  const pinsAt = pins.filter(p => p.at || p.area).map(p => {
+    const approx = !p.at, xy = approx ? areaPoint(p.area) : P(p.at);
+    const where = approx ? `Approximate location: somewhere in ${p.area.length > 1 ? 'San Miguel Island' : `Barangay ${p.area[0]}`}` : p.where;
+    return at(xy, `<a href="${p.href}" aria-label="${esc(p.name + (approx ? ' (approximate location)' : ''))}" aria-haspopup="dialog" ${popAttrs(p.name, [where, approx && p.where !== p.area[0] ? p.where : '', p.text && short(p.text)])} data-tip="${esc(p.name)}" data-tip-v="${esc(approx ? 'Approximate location' : p.where || '')}">${PIN}<g class="pin-i" transform="translate(-8 -28) scale(.667)">${ICON[p.icon] || ICON.pin}</g></a>`, approx ? 'pin approx' : 'pin', p.cat ? ` data-cat="${p.cat}"` : '');
+  }).reverse().join('');
   const towns = TOWNS.map(t => at(P(t.at), `<text text-anchor="middle" y="5">${esc(t.name)}</text>`, t.room_km < 1.5 ? 'town minor' : 'town', ' aria-hidden="true"')).join('');
   const shields = SHIELDS.map(([ref, pt]) => at(P(pt), `<rect x="-21" y="-10" width="42" height="20" rx="4"/><text text-anchor="middle" y="5">${ref}</text>`, 'shield', ' aria-hidden="true"')).join('');
   const bar = 5 * KM;
@@ -139,7 +163,7 @@ ${towns}${shields}${at(islandTop, '<text text-anchor="middle" y="16" class="isl"
 <ul class="map-legend">
 <li><i class="k-brgy"></i>${mode === 'places' ? 'Tabaco City' : 'Tabaco’s barangays'}</li>
 ${mode === 'hazard' ? '<li><i class="k-hl"></i>Barangays with land in the danger zone</li><li><i class="k-pdz"></i>6 km from Mayon’s summit</li>' : ''}
-${mode === 'places' ? '<li><i class="k-pin"></i>Place to visit (select a pin for details)</li>' : ''}
+${mode === 'places' ? '<li><i class="k-pin"></i>Place to visit, exact location</li><li><i class="k-pin k-approx"></i>Approximate: somewhere in that barangay</li>' : ''}
 <li><i class="k-land"></i>Neighbouring towns, not part of Tabaco: ${esc(TOWNS.map(t => t.name).sort().join(', '))}</li>
 <li><i class="k-road"></i>National road${SHIELDS.length ? ` (${SHIELDS.map(s => s[0]).join(', ')})` : ''}</li>
 <li><i class="k-sea"></i>Sea</li>

@@ -425,3 +425,23 @@
     size();
   }
 })();
+
+// Tourism filter: one type at a time (or All). Hides the matching cards and map pins together.
+(() => {
+  for (const bar of document.querySelectorAll('[data-cat-filter]')) {
+    bar.hidden = false;
+    const out = bar.querySelector('output'), sec = bar.closest('section') || document;
+    bar.addEventListener('click', e => {
+      const b = e.target.closest('button[data-cat]'); if (!b) return;
+      const c = b.dataset.cat;
+      for (const x of bar.querySelectorAll('button')) x.setAttribute('aria-pressed', String(x === b));
+      let n = 0;
+      for (const el of sec.querySelectorAll('.places li[data-cat], .map .pin[data-cat]')) {
+        const off = !!c && el.dataset.cat !== c; el.classList.toggle('off', off);
+        if (!off && el.matches('li')) n++;
+        if (off) { const a = el.querySelector('a.sel'); if (a) a.closest('[data-map]').querySelector('.map-pop-x').click(); }
+      }
+      out.textContent = `${n} place${n === 1 ? '' : 's'} shown${c ? `: ${b.firstChild.textContent.trim()}` : ''}`;
+    });
+  }
+})();

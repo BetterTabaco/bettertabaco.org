@@ -1,5 +1,15 @@
 # DEVLOG
 
+## 2026-12-05 — Tourism: every place on the map (approximate pins), type filter
+
+- **Approximate pins:** places without an exact location but with a known barangay get a hollow, dashed pin in the middle of that barangay (or of San Miguel Island). The popup and screen-reader label say "Approximate location: somewhere in Barangay X".
+  - Oras Falls (Oras), Sagurong Marine Sanctuary (Sagurong), Beauyon (Buang), Tabak making (Cobo), San Miguel Island.
+  - Exact pins stay solid, from OpenStreetMap.
+  - Set with `area` in `TOURISM`; replace it with `at` once a source gives the spot.
+- **Still off the map:** Punta Beach. "Punta" isn't a barangay and no source says where it is. The caption says so.
+- **Filter:** All, Heritage & culture, Nature & views, Sea & islands (`cat` in `TOURISM`, `TOURISM_CATS`). It hides cards and map pins together, shows counts, and announces "N places shown".
+  - The buttons appear only with JavaScript, and an open popup closes if its pin is filtered out.
+
 ## 2026-12-05 — Full-screen map; boulevard research (open question)
 
 - **Full screen:** a button beside + / − on every map, and on small maps (under 560 px) the first tap opens full screen instead of selecting. That's where shapes are big enough to pick.

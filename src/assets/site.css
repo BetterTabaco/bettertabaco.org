@@ -588,6 +588,17 @@ a.svc-card:hover{border-color:var(--color-primary-500);box-shadow:var(--shadow);
 .map .brgys a.sel path,.map .brgys a.sel:hover path{fill:var(--color-primary-200);stroke:var(--color-primary-600);stroke-width:2.5}
 .map .pin a.sel .pin-s{fill:var(--color-primary-600)}
 /* Popup for a selected barangay or pin: floats by the tap on wide maps, sits under the map on small ones. */
+.map .pin.approx .pin-s{fill:light-dark(#fff,#1c2738);stroke:#c8102e;stroke-width:2.5;stroke-dasharray:4 3}
+.map .pin.approx .pin-i path,.map .pin.approx .pin-i circle{stroke:#c8102e}
+.map .pin.approx a.sel .pin-s,.map .pin.approx a:hover .pin-s{fill:light-dark(#ffe5e9,#3a1820)}
+.map .pin.off{display:none}
+.map-legend .k-pin.k-approx{background:none;border:2px dashed #c8102e}
+.cat-filter{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
+.cat-filter button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:1px solid var(--rule);border-radius:999px;background:var(--surface);color:var(--ink);font:600 .9rem var(--font-sans);cursor:pointer}
+.cat-filter button span{min-width:1.4em;padding:1px 6px;border-radius:999px;background:var(--page-2);color:var(--ink-2);font-size:.8rem;text-align:center}
+.cat-filter button[aria-pressed=true]{background:light-dark(#0b57d0,#9cc3ff);border-color:light-dark(#0b57d0,#9cc3ff);color:light-dark(#fff,#0c1b33)}
+.cat-filter button[aria-pressed=true] span{background:none;color:inherit;box-shadow:inset 0 0 0 1px currentColor}
+.places li.off{display:none}
 .map-pop{position:absolute;z-index:4;width:min(300px,calc(100% - 16px));box-sizing:border-box;padding:14px 16px 16px;border:1px solid var(--rule);border-radius:12px;background:var(--surface);color:var(--ink);box-shadow:0 8px 28px rgb(0 0 0/.18)}
 .map-pop:focus{outline:none}
 .map-pop:focus-visible{outline:2px solid var(--color-primary-500);outline-offset:2px}
