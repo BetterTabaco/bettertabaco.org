@@ -19,6 +19,11 @@ Part of the [BetterGov.ph](https://bettergov.ph/) volunteer movement; follows th
 | `/barangays/` | All 47 barangays, 2020 population, sortable and searchable |
 | `/budget/` | FY 2024 income and spending (DBM/BLGF), COA findings, what is not yet published |
 | `/statistics/` | Population, households, area, voters, poverty, CMCI ranking, profile |
+| `/hazards/` | Mayon alert levels (PHIVOLCS), typhoon wind signals (PAGASA), evacuation centers, live-update links |
+| `/procurement/` | Searchable table of every Bids & Awards post (748), approved budgets from titles, most frequent awardees |
+| `/legislative/` | Sangguniang Panlungsod, executive orders by year, where to find ordinances |
+| `/faq/`, `/terms/`, `/sitemap/` | Help, terms of use, page list |
+| `/fil/`, `/bcl/` | Home page in Filipino and Central Bikol (draft translations, strings in `src/i18n.mjs`) |
 | `/about/` | Disclaimer, gaps to fill, sources, privacy, accessibility, funding, license |
 
 ## Layout
@@ -36,6 +41,10 @@ The home page and site chrome follow the format most Better LGU portals share (t
 - **Performance:** home page is about 33 KB gzipped including the font. No images, no third-party requests. The search index (`/search.json`) loads only when you focus the search box. Assets are content-hashed and cached for a year.
 - **Accessibility (WCAG 2.2 AA):** skip link, landmarks, labelled tables with sortable headers announced via `aria-sort`, combobox search with keyboard support, 44 px targets, visible focus, contrast checked in light and dark mode, works without JavaScript, prints cleanly, no sideways scrolling at 320 px.
 - **Privacy:** no cookies, analytics or forms. One `localStorage` key (`mode`) for the colour mode you pick.
+
+## Refreshing procurement data
+
+`node scripts/fetch-bac.mjs` pulls the city's Bids & Awards posts from its WordPress API into `src/bac.json` (commit the result). The build itself never fetches. Award amounts aren't included because the notice-of-award PDFs are scanned images.
 
 ## Develop
 

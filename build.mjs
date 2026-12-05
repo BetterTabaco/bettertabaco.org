@@ -6,14 +6,18 @@ import { createHash } from 'node:crypto';
 import { join, dirname } from 'node:path';
 import * as D from './src/data.mjs';
 import { ico, MARK, NAV } from './src/icons.mjs';
+import { I18N, LANGS } from './src/i18n.mjs';
 import { esc, num, peso, pct, norm, slug, tel, dateLong, cite, note, term, unconfirmed, notesFor, resetIds, segBar, rankTable, lineChart, rankMeters, columns, stackCols } from './src/ui.mjs';
 
+const BAC = JSON.parse(await readFile('src/bac.json', 'utf8'));
 const OUT = 'dist', SITE = 'https://bettertabaco.org', REPO = 'https://github.com/juuerlrsr/BetterTabaco';
 const hash = s => createHash('sha256').update(s).digest('hex').slice(0, 10);
 const initials = n => n.replace(/“.*?”/g, '').split(/\s+/).filter(w => /^[A-Z]/.test(w) && !/^[A-Z]\.$/.test(w) && !/^(Jr|Sr)\.?$/.test(w)).map(w => w[0]).filter((_, i, a) => i === 0 || i === a.length - 1).join('');
 const ul = 'style="list-style:none;margin:0;padding:0"';
 
 let CSS_URL, JS_URL, HEAD_JS;
+let LANG = 'en';
+const L = t => (LANG !== 'en' && I18N[LANG][t]) || t;
 
 // Top hotline strip, as on other Better LGU portals. Numbers come from D.HOTLINES / D.OFFICES (sourced there).
 const em = n => D.HOTLINES.emergency.find(h => h.name.startsWith(n)).phones[0];
@@ -29,10 +33,10 @@ const FOOT_RES = [
 
 const layout = ({ path, title, desc, body }) => {
   const cur = h => (h === path ? ' aria-current="page"' : '');
-  const links = NAV.map(([h, t]) => `<li><a href="${h}"${cur(h)}>${t}</a></li>`).join('');
+  const links = NAV.map(([h, t]) => `<li><a href="${h}"${cur(h)}>${L(t)}</a></li>`).join('');
   const full = path === '/' ? 'BetterTabaco — Tabaco City services, hotlines, officials and public data' : `${title} — BetterTabaco`;
   return `<!doctype html>
-<html lang="en">
+<html lang="${LANG}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -44,6 +48,7 @@ ${path.endsWith('/') ? `<link rel="canonical" href="${SITE}${path}">` : '<meta n
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="${SITE}${path}">
+${['/', '/fil/', '/bcl/'].includes(path) ? LANGS.map(([c, , , h]) => `<link rel="alternate" hreflang="${c}" href="${SITE}${h}">`).join('') : ''}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${CSS_URL}">
@@ -51,11 +56,11 @@ ${path.endsWith('/') ? `<link rel="canonical" href="${SITE}${path}">` : '<meta n
 <script src="${JS_URL}" defer></script>
 </head>
 <body>
-<a class="skip" href="#main">Skip to main content</a>
+<a class="skip" href="#main">${L(`Skip to main content`)}</a>
 <div class="hotline-bar" role="region" aria-label="Emergency hotlines"><div class="wrap">
-<ul class="hotlines">${HOTBAR.map(([icon, label, p]) => `<li><a href="tel:${tel(p)}">${ico(icon)}<span>${esc(label)}: ${esc(p)}</span></a></li>`).join('')}<li><a class="all" href="/contact/">All hotlines →</a></li></ul>
+<ul class="hotlines">${HOTBAR.map(([icon, label, p]) => `<li><a href="tel:${tel(p)}">${ico(icon)}<span>${esc(L(label))}: ${esc(p)}</span></a></li>`).join('')}<li><a class="all" href="/contact/">${L(`All hotlines →`)}</a></li></ul>
 </div></div>
-<div class="util-bar"><div class="wrap"><span><b>Unofficial</b> A community-run portal, not the City Government’s website.</span><span class="util-links"><a href="/about/">About BetterTabaco.org</a><a href="https://tabacocity.com.ph/" rel="noopener">Official Tabaco City website ${ico('ext')}</a></span></div></div>
+<div class="util-bar"><div class="wrap"><span><b>${L(`Unofficial`)}</b> ${L(`A community-run portal, not the City Government’s website.`)}</span><span class="util-links"><span class="lang" aria-label="Language">${LANGS.map(([c, ab, name, h]) => `<a href="${h}" lang="${c}" title="${name}"${c === LANG ? ' aria-current="true"' : ''}>${ab}</a>`).join('')}</span><a href="/about/">${L(`About BetterTabaco.org`)}</a><a href="https://tabacocity.com.ph/" rel="noopener">${L(`Official Tabaco City website`)} ${ico('ext')}</a></span></div></div>
 <header class="bar"><div class="wrap">
 <a class="logo" href="/" aria-label="BetterTabaco.org home">${MARK}<span aria-hidden="true">Better<span>Tabaco</span></span></a>
 <nav class="nav" aria-label="Main"><ul>${links}</ul></nav>
@@ -68,16 +73,16 @@ ${body}
 <footer class="foot"><div class="wrap">
 <div class="foot-grid">
 <div class="about"><a class="logo" href="/">${MARK}<span>Better<span>Tabaco</span></span></a>
-<p>Empowering the people of Tabaco with transparent access to the services, programs and public funds of the City Government of Tabaco.</p>
+<p>${L(`Empowering the people of Tabaco with transparent access to the services, programs and public funds of the City Government of Tabaco.`)}</p>
 <p class="disclaim">BetterTabaco.org is independent and volunteer-run. It is <strong>not</strong> an official City Government website and is not affiliated with or endorsed by it. For official notices and transactions, use <a href="https://tabacocity.com.ph/" rel="noopener">tabacocity.com.ph</a>. Every figure cites its public source; last checked ${dateLong(D.CHECKED)}.</p>
-<p class="foot-cta"><a class="btn-foot" href="${REPO}/issues/new" rel="noopener">${ico('chat')}Report a data issue</a><a class="btn-foot" href="${REPO}" rel="noopener">${ico('code')}Contribute code</a></p></div>
-<div><h2>Quick links</h2><ul><li><a href="/services/">Services</a></li><li><a href="/contact/">Hotlines &amp; offices</a></li><li><a href="/government/#salaries">Salaries of officials</a></li><li><a href="/about/">About &amp; disclaimer</a></li><li><a href="/about/#privacy">Privacy</a></li><li><a href="/about/#accessibility">Accessibility</a></li><li><a href="/sitemap.xml">Sitemap</a></li></ul></div>
-<div><h2>Resources</h2><ul>${FOOT_RES.map(([t, u]) => `<li><a href="${u}" rel="noopener">${t}</a></li>`).join('')}</ul></div>
-<div><h2>Get involved</h2><ul><li><a href="/about/#help">What we still need</a></li><li><a href="${REPO}/issues" rel="noopener">Volunteer with us</a></li><li><a href="${REPO}" rel="noopener">Source code (GitHub)</a></li><li><a href="https://lgu.bettergov.ph/" rel="noopener">Better LGU directory</a></li><li><a href="https://bettergov.ph/" rel="noopener">BetterGov.ph</a></li></ul></div>
+<p class="foot-cta"><a class="btn-foot" href="${REPO}/issues/new" rel="noopener">${ico('chat')}${L(`Report a data issue`)}</a><a class="btn-foot" href="${REPO}" rel="noopener">${ico('code')}${L(`Contribute code`)}</a></p></div>
+<div><h2>${L(`Quick links`)}</h2><ul><li><a href="/services/">${L(`Services`)}</a></li><li><a href="/contact/">Hotlines &amp; offices</a></li><li><a href="/government/#salaries">${L(`Salaries of officials`)}</a></li><li><a href="/hazards/">Mayon &amp; hazards</a></li><li><a href="/procurement/">${L(`Procurement tracker`)}</a></li><li><a href="/faq/">FAQ</a></li><li><a href="/terms/">Terms of use</a></li><li><a href="/about/#privacy">Privacy</a></li><li><a href="/about/#accessibility">Accessibility</a></li><li><a href="/sitemap/">Sitemap</a></li></ul></div>
+<div><h2>${L(`Resources`)}</h2><ul>${FOOT_RES.map(([t, u]) => `<li><a href="${u}" rel="noopener">${t}</a></li>`).join('')}</ul></div>
+<div><h2>${L(`Get involved`)}</h2><ul><li><a href="/about/#help">What we still need</a></li><li><a href="${REPO}/issues" rel="noopener">Volunteer with us</a></li><li><a href="${REPO}" rel="noopener">Source code (GitHub)</a></li><li><a href="https://lgu.bettergov.ph/" rel="noopener">Better LGU directory</a></li><li><a href="https://bettergov.ph/" rel="noopener">BetterGov.ph</a></li></ul></div>
 </div>
 <div class="foot-base">
 <span>© ${D.CHECKED.slice(0, 4)} BetterTabaco.org · Code: <a href="/about/#license">MIT</a> · Data from official and public sources, cited on every page.</span>
-<span>A <a href="https://bettergov.ph/" rel="noopener">BetterGov.ph</a> community project · Cost to the people of Tabaco: ₱0</span>
+<span>A <a href="https://bettergov.ph/" rel="noopener">BetterGov.ph</a> community project · ${L(`Cost to the people of Tabaco: ₱0`)}</span>
 </div>
 </div></footer>
 <div id="viz-tip" class="viz-tip" hidden aria-hidden="true"><b></b><span></span></div>
@@ -87,7 +92,7 @@ ${body}
 };
 
 const pageHead = (kicker, title, lede) => `<div class="page-h"><div class="wrap">
-<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <span aria-current="page">${esc(title)}</span></nav>
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/">${L(`Home`)}</a> / <span aria-current="page">${esc(title)}</span></nav>
 <span class="kicker">${kicker}</span><h1>${esc(title)}</h1><p>${lede}</p></div></div>`;
 
 const callBtn = (p, label, show = true) => `<a class="call" href="tel:${tel(p)}" aria-label="Call ${esc(label)}, ${esc(p)}">${ico('phone')}<span><b>${esc(p)}</b>${show ? `<small>${esc(label)}</small>` : ''}</span></a>`;
@@ -116,38 +121,38 @@ const svcCats = () => {
 const home = () => {
   const s = D.STATS, ex = D.OFFICIALS.executive, trunk = D.OFFICES.find(o => o.name === 'City Hall trunk line');
   const tile = (icon, value, label, extra = '') => `<div class="glance-card"><span class="ico-box">${ico(icon)}</span><dl><dt>${label}${extra}</dt><dd>${value}</dd></dl></div>`;
-  return `<section class="hero" aria-labelledby="hero-h"><div class="wrap hero-grid">
+  return `${LANG !== 'en' ? `<div class="util-bar"><div class="wrap"><span>${L(`This page is a draft translation. Other pages are in English for now.`)} <a href="${REPO}/issues/new" rel="noopener">${L(`Help improve it`)}</a></span></div></div>` : ''}<section class="hero" aria-labelledby="hero-h"><div class="wrap hero-grid">
 <div class="hero-text">
-<p class="eyebrow">Tabaco City, Albay · community-run, unofficial</p>
-<h1 id="hero-h">Welcome to <span class="brand">BetterTabaco<span>.org</span></span></h1>
-<p class="lede">Access government services, information, and resources for the people of Tabaco City, Albay.</p>
-<div class="hero-actions"><a class="btn primary" href="/services/">${ico('arrow')}Browse Services</a><a class="btn ghost" href="/contact/">Contact Us</a></div>
+<p class="eyebrow">${L(`Tabaco City, Albay · community-run, unofficial`)}</p>
+<h1 id="hero-h">${L(`Welcome to`)} <span class="brand">BetterTabaco<span>.org</span></span></h1>
+<p class="lede">${L(`Access government services, information, and resources for the people of Tabaco City, Albay.`)}</p>
+<div class="hero-actions"><a class="btn primary" href="/services/">${ico('arrow')}${L(`Browse Services`)}</a><a class="btn ghost" href="/contact/">${L(`Contact Us`)}</a></div>
 </div>
 <div class="find-card">
-<h2>${ico('search')}Find a Service</h2>
+<h2>${ico('search')}${L(`Find a Service`)}</h2>
 <div class="find" role="search">
 <label for="q" class="sr">Search services, offices, hotlines and barangays</label>
 <input id="q" type="search" autocomplete="off" placeholder="e.g. business permit, amilyar, San Lorenzo" role="combobox" aria-expanded="false" aria-controls="q-results" aria-autocomplete="list">
 <ul id="q-results" class="results" role="listbox" aria-label="Search results" hidden></ul>
 </div>
-<p class="tags"><span>Popular:</span><a href="/services/#business-permit">Business Permit</a><a href="/services/#pay-real-property-tax-amilyar">Real Property Tax</a><a href="/services/#birth-marriage-death-certificates-psa-copy">Birth Certificate</a><a href="/contact/">Hotlines</a></p>
+<p class="tags"><span>${L(`Popular:`)}</span><a href="/services/#business-permit">${L(`Business Permit`)}</a><a href="/services/#pay-real-property-tax-amilyar">${L(`Real Property Tax`)}</a><a href="/services/#birth-marriage-death-certificates-psa-copy">${L(`Birth Certificate`)}</a><a href="/contact/">${L(`Hotlines`)}</a></p>
 </div>
 </div></section>
 
 <section class="sec" aria-labelledby="svc-h"><div class="wrap">
-<div class="sec-h center"><h2 id="svc-h">Popular Services</h2><p>Quick access to frequently requested city services</p></div>
+<div class="sec-h center"><h2 id="svc-h">${L(`Popular Services`)}</h2><p>${L(`Quick access to frequently requested city services`)}</p></div>
 <ul class="svc-grid" data-stagger>
-${svcCats().map(x => `<li><a class="svc-card" href="/services/#${x.id}"><span class="ico-box">${ico(x.icon)}</span><span><b>${esc(x.c)}</b><small>${esc(x.d)}</small></span></a></li>`).join('')}
-<li><a class="svc-card all" href="/services/"><span class="ico-box">${ico('folder')}</span><span><b>View All Services</b><small>Browse all ${D.SERVICES.length} services, offices and online links</small></span></a></li>
+${svcCats().map(x => `<li><a class="svc-card" href="/services/#${x.id}"><span class="ico-box">${ico(x.icon)}</span><span><b>${esc(L(x.c))}</b><small>${esc(L(x.d))}</small></span></a></li>`).join('')}
+<li><a class="svc-card all" href="/services/"><span class="ico-box">${ico('folder')}</span><span><b>${L(`View All Services`)}</b><small>${L(`Browse all services, offices and online links`)} (${D.SERVICES.length})</small></span></a></li>
 </ul></div></section>
 
 <section class="sec alt" aria-labelledby="glance-h"><div class="wrap">
-<div class="sec-h"><h2 id="glance-h">Tabaco at a Glance</h2><a class="btn small" href="/statistics/">${ico('arrow')}View Statistics</a></div>
+<div class="sec-h"><h2 id="glance-h">${L(`Tabaco at a Glance`)}</h2><a class="btn small" href="/statistics/">${ico('arrow')}${L(`View Statistics`)}</a></div>
 <div class="glance" data-stagger>
-${tile('users', `<span data-count="${s[0].n}">${num(s[0].n)}</span>`, 'Population (2024 Census)', notesFor(s[0].label, s[0]))}
-${tile('pin', '47', 'Barangays', notesFor('Barangays', s[2]))}
-${tile('coins', '3rd Class', 'Income classification', term('incomeClass'))}
-${tile('map', `${num(s[5].n, 2)} km²`, 'Land area', notesFor(s[5].label, s[5]))}
+${tile('users', `<span data-count="${s[0].n}">${num(s[0].n)}</span>`, L('Population (2024 Census)'), notesFor(s[0].label, s[0]))}
+${tile('pin', '47', L('Barangays'), notesFor('Barangays', s[2]))}
+${tile('coins', L('3rd Class'), L('Income classification'), term('incomeClass'))}
+${tile('map', `${num(s[5].n, 2)} km²`, L('Land area'), notesFor(s[5].label, s[5]))}
 </div>
 ${cite(['proc973', 'philatlas', 'do074', 'dbmIra14'])}
 <div class="viz-card" data-reveal>${segBar({ id: 'home-inc', title: `Where the city’s ${F.year} income came from`, sub: `Total ${peso(F.incomeTotal)}`, parts: INCOME_PARTS, fmt: pesoM })}
@@ -155,42 +160,56 @@ ${cite(['proc973', 'philatlas', 'do074', 'dbmIra14'])}
 </div></section>
 
 <section class="sec" aria-labelledby="map-h"><div class="wrap">
-<div class="sec-h"><h2 id="map-h">Map, Weather and Mayon</h2><p>Tabaco sits on the northeast foot of Mayon Volcano. Check the official agencies for live conditions.</p></div>
+<div class="sec-h"><h2 id="map-h">${L(`Map, Weather and Mayon`)}</h2><p>${L(`Tabaco sits on the northeast foot of Mayon Volcano. Check the official agencies for live conditions.`)}</p></div>
 <ul class="svc-grid">
-<li><a class="svc-card" href="https://www.openstreetmap.org/search?query=Tabaco%20City%20Hall%2C%20Albay" rel="noopener"><span class="ico-box">${ico('map')}</span><span><b>Map of Tabaco</b><small>City Hall: ${esc(D.CITY.hall)}</small></span></a></li>
-<li><a class="svc-card" href="https://www.pagasa.dost.gov.ph/" rel="noopener"><span class="ico-box">${ico('cloud')}</span><span><b>Weather &amp; typhoons</b><small>PAGASA forecasts and tropical cyclone bulletins</small></span></a></li>
-<li><a class="svc-card" href="https://www.phivolcs.dost.gov.ph/" rel="noopener"><span class="ico-box">${ico('mountain')}</span><span><b>Mayon Volcano status</b><small>PHIVOLCS volcano bulletins and current alert level</small></span></a></li>
-<li><a class="svc-card" href="/contact/#evacuation"><span class="ico-box">${ico('alert')}</span><span><b>Evacuation centers</b><small>${D.EVAC.length} city evacuation centers listed by CDRRMO</small></span></a></li>
+<li><a class="svc-card" href="https://www.openstreetmap.org/search?query=Tabaco%20City%20Hall%2C%20Albay" rel="noopener"><span class="ico-box">${ico('map')}</span><span><b>${L(`Map of Tabaco`)}</b><small>City Hall: ${esc(D.CITY.hall)}</small></span></a></li>
+<li><a class="svc-card" href="https://www.pagasa.dost.gov.ph/" rel="noopener"><span class="ico-box">${ico('cloud')}</span><span><b>${L(`Weather & typhoons`)}</b><small>PAGASA forecasts and tropical cyclone bulletins</small></span></a></li>
+<li><a class="svc-card" href="/hazards/#mayon"><span class="ico-box">${ico('mountain')}</span><span><b>${L(`Mayon alert levels`)}</b><small>What each PHIVOLCS level means and what to do</small></span></a></li>
+<li><a class="svc-card" href="/hazards/#evac"><span class="ico-box">${ico('alert')}</span><span><b>${L(`Evacuation centers`)}</b><small>${D.EVAC.length} city evacuation centers listed by CDRRMO</small></span></a></li>
 </ul>
-<p class="advisory">${ico('info')}<span>Last city advisory we saw (checked ${dateLong(D.CHECKED)}): <a href="https://tabacocity.com.ph/advisories/" rel="noopener">Mayon Volcano, Alert Level 3, posted 1 December 2026</a>. Alert levels change. Always confirm the current level with PHIVOLCS.</span></p>
+<p class="advisory">${ico('info')}<span>Last city advisory we saw (checked ${dateLong(D.CHECKED)}): <a href="https://tabacocity.com.ph/advisories/" rel="noopener">Mayon Volcano, Alert Level 3, posted 1 December 2026</a>. Alert levels change. Always confirm the current level with <a href="https://www.phivolcs.dost.gov.ph/" rel="noopener">PHIVOLCS</a>.</span></p>
 </div></section>
 
 <section class="sec alt" aria-labelledby="upd-h"><div class="wrap">
-<div class="sec-h"><h2 id="upd-h">Latest Updates</h2><a class="btn small" href="https://tabacocity.com.ph/" rel="noopener">${ico('arrow')}Official news</a></div>
-<p>We don’t repost news. For announcements, advisories and anything official, follow the city’s own channels:</p>
+<div class="sec-h"><h2 id="upd-h">${L(`Latest Updates`)}</h2><a class="btn small" href="https://tabacocity.com.ph/" rel="noopener">${ico('arrow')}${L(`Official news`)}</a></div>
+<p>${L(`We don’t repost news. For announcements, advisories and anything official, follow the city’s own channels:`)}</p>
 <ul class="chips">${D.CHANNELS.filter(c => !/Filipizen|Charter/.test(c.name)).map(c => `<li><a href="${c.url}" rel="noopener">${esc(c.name)}</a></li>`).join('')}</ul>
 </div></section>
 
+<section class="sec" aria-labelledby="hist-h"><div class="wrap">
+<div class="sec-h"><h2 id="hist-h">${L(`Brief History of Tabaco`)}</h2><a class="btn small" href="/statistics/#history">${ico('arrow')}${L(`Full timeline`)}</a></div>
+<ol class="timeline compact">${D.HISTORY.filter(h => ['1616', '1814', '1900', '2001'].includes(h.y)).map(h => `<li><b>${h.y}</b><p>${esc(h.t)}</p></li>`).join('')}</ol>
+${cite(['openInfo', 'wiki', 'ra9020'])}</div></section>
+
+<section class="sec alt" aria-labelledby="tr-h"><div class="wrap">
+<div class="sec-h"><h2 id="tr-h">${L(`Follow the Public Money`)}</h2><p>${L(`Budgets, contracts, salaries and local laws, from official records.`)}</p></div>
+<ul class="svc-grid">
+<li><a class="svc-card" href="/budget/"><span class="ico-box">${ico('coins')}</span><span><b>${L(`Budget & spending`)}</b><small>Income and spending ${D.FIN_HISTORY[0].x}–${D.FIN_HISTORY.filter(r => !r.proj).at(-1).x}, with projections</small></span></a></li>
+<li><a class="svc-card" href="/procurement/"><span class="ico-box">${ico('doc')}</span><span><b>${L(`Procurement tracker`)}</b><small>${num(BAC.posts.length)} bids, quotations and awards, searchable</small></span></a></li>
+<li><a class="svc-card" href="/government/#salaries"><span class="ico-box">${ico('users')}</span><span><b>${L(`Salaries of officials`)}</b><small>Salary grades and pay rates under EO 64</small></span></a></li>
+<li><a class="svc-card" href="/legislative/"><span class="ico-box">${ico('book')}</span><span><b>${L(`Ordinances & orders`)}</b><small>Executive orders by year and where to find local laws</small></span></a></li>
+</ul></div></section>
+
 <section class="sec" aria-labelledby="gov-h"><div class="wrap">
-<div class="sec-h"><h2 id="gov-h">City Leadership</h2><a class="btn small" href="/government/">${ico('arrow')}View All Officials</a></div>
+<div class="sec-h"><h2 id="gov-h">${L(`City Leadership`)}</h2><a class="btn small" href="/government/">${ico('arrow')}${L(`View All Officials`)}</a></div>
 <ul class="leaders" data-stagger>
 ${ex.map(p => `<li class="leader"><span class="badge">${esc(p.role)}</span><h3>Hon. ${esc(p.name)}</h3><p>${esc(p.party)} · term 2025–2028</p>${p.contact ? `<p class="leader-c">${p.contact.email ? `<a href="mailto:${p.contact.email}">${ico('mail')}${esc(p.contact.email)}</a>` : ''}${p.contact.phone ? `<a href="tel:${tel(p.contact.phone)}">${ico('phone')}${esc(p.contact.phone)}</a>` : ''}</p>` : ''}</li>`).join('')}
 <li class="leader"><span class="badge">Sangguniang Panlungsod</span><h3>${D.OFFICIALS.council.length} City Councilors</h3><p>Elected 12 May 2025, presided over by the Vice Mayor</p><p class="leader-c"><a href="/government/#council">${ico('users')}See all members and salaries</a></p></li>
 </ul>${cite(['leaders', 'rappler', 'city'])}</div></section>
 
 <section class="sec alt" aria-labelledby="ct-h"><div class="wrap">
-<div class="sec-h"><h2 id="ct-h">Contact Information</h2><a class="btn small" href="/contact/">${ico('arrow')}View All</a></div>
+<div class="sec-h"><h2 id="ct-h">${L(`Contact Information`)}</h2><a class="btn small" href="/contact/">${ico('arrow')}${L(`View All`)}</a></div>
 <ul class="svc-grid contact">
-<li><a class="svc-card" href="tel:${tel(trunk.phone)}"><span class="ico-box">${ico('phone')}</span><span><b>Phone</b><span class="val">${esc(trunk.phone)}</span><small>City Hall trunk line · ${esc(D.CITY.hours)}</small></span></a></li>
-<li><a class="svc-card" href="mailto:${ex[0].contact.email}"><span class="ico-box">${ico('mail')}</span><span><b>Email</b><span class="val">${esc(ex[0].contact.email)}</span><small>City Mayor’s Office, as published by the city</small></span></a></li>
-<li><div class="svc-card"><span class="ico-box">${ico('pin')}</span><span><b>Address</b><span class="val">${esc(D.CITY.hall)}</span><small>Public Assistance &amp; Complaint Desk in the lobby</small></span></div></li>
+<li><a class="svc-card" href="tel:${tel(trunk.phone)}"><span class="ico-box">${ico('phone')}</span><span><b>${L(`Phone`)}</b><span class="val">${esc(trunk.phone)}</span><small>City Hall trunk line · ${esc(D.CITY.hours)}</small></span></a></li>
+<li><a class="svc-card" href="mailto:${ex[0].contact.email}"><span class="ico-box">${ico('mail')}</span><span><b>${L(`Email`)}</b><span class="val">${esc(ex[0].contact.email)}</span><small>City Mayor’s Office, as published by the city</small></span></a></li>
+<li><div class="svc-card"><span class="ico-box">${ico('pin')}</span><span><b>${L(`Address`)}</b><span class="val">${esc(D.CITY.hall)}</span><small>Public Assistance &amp; Complaint Desk in the lobby</small></span></div></li>
 </ul>${cite(['citcha', 'city'])}</div></section>
 
 <section class="sec join" aria-labelledby="join-h"><div class="wrap two">
-<div><h2 id="join-h">Help make BetterTabaco better</h2>
-<p>BetterTabaco is built by volunteers and only publishes what it can source. These are still missing:</p>
+<div><h2 id="join-h">${L(`Help make BetterTabaco better`)}</h2>
+<p>${L(`BetterTabaco is built by volunteers and only publishes what it can source. These are still missing:`)}</p>
 <ul class="gaps">${D.GAPS.slice(0, 3).map(g => `<li>${esc(g)}</li>`).join('')}</ul></div>
-<div class="join-actions"><a class="btn primary" href="${REPO}/issues/new" rel="noopener">${ico('chat')}Send a correction or source</a><a class="btn ghost" href="/about/#help">See the full list</a><a class="btn ghost" href="${REPO}" rel="noopener">${ico('code')}Contribute code</a></div>
+<div class="join-actions"><a class="btn primary" href="${REPO}/issues/new" rel="noopener">${ico('chat')}${L(`Send a correction or source`)}</a><a class="btn ghost" href="/about/#help">${L(`See the full list`)}</a><a class="btn ghost" href="${REPO}" rel="noopener">${ico('code')}${L(`Contribute code`)}</a></div>
 </div></section>`;
 };
 
@@ -271,6 +290,7 @@ ${cite(['leaders', 'rappler', 'lgc', 'liga'])}<p class="src">Order follows the c
 ${cite(S.src)}</section>
 
 <section aria-labelledby="records-h" style="margin-bottom:48px"><h2 id="records-h">What the city publishes online</h2>
+<p><a class="btn small" href="/procurement/">${ico('arrow')}Open the procurement tracker</a> <a class="btn small" href="/legislative/">${ico('arrow')}Ordinances &amp; executive orders</a></p>
 <p class="prose">Counts from the city’s own website, checked ${dateLong(D.CHECKED)}. The ordinance and resolution repository shows 0 documents so far.</p>
 <div class="two viz-pair">
 <div class="viz-card" data-reveal>${columns({ id: 'eo', title: 'Executive orders posted, by year', sub: 'Orders the Mayor issued that appear on tabacocity.com.ph', points: D.EO_BY_YEAR.map(([x, v]) => ({ x, v })), deltas: false })}${cite(['eoList'])}</div>
@@ -385,6 +405,9 @@ ${cite(['proc973', 'philatlas', 'citypop', 'rappler'])}
 <dt>City Hall</dt><dd>${esc(C.hall)}</dd>
 </dl>
 ${cite(['ra9020', 'wiki', 'philatlas', 'city'])}</section>
+<section aria-labelledby="hist-h" style="margin-top:48px" id="history"><h2 id="hist-h">Brief history of Tabaco</h2>
+<ol class="timeline">${D.HISTORY.map(h => `<li><b>${h.y}</b><p>${esc(h.t)}${h.info ? note(`History, ${h.y}`, h.info, h.src) : ''}</p>${cite(h.src)}</li>`).join('')}</ol>
+<p class="src">The city’s History page also tells two legends about the name “Tabaco”. One says it comes from a frightened resident shouting <i>“Tabak ko!”</i> (“My bolo!”). We don’t present these as fact.</p>${cite(['openInfo'])}</section>
 <section aria-labelledby="visit-h" style="margin-top:48px"><h2 id="visit-h">Places to visit</h2>
 <ul class="chips" data-stagger>${D.ATTRACTIONS.map(a => `<li><span>${esc(a)}</span></li>`).join('')}</ul>
 ${cite(['attractions'])}</section>
@@ -425,6 +448,118 @@ const about = () => pageHead('About', 'About BetterTabaco', 'A volunteer-run, op
 <p><a href="https://bettergov.ph/" rel="noopener">BetterGov.ph</a> is a civic-tech, open-source movement of volunteers building better government websites for Filipinos. BetterTabaco follows its <a href="https://lgu.bettergov.ph/guide" rel="noopener">Better LGU guide</a> for local portals.</p>
 </div></div>`;
 
+// ---------- Hazards ----------
+const hazards = () => pageHead('Hazards', 'Mayon, typhoons and evacuation', 'Tabaco sits at the foot of Mayon Volcano and faces the Pacific typhoon belt. This page explains the official warning levels. For the <strong>current</strong> level, always check PHIVOLCS, PAGASA and CDRRMO Tabaco.') +
+`<div class="sec"><div class="wrap">
+<div class="note warn" style="margin-bottom:28px">${ico('alert')}<p><strong>In an emergency, call CDRRMO Tabaco at <a href="tel:${tel(em('CDRRMO'))}">${esc(em('CDRRMO'))}</a> or 911.</strong> Last city advisory we saw (checked ${dateLong(D.CHECKED)}): <a href="https://tabacocity.com.ph/advisories/" rel="noopener">Mayon Volcano, Alert Level 3, posted 1 December 2026</a>. Levels change; this page does not update itself.</p></div>
+<nav aria-label="On this page"><ul class="chips"><li><a href="#mayon">Mayon alert levels</a></li><li><a href="#typhoon">Typhoon wind signals</a></li><li><a href="#evac">Evacuation centers</a></li><li><a href="#live">Live updates</a></li></ul></nav>
+
+<section aria-labelledby="mayon" style="margin-bottom:48px"><h2 id="mayon">Mayon Volcano alert levels</h2>
+<p class="prose">PHIVOLCS raises or lowers the alert level as the volcano changes. The <strong>6-km Permanent Danger Zone</strong> around the crater is closed to the public at every level.</p>
+<div class="tbl-wrap"><table class="tbl alert-tbl"><caption class="sr">PHIVOLCS alert levels for Mayon Volcano</caption>
+<thead><tr><th scope="col">Level</th><th scope="col">What it means</th><th scope="col">What to do</th></tr></thead>
+<tbody>${D.ALERT_LEVELS.map(a => `<tr${a.n === 3 ? ' class="now"' : ''}><th scope="row"><span class="lvl lvl-${a.n}">${a.n}</span> ${esc(a.name)}</th><td>${esc(a.means)}</td><td>${esc(a.act)}</td></tr>`).join('')}</tbody></table></div>
+${cite(['phivolcsAlert'])}<p class="src">Paraphrased from PHIVOLCS. The highlighted row is the level in the last city advisory we saw, not a live reading.</p></section>
+
+<section aria-labelledby="typhoon" style="margin-bottom:48px"><h2 id="typhoon">Typhoon wind signals</h2>
+<p class="prose">PAGASA raises a Tropical Cyclone Wind Signal (TCWS) for an area when strong winds are expected. A higher number means stronger winds and less time to prepare. Signals can skip levels.</p>
+<div class="tbl-wrap"><table class="tbl"><caption class="sr">PAGASA Tropical Cyclone Wind Signals</caption>
+<thead><tr><th scope="col">Signal</th><th scope="col">Expected wind</th><th scope="col">Warning lead time</th></tr></thead>
+<tbody>${D.WIND_SIGNALS.map(w => `<tr><th scope="row">Signal No. ${w.n}</th><td>${w.wind}</td><td>Up to ${w.lead} before the winds arrive</td></tr>`).join('')}</tbody></table></div>
+${cite(['pagasaTcws'])}</section>
+
+<section aria-labelledby="evac" style="margin-bottom:48px"><h2 id="evac">Evacuation centers</h2>
+<p class="prose">City-owned evacuation centers listed by CDRRMO Tabaco. Where you should go depends on your barangay and the hazard, so follow CDRRMO and your barangay officials.</p>
+<ul class="evac">${D.EVAC.map(e => `<li>${esc(e)}</li>`).join('')}</ul>
+<p class="src" style="margin-top:10px">Source: <a href="https://tabacocity.com.ph/cdrrmo-cdu/" rel="noopener">tabacocity.com.ph — CDRRMO</a>. Checked ${dateLong(D.CHECKED)}.</p></section>
+
+<section aria-labelledby="live"><h2 id="live">Live updates</h2>
+<ul class="svc-grid">
+<li><a class="svc-card" href="https://www.phivolcs.dost.gov.ph/" rel="noopener"><span class="ico-box">${ico('mountain')}</span><span><b>PHIVOLCS</b><small>Mayon bulletins and the current alert level</small></span></a></li>
+<li><a class="svc-card" href="https://www.pagasa.dost.gov.ph/" rel="noopener"><span class="ico-box">${ico('cloud')}</span><span><b>PAGASA</b><small>Weather, typhoon bulletins and wind signals</small></span></a></li>
+<li><a class="svc-card" href="${D.CHANNELS.find(c => c.name.startsWith('CDRRMO')).url}" rel="noopener"><span class="ico-box">${ico('alert')}</span><span><b>CDRRMO Tabaco</b><small>Local evacuation orders and advisories (Facebook)</small></span></a></li>
+<li><a class="svc-card" href="https://tabacocity.com.ph/advisories/" rel="noopener"><span class="ico-box">${ico('info')}</span><span><b>City advisories</b><small>Class and work suspensions, Mayon advisories</small></span></a></li>
+</ul></section>
+</div></div>`;
+
+// ---------- Procurement ----------
+const procurement = () => {
+  const P = BAC.posts, cnt = t => P.filter(p => p.type === t).length;
+  const withAbc = P.filter(p => p.abc), abcSum = withAbc.reduce((a, p) => a + p.abc, 0);
+  const sup = {}; P.filter(p => p.type === 'Notice of award' && p.supplier).forEach(p => { const k = p.supplier.toUpperCase().replace(/[.,]/g, '').replace(/\s+/g, ' ').replace(/ CORPORATION$/, ' CORP'); sup[k] = (sup[k] || 0) + 1; });
+  const topSup = Object.entries(sup).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 10);
+  const named = P.filter(p => p.type === 'Notice of award' && p.supplier).length;
+  const first = P.map(p => p.d).sort()[0], last = P.map(p => p.d).sort().at(-1);
+  const types = ['Notice of award', 'Request for quotation', 'Invitation to bid', 'Notice to proceed', 'Other'];
+  return pageHead('Transparency', 'Procurement tracker', `Every Bids &amp; Awards Committee post on the city’s website, ${dateLong(first)} to ${dateLong(last)}, in one searchable table. Data refreshed ${dateLong(BAC.fetched)}.`) +
+`<div class="sec"><div class="wrap">
+<dl class="stats">
+<div><dt>Posts</dt><dd>${num(P.length)}</dd></div>
+<div><dt>Notices of award</dt><dd>${num(cnt('Notice of award'))}</dd></div>
+<div><dt>Requests for quotation</dt><dd>${num(cnt('Request for quotation'))}</dd></div>
+<div><dt>Approved budgets stated in titles${note('Approved budget', 'The Approved Budget for the Contract (ABC) is the most the city may pay. It appears in the titles of ' + withAbc.length + ' posts, mostly requests for quotation and invitations to bid. It is not the final contract price, and the same project can appear in more than one post, so this total can double-count.', ['bacApi'])}</dt><dd>₱${num(abcSum / 1e6, 1)}M</dd></div>
+</dl>${cite(['bacApi', 'bacPage'])}
+
+<div class="note info" style="margin:28px 0">${ico('info')}<p><strong>What this can and can’t tell you.</strong> Titles are typed by city staff, so we read the supplier, item and budget from them as written. Award amounts are inside the notice-of-award PDFs, which are scanned images, so they are not here yet. Supplier names appear in ${named} of ${cnt('Notice of award')} award titles; older posts name the supplier only in the PDF.</p></div>
+
+<div class="two viz-pair">
+<div class="viz-card" data-reveal>${segBar({ id: 'bac2', title: 'Posts by type', sub: `${num(P.length)} posts`, parts: types.map(t => ({ name: t, v: cnt(t) })), fmt: v => num(v) })}${cite(['bacApi'])}</div>
+<div class="viz-card" data-reveal><h3 class="viz-t">Most frequent awardees</h3><p class="viz-s">Count of notices of award naming the supplier in the title (${named} awards)</p>
+<ol class="top-sup">${topSup.map(([n, c]) => `<li><span>${esc(n)}</span><b>${c}</b></li>`).join('')}</ol>${cite(['bacApi'])}</div>
+</div>
+
+<section aria-labelledby="all-h" style="margin-top:40px"><h2 id="all-h">All posts</h2>
+<div class="filter" data-filter="#bac-t" data-noun="posts"><label for="bacf">Search by item, supplier, office, PR or PhilGEPS number<input id="bacf" type="search" autocomplete="off" placeholder="e.g. medicines, laptop, Cobo, 2232"></label><output for="bacf" aria-live="polite">${num(P.length)} posts</output></div>
+<div class="tbl-wrap"><table class="tbl bac" id="bac-t"><caption class="sr">Bids and Awards Committee posts</caption>
+<thead><tr><th scope="col">Date</th><th scope="col">Type</th><th scope="col">Item</th><th scope="col">Supplier (as in title)</th><th scope="col" class="num">Approved budget</th><th scope="col">Links</th></tr></thead>
+<tbody>${P.map(p => `<tr><td class="nowrap">${p.d}</td><td>${esc(p.type)}</td><td>${esc(p.item)}${p.pr ? `<small class="sub">PR ${esc(p.pr)}${p.philgeps ? ` · PhilGEPS ${esc(p.philgeps)}` : ''}</small>` : ''}</td><td>${p.supplier ? esc(p.supplier) : '<span class="muted">—</span>'}</td><td class="num nowrap">${p.abc ? `₱${num(p.abc, p.abc % 1 ? 2 : 0)}` : ''}</td><td class="nowrap"><a href="${esc(p.url)}" rel="noopener">Post</a>${p.pdf ? ` · <a href="${esc(p.pdf)}" rel="noopener">PDF</a>` : ''}</td></tr>`).join('')}</tbody></table></div>
+${cite(['bacApi'])}<p class="src">Refreshed with <code>node scripts/fetch-bac.mjs</code>. See something wrong? <a href="${REPO}/issues/new" rel="noopener">Tell us</a>.</p></section>
+</div></div>`;
+};
+
+// ---------- Legislative ----------
+const legislative = () => pageHead('Legislative', 'Ordinances, resolutions and orders', 'Local laws are passed by the Sangguniang Panlungsod (City Council) and signed by the Mayor. Executive orders come from the Mayor alone.') +
+`<div class="sec"><div class="wrap">
+<div class="two">
+<div><h2>Sangguniang Panlungsod</h2><p>The City Council is presided over by the Vice Mayor and has ${D.OFFICIALS.council.length} elected councilors plus ex officio members. See <a href="/government/#council">who sits on the council</a>.</p>
+<p><a class="btn small" href="https://tabacocity.com.ph/ordinances-and-resolutions/" rel="noopener">${ico('arrow')}Official ordinance &amp; resolution repository</a></p>
+<p class="src">When we checked on ${dateLong(D.CHECKED)}, the city’s repository showed <strong>0</strong> published ordinances and resolutions, and no appropriation (budget) ordinance for 2025–2027 was online.</p>${cite(['city'])}</div>
+<div><h2>Executive orders</h2><p>Orders issued by the City Mayor and posted on the city’s website.</p>
+<p><a class="btn small" href="https://tabacocity.com.ph/executive-orders/" rel="noopener">${ico('arrow')}Official executive orders</a></p></div>
+</div>
+<div class="viz-card" data-reveal style="margin-top:32px;max-width:760px">${columns({ id: 'eo2', title: 'Executive orders posted, by year', sub: 'Orders that appear on tabacocity.com.ph; years with 1 or 0 likely mean the orders were not posted', points: D.EO_BY_YEAR.map(([x, v]) => ({ x, v })), deltas: false })}${cite(['eoList'])}</div>
+<section style="margin-top:40px" aria-labelledby="ask-h"><h2 id="ask-h">Can’t find an ordinance?</h2>
+<p class="prose">You can request a copy from the Office of the Sangguniang Panlungsod at City Hall (${esc(D.CITY.hall)}). Bring a valid ID and say which ordinance or topic you need. Send us the link if you find one online, and we’ll add it here.</p></section>
+</div></div>`;
+
+// ---------- FAQ, Terms, Sitemap ----------
+const FAQ = [
+  ['Is this the official Tabaco City website?', 'No. BetterTabaco.org is run by volunteers and is not affiliated with the City Government. The official site is <a href="https://tabacocity.com.ph/" rel="noopener">tabacocity.com.ph</a>.'],
+  ['Can I apply for a permit or pay taxes here?', 'No. We only point you to the right office or online service. Real property tax and business permits can be paid through the city’s <a href="https://www.filipizen.com/partners/albay_tabaco" rel="noopener">Filipizen</a> partner page.'],
+  ['Where does the information come from?', 'From public records: the city’s website, national agencies (PSA, DBM, BLGF, COMELEC, DTI, PHIVOLCS, PAGASA) and the laws themselves. Every figure shows its source, and the full list is on the <a href="/about/#sources">About page</a>.'],
+  ['How current is it?', `Everything was last checked on ${dateLong(D.CHECKED)}. Live conditions such as Mayon’s alert level or a typhoon signal must always be checked with PHIVOLCS and PAGASA.`],
+  ['What does “Unconfirmed” mean?', 'We found the item in only one place, or the sources disagree. Tap the tag to see why and how to help confirm it.'],
+  ['I found a mistake. What do I do?', `Open an issue on <a href="${REPO}/issues/new" rel="noopener">GitHub</a> with a link to a public source. We correct errors as soon as we can.`],
+  ['Do you collect my data?', 'No. There are no cookies, analytics or forms. Your colour-mode choice is saved only in your own browser.'],
+  ['How can I help?', `Send sources for the <a href="/about/#help">missing items</a>, help translate into Filipino or Bikol, or contribute code on <a href="${REPO}" rel="noopener">GitHub</a>.`],
+];
+const faq = () => pageHead('Help', 'Frequently asked questions', 'Short answers about what BetterTabaco is and how to use it.') +
+`<div class="sec"><div class="wrap prose faq">${FAQ.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${a}</p></details>`).join('')}</div></div>`;
+
+const terms = () => pageHead('Legal', 'Terms of use', `Plain-language terms for using BetterTabaco.org. Last updated ${dateLong(D.CHECKED)}.`) +
+`<div class="sec"><div class="wrap prose">
+<h2>Not official</h2><p>BetterTabaco.org is an independent, volunteer-run guide. It is not operated by, affiliated with or endorsed by the City Government of Tabaco or any government agency. Nothing here is an official notice, decision or record.</p>
+<h2>No guarantee</h2><p>We work to keep information accurate and cite a public source for every figure, but things change. Before you act on anything, especially fees, requirements, deadlines and emergency information, confirm it with the office concerned. The site is provided “as is”, without warranty.</p>
+<h2>Using our content</h2><p>The site’s code is under the <a href="/about/#license">MIT License</a>. Facts and documents belong to their public sources; when you reuse them, credit the original source shown on the page.</p>
+<h2>Links to other sites</h2><p>We link to government and other websites. We don’t control them and aren’t responsible for their content or privacy practices.</p>
+<h2>Privacy</h2><p>No cookies, analytics or forms. See <a href="/about/#privacy">Privacy</a>.</p>
+<h2>Contact</h2><p>Questions or corrections: <a href="${REPO}/issues" rel="noopener">GitHub issues</a>.</p>
+</div></div>`;
+
+const sitemap = () => pageHead('Help', 'Sitemap', 'Every page on BetterTabaco.org.') +
+`<div class="sec"><div class="wrap"><ul class="svc-grid">${PAGES.filter(([p]) => p !== '/sitemap/').map(([p, t, d]) => `<li><a class="svc-card" href="${p}"><span><b>${esc(t)}</b><small>${esc(d)}</small></span></a></li>`).join('')}
+<li><a class="svc-card" href="/fil/"><span><b>Filipino</b><small>Home page in Filipino</small></span></a></li><li><a class="svc-card" href="/bcl/"><span><b>Bikol</b><small>Home page in Central Bikol</small></span></a></li></ul></div></div>`;
+
 const notFound = () => `<div class="sec"><div class="wrap prose"><span class="kicker">Error 404</span><h1>Page not found</h1><p>The page you’re looking for isn’t here. Try one of these:</p><ul class="chips">${NAV.map(([h, t]) => `<li><a href="${h}">${t}</a></li>`).join('')}</ul></div></div>`;
 
 const PAGES = [
@@ -435,6 +570,12 @@ const PAGES = [
   ['/barangays/', 'Barangays', 'All 47 barangays of Tabaco City with 2020 census population.', barangays],
   ['/budget/', 'Transparency: budget & spending', 'Tabaco City income, spending, national tax allotment and audit findings from public records.', budget],
   ['/statistics/', 'Statistics', 'Population, land area, households, competitiveness and profile of Tabaco City, Albay.', city],
+  ['/hazards/', 'Hazards & evacuation', 'Mayon Volcano alert levels, typhoon wind signals and evacuation centers for Tabaco City, from PHIVOLCS, PAGASA and CDRRMO.', hazards],
+  ['/procurement/', 'Procurement tracker', 'Searchable list of every Bids & Awards Committee post by the City Government of Tabaco: awards, quotations, bids and approved budgets.', procurement],
+  ['/legislative/', 'Legislative', 'Ordinances, resolutions and executive orders of Tabaco City, and where to find them.', legislative],
+  ['/faq/', 'FAQ', 'Frequently asked questions about BetterTabaco.org.', faq],
+  ['/terms/', 'Terms of use', 'Terms of use for BetterTabaco.org.', terms],
+  ['/sitemap/', 'Sitemap', 'Every page on BetterTabaco.org.', sitemap],
   ['/about/', 'About', 'About BetterTabaco: disclaimer, how we cite, privacy, accessibility, funding, sources and license.', about],
 ];
 
@@ -475,12 +616,14 @@ await copyFile('src/assets/fonts/figtree.woff2', join(OUT, 'assets/fonts/figtree
 await copyFile('src/assets/fonts/OFL.txt', join(OUT, 'assets/fonts/OFL.txt'));
 
 for (const [path, title, desc, fn] of PAGES) { resetIds(); await write(join(OUT, path, 'index.html'), layout({ path, title, desc, body: fn() })); }
+for (const [code, , , href] of LANGS.slice(1)) { LANG = code; resetIds(); await write(join(OUT, href, 'index.html'), layout({ path: href, title: 'Home', desc: PAGES[0][2], body: home() })); }
+LANG = 'en';
 resetIds();
 await write(join(OUT, '404.html'), layout({ path: '/404', title: 'Page not found', desc: 'Page not found.', body: notFound() }));
 await write(join(OUT, 'search.json'), JSON.stringify(searchIndex()));
 await write(join(OUT, 'favicon.svg'), MARK.replace(' aria-hidden="true" focusable="false"', ' xmlns="http://www.w3.org/2000/svg"'));
 await write(join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
-await write(join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${PAGES.map(([p]) => `<url><loc>${SITE}${p}</loc><lastmod>${D.CHECKED}</lastmod></url>`).join('')}</urlset>\n`);
+await write(join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${[...PAGES.map(([p]) => p), '/fil/', '/bcl/'].map(p => `<url><loc>${SITE}${p}</loc><lastmod>${D.CHECKED}</lastmod></url>`).join('')}</urlset>\n`);
 // Cloudflare Pages / Netlify headers: strict CSP (the one inline script is allowed by hash), long cache for hashed assets.
 await write(join(OUT, '_headers'), `/*
   Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-${HEAD_HASH}'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'none'; frame-ancestors 'none'; base-uri 'none'

@@ -97,6 +97,11 @@ export const SRC = {
   ra12326: { name: 'Republic Act No. 12326 (BSKE moved to November 2028; approved 24 September 2026)', url: 'https://lawphil.net/statutes/repacts/ra2026/ra_12326_2026.html' },
   proc973: { name: 'Proclamation No. 973, s. 2025 (2024 POPCEN counts declared official)', url: 'https://lawphil.net/executive/proc/proc2025/proc_973_2025.html' },
   cmciAbout: { name: 'DTI — About the CMCI', url: 'https://cmci.dti.gov.ph/about-index.php' },
+  phivolcsAlert: { name: 'PHIVOLCS — Volcano Alert Levels (Mayon, revised 14 January 2018)', url: 'https://www.phivolcs.dost.gov.ph/volcano-alert-levels/' },
+  pagasaTcws: { name: 'PAGASA — Tropical Cyclone Wind Signal (system in use since 23 March 2022)', url: 'https://www.pagasa.dost.gov.ph/learning-tools/tropical-cyclone-wind-signal' },
+  openInfo: { name: 'tabacocity.com.ph — Open Information: History of Tabaco', url: 'https://tabacocity.com.ph/open-information/' },
+  bacApi: { name: 'tabacocity.com.ph — Bids & Awards Committee posts (WordPress API, category “bac”)', url: 'https://tabacocity.com.ph/wp-json/wp/v2/posts?categories=6' },
+  bacPage: { name: 'tabacocity.com.ph — Bids & Awards Committee', url: 'https://tabacocity.com.ph/bac-legal/' },
   pagasa: { name: 'PAGASA — weather forecasts and typhoon bulletins', url: 'https://www.pagasa.dost.gov.ph/' },
   psgc: { name: 'PSA — Philippine Standard Geographic Code', url: 'https://psa.gov.ph/classification/psgc' },
   psaserbilis: { name: 'PSA Serbilis (official online civil registry copies)', url: 'https://www.psaserbilis.com.ph/' },
@@ -406,4 +411,34 @@ export const GAPS = [
   'Barangay PSGC codes, urban/rural classification and 2024 POPCEN counts per barangay',
   'The 2025 and 2026 annual budgets (appropriation ordinances) and the per-city NTA for 2025–2027',
   'Whether Tabaco adopted the full national salary schedule',
+];
+
+// Brief history. Only events stated by the city's own History page and/or Wikipedia (which cites it);
+// disagreements are explained in `info`. Wikipedia-only items without a visible citation are left out.
+export const HISTORY = [
+  { y: '1587', t: 'Franciscan missionaries begin work in the area, the start of Tabaco’s recorded history.', src: ['openInfo', 'wiki'], info: 'The city’s History page says the 1587 missionary work converted the people of Cagsawa; Wikipedia places it in Tabaco itself.' },
+  { y: '1616', t: 'Fr. Pedro de Alcareso becomes Tabaco’s first permanent priest and builds a church for St. John the Baptist, still the city’s patron.', src: ['openInfo', 'wiki'], info: 'The city’s page calls it a stone church; Wikipedia does not say what it was built of.' },
+  { y: '1811', t: 'A powerful typhoon, remembered as “Bagiong Oguis”, devastates the town.', src: ['openInfo', 'wiki'], info: 'Spelled “Bagiong Oguis” on the city’s page and “Baguiong Oguis” on Wikipedia.' },
+  { y: '1814', t: 'Mayon Volcano has its most destructive eruption. The city’s page says Tabaco was spared much of it.', src: ['openInfo', 'wiki'] },
+  { y: '1900', t: 'American troops under Col. Walter Howe arrive in Tabaco on 9 February.', src: ['openInfo', 'wiki'] },
+  { y: '1946', t: 'By Philippine independence, Tabaco is again a thriving town.', src: ['openInfo', 'wiki'], info: 'The city’s page gives no year; Wikipedia says 1946, the year of independence.' },
+  { y: '2001', t: 'Republic Act No. 9020 (approved 5 March 2001) makes Tabaco a component city, ratified by plebiscite on 24 March, now Charter Day.', src: ['ra9020', 'wiki'], info: 'Wikipedia says the law was signed on 5 February 2001, but the law’s own text on Lawphil is dated 5 March 2001. The plebiscite date is from Wikipedia.' },
+  { y: '2025', t: 'Tabaco is reclassified from a 4th-class to a 3rd-class city based on its income.', src: ['do074'] },
+];
+
+// PHIVOLCS alert levels for Mayon (paraphrased). PDZ = 6-km Permanent Danger Zone.
+export const ALERT_LEVELS = [
+  { n: 0, name: 'No alert', means: 'Quiet. All monitored signs are at normal levels.', act: 'Entry into the 6-km Permanent Danger Zone is still not advised: steam-driven explosions and ash puffs can happen without warning.' },
+  { n: 1, name: 'Abnormal', means: 'Low-level unrest: a slight rise in earthquakes and volcanic gas. No eruption is imminent.', act: 'No entry into the 6-km Permanent Danger Zone.' },
+  { n: 2, name: 'Increasing unrest', means: 'Moderate unrest driven by magma, which could eventually lead to an eruption.', act: 'No entry into the 6-km zone; it may be extended to 7 km where the crater rim is low.' },
+  { n: 3, name: 'Increased tendency towards hazardous eruption', means: 'Magma is close to or at the crater. A hazardous eruption is possible within weeks.', act: 'Extending the danger zone on the low-rim side will be considered. Follow CDRRMO evacuation orders.' },
+  { n: 4, name: 'Hazardous eruption imminent', means: 'A hazardous eruption is possible within days.', act: 'Danger zone extended to 8 km or more. Evacuate when told to.' },
+  { n: 5, name: 'Hazardous eruption', means: 'Eruption under way: pyroclastic flows, tall ash columns and wide ashfall. Flows may sweep down gullies and channels.', act: 'More danger areas may be declared as the eruption goes on. Stay out of all danger zones.' },
+];
+
+// PAGASA Tropical Cyclone Wind Signals: expected wind and warning lead time.
+export const WIND_SIGNALS = [
+  { n: 1, wind: '39–61 km/h', lead: '36 hours' }, { n: 2, wind: '62–88 km/h', lead: '24 hours' },
+  { n: 3, wind: '89–117 km/h', lead: '18 hours' }, { n: 4, wind: '118–184 km/h', lead: '12 hours' },
+  { n: 5, wind: '185 km/h or more', lead: '12 hours' },
 ];

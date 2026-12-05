@@ -118,12 +118,13 @@
   // Filter a table by typing.
   for (const f of $$('[data-filter]')) {
     const t = $(f.dataset.filter), out = $('output', f.closest('.filter')), input = $('input', f.closest('.filter')) || f;
-    const rows = [...t.tBodies[0].rows];
+    const rows = [...t.tBodies[0].rows], fold = x => x.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    for (const r of rows) if (!r.dataset.s) r.dataset.s = fold(r.textContent);
     input.addEventListener('input', () => {
       const q = input.value.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
       let n = 0;
       for (const r of rows) { const hit = !q || r.dataset.s.includes(q); r.hidden = !hit; n += hit; }
-      if (out) out.textContent = q ? `${n} of ${rows.length} shown` : `${rows.length} barangays`;
+      if (out) out.textContent = q ? `${n} of ${rows.length} shown` : `${rows.length} ${f.dataset.noun || 'barangays'}`;
     });
   }
 

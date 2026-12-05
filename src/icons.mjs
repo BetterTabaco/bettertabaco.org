@@ -40,7 +40,7 @@ export const ico = (n, cls = 'ico') => `<svg class="${cls}" viewBox="0 0 24 24" 
 export const MARK = '<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="8" fill="#0066eb"/><path d="M5 23 13.6 9.6c.9-1.4 1.9-1.4 2.8 0L27 23" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/><path d="M5 26.5c2 0 2-1.2 4-1.2s2 1.2 4 1.2 2-1.2 4-1.2 2 1.2 4 1.2 2-1.2 4-1.2" fill="none" stroke="#9cc3ff" stroke-width="1.8" stroke-linecap="round"/></svg>';
 
 export const NAV = [
-  ['/', 'Home'], ['/services/', 'Services'], ['/government/', 'Government'], ['/barangays/', 'Barangays'],
-  ['/statistics/', 'Statistics'], ['/budget/', 'Transparency'], ['/contact/', 'Contact'],
+  ['/', 'Home'], ['/services/', 'Services'], ['/government/', 'Government'], ['/legislative/', 'Legislative'], ['/barangays/', 'Barangays'],
+  ['/statistics/', 'Statistics'], ['/budget/', 'Transparency'], ['/hazards/', 'Hazards'], ['/contact/', 'Contact'],
 ];
 

@@ -1,5 +1,19 @@
 # DEVLOG
 
+## 2026-12-05 — Hazards, procurement, legislative, history, FAQ/terms/sitemap, Filipino & Bikol
+
+- **Hazards (`/hazards/`):** Mayon alert levels 0–5 paraphrased from PHIVOLCS (revised 14 Jan 2018); PAGASA wind signals 1–5 (wind and lead time); 12 evacuation centers; links to live sources. Level 3 is highlighted as “last advisory we saw”, not a live reading.
+  - **Not done:** an official go-bag checklist. OCD, NDRRMC, the Official Gazette and PIA blocked automated access (HTTP 403), and nothing is listed without a source. Needs a manual source check.
+- **Procurement (`/procurement/`):** `scripts/fetch-bac.mjs` reads category `bac` (id 6) from the city's WordPress API. 748 posts (3 Oct 2025 – 3 Dec 2026): 429 notices of award, 139 RFQs, 80 ITBs, 56 NTPs, 44 other. 208 titles state an Approved Budget for the Contract, totalling ₱353.3M; this can double-count, because RFQ/ITB/NOA posts for one project may repeat it.
+  - Supplier names are parsed from 166 of 429 award titles; older titles put the supplier only in the PDF.
+  - **Open:** the NOA PDFs are scanned images (no text layer), so award amounts need OCR, which is not installed here.
+- **Legislative (`/legislative/`):** executive orders by year, links to the official repository (still 0 ordinances), and how to request a copy.
+- **History:** 8 dated events on `/statistics/#history` and 4 on the home page. Each cites the city's History page and/or Wikipedia/RA 9020, with disagreements in notes: 1587 Cagsawa vs Tabaco; RA 9020 dated 5 Feb on Wikipedia vs 5 Mar on Lawphil. Wikipedia-only items with no visible citation (1731, 1952, 1966 seal) are left out.
+- **FAQ, Terms of use, Sitemap** pages, linked from the footer as on the template.
+- **Filipino and Central Bikol:** home page and site chrome at `/fil/` and `/bcl/`, with an EN · FIL · BCL switch in the top bar and hreflang links. **Draft translations, not reviewed by native speakers:** the pages say so and link to issues. Inner pages are still English.
+- **Multi-year budget:** the 2019–2027 chart already existed on `/budget/`; the home page now links to it under “Follow the Public Money”.
+- **Nav** is now Home · Services · Government · Legislative · Barangays · Statistics · Transparency · Hazards · Contact. The full menu shows at ≥1240 px; below that, a Menu button.
+
 ## 2026-12-05 — Better LGU layout
 
 - **Survey (owner request: look like the other Better LGU sites):** read betterlaspinas, bettersolano, bettermarikina, bettersanfernando, betterbaguio, betterbacolod, bettercalapan and lgu.bettergov.ph/guide. The guide sets no required layout. The most common format is the BetterSolano template: Solano, Marikina and Las Piñas use it, and betterlegazpi's repo was created from it. betterlegazpi.org itself did not resolve on 5 Dec 2026. Betteririga and betternaic returned HTTP 402; betterlb and bettersanpedro render only with JavaScript.
