@@ -126,6 +126,25 @@ await check('layout: footer buttons keep their padding; Unofficial bar is full w
   expect(logo.length === 2 && logo.every(x => x > 40), `logo widths ${logo}`);
 });
 
+await check('layout: the header fits: name never cut off or under the menu (1240–1700 px), phones down to 320 px', async () => {
+  for (const p of ['/', '/fil/', '/bcl/']) for (const w of [1240, 1300, 1380, 1440, 1540, 1700]) {
+    await b.goto(p, { width: w, height: 700 });
+    const r = await b.ev(`(() => { const l = document.querySelector('.bar .logo'), n = document.querySelector('.bar .nav'), t = l.querySelector('span'); return { shown: getComputedStyle(n).display !== 'none', gap: n.getBoundingClientRect().left - l.getBoundingClientRect().right, cut: t.scrollWidth > t.clientWidth + 1 }; })()`);
+    expect(!r.shown || (r.gap >= 8 && !r.cut), `${p} at ${w}px: name ${r.cut ? 'cut off' : 'fits'}, ${Math.round(r.gap)}px from the menu`);
+  }
+  for (const w of [320, 360, 390]) {
+    await b.goto('/', { width: w, height: 700, phone: true });
+    const r = await b.ev(`(() => { const t = document.querySelector('.bar .logo span'); return { btn: document.querySelector('.bar .iconbtn').getBoundingClientRect().width, cut: t.scrollWidth > t.clientWidth + 1, wide: document.documentElement.scrollWidth > innerWidth }; })()`);
+    expect(r.btn >= 44 && !r.cut && !r.wide, `phone ${w}px: theme button ${Math.round(r.btn)}px wide, name ${r.cut ? 'cut off' : 'fits'}${r.wide ? ', page scrolls sideways' : ''}`);
+  }
+  await b.goto('/');
+  await b.click(await b.centre('.hero h1')); // move away, then hover the logo
+  const [x, y] = await b.centre('.bar .logo svg');
+  await b.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y });
+  expect(await b.ev(`getComputedStyle(document.querySelector('.bar .logo svg')).transform`) === 'none', 'the header logo moves on hover; it should stay still');
+  expect(await b.ev(`!!document.querySelector('.hero .hero-mark')`), 'the home banner has no logo');
+});
+
 b.close();
 for (const [ok, name, why] of results) console.log(`${ok ? '✔' : '✖'} ${name}${ok ? '' : `\n    ${why}`}`);
 const failed = results.filter(r => !r[0]).length;

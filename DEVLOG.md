@@ -1,5 +1,14 @@
 # DEVLOG
 
+## 2026-12-05 — Header fixed; blue logo; logo on the home banner
+
+- **Header:** the wider logo pushed "BetterTabaco" under the menu between 1240 and about 1500 px (cut to "BetterTabac"). The logo and name no longer shrink, and the header logo is 30 px tall (22–24 px on small phones).
+  - On screens 360 px and narrower, padding and gaps are tighter so the theme and Menu buttons keep their size at 320 px.
+  - `check:ui` now measures the header at 1240–1700 px (en, fil, bcl) and on 320–390 px phones.
+- **No animation:** the header logo no longer tilts on hover, as the owner asked.
+- **Blue logo,** as on the other Better LGU sites (owner's note): brand blue in the header, the footer's light blue in the footer. It matches "Tabaco" in the name.
+- **Home banner:** a large white logo above the "Tabaco City, Albay" pill, not animated and hidden from screen readers.
+
 ## 2026-12-05 — Tests and CI; three bugs they found
 
 - **`npm test`** (`test/`, Node's test runner): data, search words and the built output. That covers sources, barangays, hotlines, places and pins inside their barangays, the loose spelling, Bikol words, links and anchors, the search index, the CSP hash and the offline files. 45 tests.

@@ -85,9 +85,14 @@ a:hover{text-decoration-thickness:2px}
 /* Masthead */
 .bar{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--page) 94%,transparent);backdrop-filter:saturate(1.4) blur(8px);border-bottom:1px solid var(--rule);view-transition-name:bar}
 .bar .wrap{display:flex;align-items:center;gap:12px;min-height:64px}
-.logo{display:inline-flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-weight:800;font-size:19px;letter-spacing:-.02em;min-height:var(--tap);margin-right:auto}
-.logo svg.mark{flex-shrink:0;width:auto;height:36px;aspect-ratio:70.68/43.05;transition:transform .5s var(--ease-spring);transform-origin:50% 80%}
-.logo:hover svg.mark{transform:rotate(-4deg) scale(1.05)}
+.logo{display:inline-flex;flex-shrink:0;white-space:nowrap;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-weight:800;font-size:19px;letter-spacing:-.02em;min-height:var(--tap);margin-right:auto}
+/* The logo takes the brand blue, like the Better LGU sites, and matches "Tabaco" in the name. */
+.logo svg.mark{flex-shrink:0;width:auto;height:30px;aspect-ratio:70.68/43.05;color:var(--color-primary-500)}
+.foot .logo svg.mark{height:36px;color:#9cc3ff}
+@media(max-width:400px){.bar .logo{gap:6px;font-size:18px}.bar .logo svg.mark{height:24px}}
+@media(max-width:360px){.bar .wrap{padding-inline:12px;gap:8px}.bar .logo{font-size:16px}.bar .logo svg.mark{height:22px}}
+.bar .iconbtn,.bar .menu{flex-shrink:0}
+.hero-mark{display:block;width:auto;height:clamp(64px,4rem + 3vw,104px);aspect-ratio:70.68/43.05;margin:0 0 20px;color:#fff}
 .logo span{color:var(--color-primary-500)}
 .nav{display:none}
 .nav ul{display:flex;gap:2px;margin:0;padding:0;list-style:none}

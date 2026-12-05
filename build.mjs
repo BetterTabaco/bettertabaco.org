@@ -133,6 +133,7 @@ const home = () => {
   const tile = (icon, value, label, extra = '') => `<div class="glance-card"><span class="ico-box">${ico(icon)}</span><dl><dt>${label}${extra}</dt><dd>${value}</dd></dl></div>`;
   return `${LANG !== 'en' ? `<div class="util-bar"><div class="wrap"><span>${L(`This page is a draft translation. Other pages are in English for now.`)} <a href="${REPO}/issues/new" rel="noopener">${L(`Help improve it`)}</a></span></div></div>` : ''}<section class="hero" aria-labelledby="hero-h"><div class="wrap hero-grid">
 <div class="hero-text">
+${MARK.replace('class="mark"', 'class="hero-mark"')}
 <p class="eyebrow">${L(`Tabaco City, Albay · community-run, unofficial`)}</p>
 <h1 id="hero-h">${L(`Welcome to`)} <span class="brand">BetterTabaco<span>.org</span></span></h1>
 <p class="lede">${L(`Access government services, information, and resources for the people of Tabaco City, Albay.`)}</p>
