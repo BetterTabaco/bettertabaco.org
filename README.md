@@ -208,13 +208,19 @@ When you fix a bug, add a check that would have caught it.
 
 ## Deploy
 
-The site is static, so any static host works. For Cloudflare Pages or Netlify:
+The site is hosted on **Cloudflare Pages**, connected to this repo. Every push to `main` deploys the live site. Other branches and pull requests get their own preview address.
 
-- **Build command:** `node build.mjs`
-- **Output directory:** `dist`
-- **Node version:** 18 or newer
+| Setting | Value |
+|---|---|
+| Production branch | `main` |
+| Framework preset | None |
+| Build command | `node build.mjs` |
+| Build output directory | `dist` |
+| Node version | 22 (from `.node-version`) |
 
-The build writes `dist/_headers`: security headers (a strict Content Security Policy that allows the one inline script by hash) and cache rules. Hosts that don't read `_headers` need the same headers set in their own config.
+- The build writes `dist/_headers`, which Pages applies: a strict Content Security Policy (the one inline script is allowed by its hash), security headers and cache rules. `dist/404.html` is the not-found page.
+- **Don't turn on Cloudflare Web Analytics** or anything else that injects scripts: the site makes no third-party requests, and the CSP would block them anyway.
+- Another static host works the same way (same build command and output folder), but it must send the headers from `dist/_headers`.
 
 ## Known gaps
 
