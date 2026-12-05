@@ -221,3 +221,91 @@
     const live = document.getElementById('live'); if (live) live.textContent = 'Message hidden. The emergency page is still linked in the red bar at the top.';
   });
 })();
+
+// Map zoom and pan (src/map.mjs). Buttons, drag, pinch, Ctrl/⌘ + wheel. The view never leaves the
+// map's own area, zoom is 1×–8×, and the scale bar is redrawn for the current zoom.
+(() => {
+  for (const fig of document.querySelectorAll('[data-map]')) {
+    const svg = fig.querySelector('svg[role=group]'), z = svg.querySelector('.zoom'), tools = fig.querySelector('.map-tools');
+    const fixed = [...svg.querySelectorAll('.at')], sb = svg.querySelector('.sb'), sbPath = sb.querySelector('path'), sbText = sb.querySelector('text');
+    const W = +fig.dataset.w, H = +fig.dataset.h, KM = +fig.dataset.km, MAX = 8;
+    const btn = k => tools.querySelector(`[data-zoom="${k}"]`), status = tools.querySelector('[aria-live]');
+    let s = 1, tx = 0, ty = 0, u = 1;
+    tools.hidden = false; fig.querySelector('.map-hint').hidden = false;
+
+    const clamp = () => { s = Math.min(MAX, Math.max(1, s)); tx = Math.min(0, Math.max(W - W * s, tx)); ty = Math.min(0, Math.max(H - H * s, ty)); };
+    const scaleBar = () => {
+      const per = KM * s, max = 120 * u; // map units per km; longest bar we want
+      const km = [10, 5, 2, 1, 0.5, 0.2, 0.1].find(k => k * per <= max) || 0.1, L = Math.round(km * per * 10) / 10;
+      sbPath.setAttribute('d', `M0 0H${L}M0 ${-6 * u}V0M${L} ${-6 * u}V0`);
+      sbText.setAttribute('x', L / 2); sbText.setAttribute('y', -10 * u);
+      sbText.textContent = km >= 1 ? `${km} km` : `${km * 1000} m`;
+    };
+    const apply = (announce) => {
+      clamp();
+      z.setAttribute('transform', `translate(${tx} ${ty}) scale(${s})`);
+      for (const e of fixed) e.setAttribute('transform', `translate(${tx + e.dataset.x * s} ${ty + e.dataset.y * s})`);
+      scaleBar();
+      btn('in').disabled = s >= MAX; btn('out').disabled = s <= 1; btn('reset').disabled = s <= 1;
+      fig.classList.toggle('zoomed', s > 1);
+      if (announce) status.textContent = s <= 1 ? 'Whole map shown' : `Zoomed to ${Math.round(s * 10) / 10} times`;
+    };
+    const size = () => { const w = svg.getBoundingClientRect().width; if (!w) return; u = Math.max(1, W / w); fig.style.setProperty('--u', u.toFixed(3)); fig.classList.toggle('small', w < 560); apply(); };
+    new ResizeObserver(size).observe(svg);
+
+    const toMap = (cx, cy) => { const r = svg.getBoundingClientRect(); return [(cx - r.left) * W / r.width, (cy - r.top) * H / r.height]; };
+    const zoomAt = (factor, px, py, announce) => {
+      const ns = Math.min(MAX, Math.max(1, s * factor));
+      tx = px - (px - tx) * ns / s; ty = py - (py - ty) * ns / s; s = ns; apply(announce);
+    };
+    btn('in').addEventListener('click', () => zoomAt(2, W / 2, H / 2, true));
+    btn('out').addEventListener('click', () => zoomAt(0.5, W / 2, H / 2, true));
+    btn('reset').addEventListener('click', () => { s = 1; tx = ty = 0; apply(true); });
+    svg.addEventListener('wheel', e => {
+      if (!e.ctrlKey && !e.metaKey) return; // plain wheel scrolls the page
+      e.preventDefault(); const [px, py] = toMap(e.clientX, e.clientY); zoomAt(Math.exp(-e.deltaY * 0.0025), px, py);
+    }, { passive: false });
+
+    // Drag to pan (when zoomed), two fingers to pinch. A drag never follows the link under it.
+    const pts = new Map(); let moved = false, start = null;
+    svg.addEventListener('pointerdown', e => {
+      pts.set(e.pointerId, [e.clientX, e.clientY]); moved = false;
+      start = { s, tx, ty, pts: new Map(pts) };
+    });
+    svg.addEventListener('pointermove', e => {
+      if (!pts.has(e.pointerId)) return;
+      pts.set(e.pointerId, [e.clientX, e.clientY]);
+      const r = svg.getBoundingClientRect(), k = W / r.width;
+      if (pts.size === 1 && start.pts.size === 1) {
+        const [x0, y0] = start.pts.get(e.pointerId) || [e.clientX, e.clientY];
+        const dx = (e.clientX - x0) * k, dy = (e.clientY - y0) * k;
+        if (!moved && Math.hypot(dx, dy) < 6 * k) return;
+        if (s <= 1) return; // nothing to pan at full view; let the page scroll
+        if (!moved) { moved = true; svg.setPointerCapture(e.pointerId); fig.classList.add('dragging'); }
+        tx = start.tx + dx; ty = start.ty + dy; apply();
+      } else if (pts.size === 2) {
+        const [a, b] = [...pts.values()], [a0, b0] = [...start.pts.values()];
+        if (!a0 || !b0 || start.pts.size !== 2) { start = { s, tx, ty, pts: new Map(pts) }; return; }
+        e.preventDefault(); moved = true;
+        const d0 = Math.hypot(a0[0] - b0[0], a0[1] - b0[1]) || 1, d1 = Math.hypot(a[0] - b[0], a[1] - b[1]);
+        const [cx0, cy0] = toMap((a0[0] + b0[0]) / 2, (a0[1] + b0[1]) / 2), [cx1, cy1] = toMap((a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+        const ns = Math.min(MAX, Math.max(1, start.s * d1 / d0));
+        tx = cx1 - (cx0 - start.tx) * ns / start.s; ty = cy1 - (cy0 - start.ty) * ns / start.s; s = ns; apply();
+      }
+    });
+    const end = e => { pts.delete(e.pointerId); fig.classList.remove('dragging'); start = { s, tx, ty, pts: new Map(pts) }; };
+    svg.addEventListener('dragstart', e => e.preventDefault()); // links would otherwise start a native drag
+    svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
+    svg.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+
+    // Keyboard: if a focused barangay or pin is out of view, move the map to show it.
+    svg.addEventListener('focusin', e => {
+      if (s <= 1) return;
+      const r = e.target.getBoundingClientRect(), v = svg.getBoundingClientRect();
+      if (r.left >= v.left && r.right <= v.right && r.top >= v.top && r.bottom <= v.bottom) return;
+      const [px, py] = toMap((r.left + r.right) / 2, (r.top + r.bottom) / 2);
+      tx += W / 2 - px; ty += H / 2 - py; apply();
+    });
+    size();
+  }
+})();

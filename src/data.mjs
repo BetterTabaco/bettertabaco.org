@@ -36,6 +36,7 @@ export const SRC = {
   ports: { name: 'Dateline Ibalon, 4 June 2025 — The ports of Tabaco, San Andres and Virac', url: 'https://dateline-ibalon.com/2025/06/the-ports-of-tabaco-san-andres-and-virac-maritime-gateways-in-albay-and-catanduanes/' },
   phivolcsPdz: { name: 'PHIVOLCS — Mayon activity report, 1–10 June 2023 (barangays in the 6-km danger zone)', url: 'https://www.phivolcs.dost.gov.ph/volcanic-activity-report-mayon-volcano-albay-province-1-10-june-2023/' },
   seaSuspend: { name: 'Daily Tribune, 21 October 2026 — Sea travel suspended in 5 Bicol provinces due to gale warning', url: 'https://tribune.net.ph/2026/10/21/sea-travel-suspended-in-5-bicol-provinces-due-to-gale-warning' },
+  osm: { name: 'OpenStreetMap — national roads and place locations (© OpenStreetMap contributors, ODbL)', url: 'https://www.openstreetmap.org/copyright' },
   brgyMap: { name: 'Barangay boundaries: NAMRIA and PSA via OCHA COD-AB (CC BY-IGO), as converted by faeldon/philippines-json-maps (PSGC 3Q 2026)', url: 'https://github.com/faeldon/philippines-json-maps' },
   mayonWiki: { name: 'Wikipedia — Mayon (summit coordinates)', url: 'https://en.wikipedia.org/wiki/Mayon' },
   alvarezGuerra: { name: 'Juan Álvarez Guerra, Viajes por Filipinas: De Manila á Albay (Madrid, 1887), ch. XIII — Project Gutenberg', url: 'https://www.gutenberg.org/ebooks/12275' },
@@ -500,17 +501,19 @@ export const WIND_SIGNALS = [
 
 // Tourism page. Every line comes from the cited pages; the city's own attraction pages give only a
 // name, a tagline and a barangay, so most cards are short on purpose. No hours, fees or businesses.
+// `at`: [longitude, latitude] from OpenStreetMap, only where a mapped feature matches the place by name
+// (and falls in the barangay given). Places without `at` get no pin on the map.
 export const TOURISM = {
   places: [
-    { name: 'St. John the Baptist Parish Church', where: 'Poblacion', icon: 'home', text: 'The city’s main church. Tabaco’s first permanent priest, Fr. Pedro de Alcareso, built a stone church here for St. John the Baptist in 1616, and the saint has been the town’s patron ever since.', src: ['attractions', 'openInfo'] },
+    { name: 'St. John the Baptist Parish Church', at: [123.72915, 13.35962], where: 'Poblacion', icon: 'home', text: 'The city’s main church. Tabaco’s first permanent priest, Fr. Pedro de Alcareso, built a stone church here for St. John the Baptist in 1616, and the saint has been the town’s patron ever since.', src: ['attractions', 'openInfo'] },
     { name: 'Tabak making in Cobo', where: 'Cobo', icon: 'fire', text: 'Blacksmiths in Barangay Cobo forge bolos, knives, scissors and other blades, and some workshops show visitors how it’s done. The tabak (bolo) is behind the city’s name legends and its festival.', src: ['attractions', 'coboSmiths'] },
-    { name: 'Bahay na Bato ni Angela Manalang-Gloria', where: 'J.B. Berces Street', icon: 'book', text: 'A stone house that was once the trading office of Smith, Bell & Co., an abacá firm. The poet Angela Manalang-Gloria bought it in 1965 and made it her home.', src: ['attractions', 'smithBell'], info: 'We found no source saying whether the house is open to visitors. Ask the tourism office.' },
+    { name: 'Bahay na Bato ni Angela Manalang-Gloria', at: [123.73172, 13.35996], where: 'J.B. Berces Street', icon: 'book', text: 'A stone house that was once the trading office of Smith, Bell & Co., an abacá firm. The poet Angela Manalang-Gloria bought it in 1965 and made it her home.', src: ['attractions', 'smithBell'], info: 'We found no source saying whether the house is open to visitors. Ask the tourism office.' },
     { name: 'San Miguel Island', where: 'San Miguel', icon: 'anchor', text: 'An island off Tabaco’s coast; the city calls itself the gateway to it. Boats leave from Tabaco Port.', src: ['attractions', 'travelInfo'], info: 'We found no published boat schedule or fare. Ask at the port or the tourism office.' },
     { name: 'Sagurong Marine Sanctuary', where: 'Sagurong, San Miguel Island', icon: 'map', text: 'A protected reef where fishing is not allowed. Protection began in 1998 over about 2 km² as the San Miguel Island Marine Fishery Reserve, and in 2002 it was named the country’s second best managed reef.', src: ['attractions', 'sagurong2002'], info: 'The size, rules and award are from a 2002 news report. Check the current rules with the tourism office before you go.' },
     { name: 'Punta Beach', where: 'Punta', icon: 'sun', text: 'A quiet stretch of coast for fresh seafood and sunsets.', src: ['attractions', 'travelInfo'] },
     { name: 'Oras Falls', where: 'Oras', icon: 'cloud', text: 'A waterfall in the uplands, which the city describes as a hidden cascade.', src: ['attractions'] },
-    { name: 'Hiraya Manawari Nature Park', where: 'San Vicente, on the Ligao–Tabaco Road', icon: 'pin', text: 'A nature park. In 2024, work began near its entrance on Bicol’s first DOT–TIEZA Tourist Rest Area, with restrooms, a lounge and a tourist information hub.', src: ['attractions', 'hirayaRest'], info: 'We haven’t confirmed whether the rest area is finished.' },
-    { name: 'Mayon Planetarium and Science Park', where: 'Buang', icon: 'mountain', text: 'A planetarium and geology museum with a view of Mayon, opened in 2006.', src: ['attractions', 'planetarium'], pdz: true },
+    { name: 'Hiraya Manawari Nature Park', at: [123.69304, 13.35486], where: 'San Vicente, on the Ligao–Tabaco Road', icon: 'pin', text: 'A nature park. In 2024, work began near its entrance on Bicol’s first DOT–TIEZA Tourist Rest Area, with restrooms, a lounge and a tourist information hub.', src: ['attractions', 'hirayaRest'], info: 'We haven’t confirmed whether the rest area is finished.' },
+    { name: 'Mayon Planetarium and Science Park', at: [123.67199, 13.2842], where: 'Buang', icon: 'mountain', text: 'A planetarium and geology museum with a view of Mayon, opened in 2006.', src: ['attractions', 'planetarium'], pdz: true },
     { name: 'Beauyon Mayon Vulkanik Garden Park', where: 'Buang', icon: 'mountain', text: 'A garden park facing Mayon Volcano.', src: ['attractions'], pdz: true },
   ],
   events: [

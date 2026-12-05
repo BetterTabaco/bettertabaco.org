@@ -1,6 +1,10 @@
 // Barangay map of Tabaco, drawn as inline SVG at build time from src/map/tabaco.topo.json
 // (refresh it with scripts/make-map.mjs). No map library, no tiles, no requests: it works offline.
-// Each barangay is a link to its row on /barangays/. The same function draws the hazard version.
+//
+// Layers: .zoom holds everything that scales with the map (land, roads, barangays, the danger-zone
+// ring); .at items are labels, pins and markers that sit at a map point but keep their size on
+// screen (site.js moves them as the map zooms and pans, and sizes them with --u). Without
+// JavaScript the map is still complete, just not zoomable.
 import { readFileSync } from 'node:fs';
 import { esc, num } from './ui.mjs';
 
@@ -18,8 +22,9 @@ for (const a of ARCS) for (const [lon, lat] of a) { minLon = Math.min(minLon, lo
 const COS = Math.cos(((minLat + maxLat) / 2) * Math.PI / 180), PAD = 18, W = 1000;
 const K = (W - 2 * PAD) / ((maxLon - minLon) * COS), H = Math.round((maxLat - minLat) * K + 2 * PAD);
 const P = ([lon, lat]) => [PAD + (lon - minLon) * COS * K, PAD + (maxLat - lat) * K];
-const KM = K / 111.32; // pixels per km (north–south; east–west is the same after the COS factor)
+const KM = K / 111.32; // map units per km
 const f = v => Math.round(v * 10) / 10;
+const line = pts => 'M' + pts.map(P).map(([x, y]) => `${f(x)} ${f(y)}`).join('L');
 
 const ring = idx => {
   const pts = [];
@@ -27,28 +32,31 @@ const ring = idx => {
   return pts;
 };
 const polys = g => g.type === 'Polygon' ? [g.arcs] : g.arcs;
-const dOf = g => polys(g).map(p => p.map(r => 'M' + ring(r).map(P).map(([x, y]) => `${f(x)} ${f(y)}`).join('L') + 'Z').join('')).join('');
-
-// Label point: centroid of the largest ring.
-const centroid = g => {
-  let best = null, bestA = 0;
-  for (const p of polys(g)) {
-    const pts = ring(p[0]).map(P); let a = 0, cx = 0, cy = 0;
-    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const c = pts[j][0] * pts[i][1] - pts[i][0] * pts[j][1]; a += c; cx += (pts[j][0] + pts[i][0]) * c; cy += (pts[j][1] + pts[i][1]) * c; }
-    if (Math.abs(a) > bestA) { bestA = Math.abs(a); best = [cx / (3 * a), cy / (3 * a)]; }
-  }
-  return best;
-};
+const dOf = g => polys(g).map(p => p.map(r => line(ring(r)) + 'Z').join('')).join('');
 
 // Borders: arcs used by two barangays are inner borders; arcs used once are the city's edge.
 const use = new Map();
 for (const g of OBJ.geometries) for (const p of polys(g)) for (const r of p) for (const i of r) { const k = i < 0 ? ~i : i; use.set(k, (use.get(k) || 0) + 1); }
-const arcD = k => 'M' + ARCS[k].map(P).map(([x, y]) => `${f(x)} ${f(y)}`).join('L');
-const INNER = [...use].filter(([, n]) => n > 1).map(([k]) => arcD(k)).join('');
-const EDGE = [...use].filter(([, n]) => n === 1).map(([k]) => arcD(k)).join('');
+const INNER = [...use].filter(([, n]) => n > 1).map(([k]) => line(ARCS[k])).join('');
+const EDGE = [...use].filter(([, n]) => n === 1).map(([k]) => line(ARCS[k])).join('');
 
-// Neighbouring land (Bicol's provinces, clipped and simplified by make-map.mjs), drawn as one shape.
-const LAND = (TOPO.land || []).map(r => 'M' + r.map(P).map(([x, y]) => `${f(x)} ${f(y)}`).join('L') + 'Z').join('');
+// Neighbouring land (Bicol's provinces, clipped and simplified by make-map.mjs), drawn as one shape,
+// with each neighbouring town's name at the roomiest point of its visible part.
+const LAND = (TOPO.land || []).map(r => line(r) + 'Z').join('');
+export const TOWNS = (TOPO.towns || []).filter(t => t.room_km >= 0.7);
+// National roads (OpenStreetMap, highway=primary): one path, plus a route label per road inside Tabaco.
+const ROADS = (TOPO.roads || []).map(r => line(r.pts)).join('');
+const inRing = ([x, y], r) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > y) !== (r[j][1] > y) && x < (r[j][0] - r[i][0]) * (y - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; };
+const CITY_RINGS = OBJ.geometries.flatMap(g => polys(g).map(p => ring(p[0])));
+const inCity = p => CITY_RINGS.some(r => inRing(p, r));
+const SHIELDS = (() => {
+  const out = [];
+  for (const ref of ['N630', 'N636']) {
+    const pts = (TOPO.roads || []).filter(r => r.ref === ref).flatMap(r => r.pts).filter(p => inCity(p) && (ref === 'N630' ? p[1] < 13.345 : p[0] < 123.7)).sort((a, b) => a[1] - b[1]);
+    if (pts.length) out.push([ref, pts[Math.floor(pts.length * (ref === 'N630' ? 0.5 : 0.35))]]);
+  }
+  return out;
+})();
 
 export const MAP_SOURCE = TOPO.source;
 export const MAP_NAMES = OBJ.geometries.map(g => g.properties.adm4_en);
@@ -56,41 +64,75 @@ export const MAP_NAMES = OBJ.geometries.map(g => g.properties.adm4_en);
 // Mayon's summit (Wikipedia, "Mayon"), for the 6-km Permanent Danger Zone ring.
 const MAYON = [123.685, 13.25666667];
 const ISLAND = ['Agnas', 'Hacienda', 'Rawis', 'Sagurong', 'Visita'];
+const islandTop = (() => {
+  const pts = OBJ.geometries.filter(g => ISLAND.includes(g.properties.adm4_en)).flatMap(g => polys(g).flatMap(p => ring(p[0]))).map(P);
+  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+  return [(Math.min(...xs) + Math.max(...xs)) / 2 - 30, Math.max(...ys) + 4]; // below the island, over the sea
+})();
+
+// A label or marker fixed to a map point. `body` is drawn around (0, 0).
+const at = ([x, y], body, cls = '', extra = '') => `<g class="at ${cls}" data-x="${f(x)}" data-y="${f(y)}" transform="translate(${f(x)} ${f(y)})"${extra}><g class="u">${body}</g></g>`;
+const PIN = '<path class="pin-s" d="M0 0C-3-7-11-11-11-19a11 11 0 0 1 22 0c0 8-8 12-11 19z"/>';
 
 /**
- * mapSvg({ id, brgys, mode, highlight, title })
+ * mapSvg({ id, brgys, mode, highlight, pins, title })
  *  brgys: D.BARANGAYS (name, slug, pop) for links and tooltips
- *  mode: 'barangays' (links to rows) or 'hazard' (danger-zone ring, highlighted barangays)
+ *  mode: 'barangays' (each barangay links to its row), 'hazard' (danger-zone ring, highlighted
+ *        barangays, also linked) or 'places' (barangays not interactive; numbered pins link to `href`)
  *  highlight: barangay names to mark (hazard mode)
+ *  pins: [{ name, at: [lon, lat], href }] (places mode)
  */
-export const mapSvg = ({ id, brgys, mode = 'barangays', highlight = [], title }) => {
+export const mapSvg = ({ id, brgys, mode = 'barangays', highlight = [], pins = [], title }) => {
   const by = new Map(brgys.map(b => [norm(b.name), b]));
   const hl = new Set(highlight.map(norm));
   const shapes = OBJ.geometries.map(g => {
     const name = g.properties.adm4_en, b = by.get(norm(name)) || { name, slug: norm(name) };
+    if (mode === 'places') return `<path d="${dOf(g)}"/>`;
     const pop = b.pop ? `population ${num(b.pop)} (2020)` : '';
     const mark = hl.has(norm(name));
     const label = `${b.name}${mark ? ', has land in the 6-km danger zone' : ''}${pop ? `, ${pop}` : ''}`;
     return `<a href="/barangays/#${b.slug}" class="${mark ? 'hl' : ''}" data-b="${b.slug}" aria-label="${esc(label)}" data-tip="${esc(b.name)}" data-tip-v="${esc(mark ? 'Land in the 6-km danger zone' : pop ? `Population ${num(b.pop)} (2020)` : '')}"><path d="${dOf(g)}"/></a>`;
   }).join('');
-  // San Miguel Island label, beside its five barangays
-  const isl = OBJ.geometries.filter(g => ISLAND.includes(g.properties.adm4_en)).map(centroid);
-  const ix = Math.max(...isl.map(p => p[0])), iy = Math.min(...isl.map(p => p[1]));
-  const [mx, my] = P(MAYON), r6 = 6 * KM;
-  const bar = 5 * KM; // 5 km scale bar
-  const hazard = mode === 'hazard' ? `<g class="pdz" aria-hidden="true"><circle cx="${f(mx)}" cy="${f(my)}" r="${f(r6)}"/><path class="cone" d="M${f(mx - 11)} ${f(my + 8)}L${f(mx)} ${f(my - 11)}L${f(mx + 11)} ${f(my + 8)}Z"/><text x="${f(mx + 16)}" y="${f(my + 4)}">Mayon summit</text><text x="${f(mx + r6 * 0.62)}" y="${f(my - r6 * 0.8)}" class="pdz-l">6-km danger zone</text></g>` : '';
-  return `<figure class="map map-${mode}" aria-labelledby="${id}-t">
+  const [mx, my] = P(MAYON), r6 = 6 * KM, a = -0.4;
+  const ringD = mode === 'hazard' ? `<circle class="pdz-ring" cx="${f(mx)}" cy="${f(my)}" r="${f(r6)}"/>` : '';
+  const hazardAt = mode === 'hazard'
+    ? at([mx, my], '<path class="cone" d="M-11 8L0-11L11 8Z"/><text x="16" y="5" class="pdz-t">Mayon summit</text>', 'pdz', ' aria-hidden="true"') +
+      at([mx + r6 * Math.cos(a), my + r6 * Math.sin(a)], '<text x="8" y="0" class="pdz-t">6-km danger zone</text>', 'pdz', ' aria-hidden="true"')
+    : '';
+  const pinsAt = pins.map((p, i) => [p, i]).reverse().map(([p, i]) => at(P(p.at), `<a href="${p.href}" aria-label="${esc(`${i + 1}: ${p.name}`)}" data-tip="${esc(p.name)}" data-tip-v="See the description below">${PIN}<text x="0" y="-14.5" text-anchor="middle">${i + 1}</text></a>`, 'pin')).join('');
+  const towns = TOWNS.map(t => at(P(t.at), `<text text-anchor="middle" y="5">${esc(t.name)}</text>`, t.room_km < 1.5 ? 'town minor' : 'town', ' aria-hidden="true"')).join('');
+  const shields = SHIELDS.map(([ref, pt]) => at(P(pt), `<rect x="-21" y="-10" width="42" height="20" rx="4"/><text text-anchor="middle" y="5">${ref}</text>`, 'shield', ' aria-hidden="true"')).join('');
+  const bar = 5 * KM;
+  return `<figure class="map map-${mode}" data-map data-w="${W}" data-h="${H}" data-km="${f(KM * 100) / 100}" aria-labelledby="${id}-t">
 <figcaption><span class="viz-t" id="${id}-t">${esc(title)}</span></figcaption>
 <a class="skip-map" href="#${id}-after">Skip the map</a>
+<div class="map-box">
+<div class="map-tools" role="group" aria-label="Map zoom" hidden><button type="button" data-zoom="in" aria-label="Zoom in">+</button><button type="button" data-zoom="out" aria-label="Zoom out" disabled>−</button><button type="button" data-zoom="reset" aria-label="Reset the map" disabled><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg></button><span class="sr" aria-live="polite"></span></div>
 <svg viewBox="0 0 ${W} ${H}" role="group" aria-labelledby="${id}-t">
+<g class="zoom">
 <path class="land" d="${LAND}" aria-hidden="true"/>
-<g class="brgys">${shapes}</g>
-<path class="inner" d="${INNER}" aria-hidden="true"/><path class="edge" d="${EDGE}" aria-hidden="true"/>
-${hazard}
-<g class="deco" aria-hidden="true"><text x="${f(W - 30)}" y="${f(iy - 22 > 40 ? iy - 22 : 44)}" class="isl" text-anchor="end">San Miguel Island</text>
-<g transform="translate(${W - 60} ${H - PAD - 76})"><path d="M0 26L10 0L20 26L10 20Z"/><text x="10" y="44" text-anchor="middle">N</text></g>
-<g transform="translate(${PAD + 4} ${H - PAD - 6})"><path d="M0 0H${f(bar)}M0 -6V0M${f(bar)} -6V0" class="sbar"/><text x="${f(bar / 2)}" y="-10" text-anchor="middle">5 km</text></g></g>
+<g class="brgys${mode === 'places' ? ' plain' : ''}"${mode === 'places' ? ' aria-hidden="true"' : ''}>${shapes}</g>
+<path class="inner" d="${INNER}" aria-hidden="true"/>
+<path class="road-c" d="${ROADS}" aria-hidden="true"/><path class="road" d="${ROADS}" aria-hidden="true"/>
+<path class="edge" d="${EDGE}" aria-hidden="true"/>
+${ringD}
+</g>
+${towns}${shields}${at(islandTop, '<text text-anchor="middle" y="16" class="isl">San Miguel Island</text>', 'deco', ' aria-hidden="true"')}${hazardAt}${pinsAt}
+<g class="deco" aria-hidden="true">
+<g class="north" transform="translate(${W - 50} ${H - PAD - 60})"><g class="u"><path d="M-10 0L0-26L10 0L0-6Z"/><text y="18" text-anchor="middle">N</text></g></g>
+<g class="sb" transform="translate(${PAD + 6} ${H - PAD - 4})"><path d="M0 0H${f(bar)}M0-6V0M${f(bar)}-6V0"/><text x="${f(bar / 2)}" y="-10" text-anchor="middle">5 km</text></g>
+</g>
 </svg>
+</div>
+<ul class="map-legend">
+<li><i class="k-brgy"></i>${mode === 'places' ? 'Tabaco City' : 'Tabaco’s barangays'}</li>
+${mode === 'hazard' ? '<li><i class="k-hl"></i>Barangays with land in the danger zone</li><li><i class="k-pdz"></i>6 km from Mayon’s summit</li>' : ''}
+${mode === 'places' ? '<li><i class="k-pin"></i>Place to visit (numbered in the note below)</li>' : ''}
+<li><i class="k-land"></i>Neighbouring towns, not part of Tabaco: ${esc(TOWNS.map(t => t.name).sort().join(', '))}</li>
+<li><i class="k-road"></i>National road${SHIELDS.length ? ` (${SHIELDS.map(s => s[0]).join(', ')})` : ''}</li>
+<li><i class="k-sea"></i>Sea</li>
+</ul>
+<p class="map-hint" hidden>Drag to move the map. Use + and −, or pinch, to zoom.</p>
 <span id="${id}-after" tabindex="-1"></span>
 </figure>`;
 };

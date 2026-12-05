@@ -1,5 +1,24 @@
 # DEVLOG
 
+## 2026-12-05 — Map: zoom, highway, neighbouring towns, tourism pins
+
+- **Zoom and pan** on every map: + / − / reset buttons, drag, pinch, and Ctrl/⌘ + wheel. A plain mouse wheel still scrolls the page.
+  - Zoom runs from 1× to 8×, and the view can't leave the map's own area.
+  - The scale bar is redrawn at each zoom (5 km down to 500 m).
+  - Labels, pins and the north arrow stay the same size on screen.
+  - A drag never opens the barangay under it. When a keyboard user tabs to a barangay that's out of view, the map moves to show it.
+  - Zoom changes are announced to screen readers.
+  - On phones the buttons sit in a row above the map.
+  - Without JavaScript the map is complete, just fixed.
+- **National roads:** OpenStreetMap `highway=primary` ways, which here are N630 (Legazpi–Tabaco–Tiwi) and N636 (Ligao–Tabaco). They are fetched by `make-map.mjs` through the Overpass API and credited "© OpenStreetMap contributors, ODbL" on every map. Route labels are placed inside Tabaco.
+- **Neighbouring towns:** Bacacay, Guinobatan, Ligao City, Malilipot, Malinao, Oas, Santo Domingo and Tiwi, from the same PSA/NAMRIA bundle. Each name sits at the roomiest point of its visible area, with no borders or leader lines (the land stays one piece).
+  - The legend says they are not part of Tabaco and lists them for screen readers.
+  - On phones the four smallest labels (Oas, Tiwi, Guinobatan, Santo Domingo) show only once you zoom in.
+- **Tourism pins (/tourism/):** only places that OpenStreetMap maps under a matching name, each checked to fall inside its barangay.
+  - Pinned: St. John the Baptist Parish Church (San Juan, a poblacion barangay), Bahay na Bato (OSM "Manalang Ancestral House", in Cormidal), Hiraya Manawari Nature Park (San Vicente), Mayon Planetarium (Buang).
+  - **Not pinned, location unconfirmed:** Tabak making in Cobo (no single spot), San Miguel Island (already on the map), Sagurong Marine Sanctuary, Punta Beach, Oras Falls, Beauyon. Add `at: [lon, lat]` in `TOURISM` when a source confirms one.
+  - Pins 1 and 2 are 280 m apart and overlap until you zoom in.
+
 ## 2026-12-05 — Barangay map
 
 - **Where:** a map of the 47 barangays at the top of /barangays/, and a danger-zone version under "Mayon alert levels" on /hazards/. Tourism pins are planned next, for places whose location can be confirmed.

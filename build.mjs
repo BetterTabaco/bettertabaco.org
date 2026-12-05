@@ -331,12 +331,14 @@ ${cite('philatlas')}
 <div class="note info" style="margin:28px 0 24px">${ico('info')}<p><strong>Barangay officials:</strong> the Punong Barangays and Kagawads elected in October 2023 stay in office until the next Barangay and SK elections in <strong>November 2028</strong>${term('bske')}. A public list of Tabaco’s Punong Barangays is not yet available; <a href="/about/#help">help us add it</a>.</p></div>
 <section aria-labelledby="map-h" style="margin:8px 0 32px"><h2 id="map-h" class="sr">Map of the barangays</h2>
 ${mapSvg({ id: 'bmap', brgys: B, title: 'Map of the 47 barangays (select one to see its row)' })}
-<p class="src">Approximate boundaries, not for legal use. The table below lists every barangay on the map.</p>${cite(['brgyMap'])}</section>
+<p class="src">Approximate boundaries, not for legal use. The table below lists every barangay on the map.</p>${cite(['brgyMap', 'osm'])}</section>
 <div class="filter" data-filter="#brgy"><label for="bf">Find a barangay<input id="bf" type="search" autocomplete="off" placeholder="e.g. Tayhi"></label><output for="bf" aria-live="polite">${B.length} barangays</output></div>
 ${rankTable({ id: 'brgy', title: 'Barangays of Tabaco City and their population', sub: 'Select a column heading to sort. Bars compare each barangay with the largest.', rows: B.map(b => ({ label: b.name + (b.pob ? ' (Pob.)' : ''), v: b.pop, slug: b.slug, sub: `PSGC ${b.code}` })), fmt: v => num(v), valueLabel: 'Population 2020', shareLabel: 'Share of city', rowTitle: 'Barangay', sortable: true, rowAttrs: r => ` id="${r.slug}" data-s="${norm(r.label)}"` })}
 ${cite(['philatlas', 'citypop', 'psgcApi'])}<p class="src">“Pob.” marks a poblacion barangay, part of the town proper. The 2024 POPCEN city total is 140,779; per-barangay 2024 counts are not yet published online.</p>
 </div></div>`;
 };
+
+const slugOf = n => 'place-' + n.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 // ---------- Budget ----------
 const budget = () => {
@@ -439,7 +441,9 @@ const tourism = () => {
 
 <section aria-labelledby="places" style="margin:32px 0 48px"><h2 id="places">Places to see</h2>
 <p class="prose">The ten places the city lists on its tourism pages. Hours and entrance fees aren’t published, so ask the <a href="#office">tourism office</a> before you go.</p>
-<ul class="places" data-stagger>${T.places.map(p => `<li><span class="ico-box">${ico(p.icon)}</span><div><h3>${esc(p.name)}${p.info ? note(p.name, p.info, p.src) : ''}</h3><p class="where">${ico('pin')}<span>${esc(p.where)}</span></p><p>${esc(p.text)}</p>${p.pdz ? `<p class="pdz">${ico('alert')}<span>Buang is one of the barangays with land inside Mayon’s 6-km Permanent Danger Zone. Check the <a href="/hazards/#mayon">alert level</a> before going.</span></p>` : ''}${cite(p.pdz ? [...p.src, 'phivolcsPdz'] : p.src)}</div></li>`).join('')}</ul>
+${(() => { const pinned = T.places.filter(p => p.at); const un = T.places.filter(p => !p.at); return `<div style="margin:20px 0 28px">${mapSvg({ id: 'tmap', brgys: D.BARANGAYS, mode: 'places', pins: pinned.map(p => ({ name: p.name, at: p.at, href: `#${slugOf(p.name)}` })), title: 'Where the places are' })}
+<p class="src">Pins mark only the ${pinned.length} places whose location we could confirm on OpenStreetMap: ${pinned.map((p, i) => `${i + 1}. <a href="#${slugOf(p.name)}">${esc(p.name)}</a>`).join(', ')}. Not pinned yet: ${un.map(p => esc(p.name)).join(', ')}.</p>${cite(['osm', 'brgyMap'])}</div>`; })()}
+<ul class="places" data-stagger>${T.places.map(p => `<li id="${slugOf(p.name)}"><span class="ico-box">${ico(p.icon)}</span><div><h3>${esc(p.name)}${p.info ? note(p.name, p.info, p.src) : ''}</h3><p class="where">${ico('pin')}<span>${esc(p.where)}</span></p><p>${esc(p.text)}</p>${p.pdz ? `<p class="pdz">${ico('alert')}<span>Buang is one of the barangays with land inside Mayon’s 6-km Permanent Danger Zone. Check the <a href="/hazards/#mayon">alert level</a> before going.</span></p>` : ''}${cite(p.pdz ? [...p.src, 'phivolcsPdz'] : p.src)}</div></li>`).join('')}</ul>
 </section>
 
 <section aria-labelledby="events" style="margin-bottom:48px"><h2 id="events">Festivals</h2>
@@ -528,7 +532,7 @@ const hazards = () => pageHead('Hazards', 'Mayon, typhoons and evacuation', 'Tab
 <tbody>${D.ALERT_LEVELS.map(a => `<tr${a.n === D.ADVISORY.level ? ' class="now"' : ''}><th scope="row"><span class="lvl lvl-${a.n}">${a.n}</span> ${esc(a.name)}</th><td>${esc(a.means)}</td><td>${esc(a.act)}</td></tr>`).join('')}</tbody></table></div>
 ${cite(['phivolcsAlert'])}<p class="src">Paraphrased from PHIVOLCS. The highlighted row is the level in the last city advisory we saw, not a live reading.</p>
 <div style="margin-top:28px">${mapSvg({ id: 'hmap', brgys: D.BARANGAYS, mode: 'hazard', highlight: D.PDZ_BRGYS, title: 'Tabaco barangays near Mayon’s 6-km Permanent Danger Zone' })}
-<p class="src">Shaded: ${D.PDZ_BRGYS.join(', ')}, the Tabaco barangays PHIVOLCS lists with land inside the zone. Only part of each is inside. The ring is drawn 6 km from the summit and is approximate; follow CDRRMO and your barangay, not this map.</p>${cite(['phivolcsPdz', 'brgyMap', 'mayonWiki'])}</div></section>
+<p class="src">Shaded: ${D.PDZ_BRGYS.join(', ')}, the Tabaco barangays PHIVOLCS lists with land inside the zone. Only part of each is inside. The ring is drawn 6 km from the summit and is approximate; follow CDRRMO and your barangay, not this map.</p>${cite(['phivolcsPdz', 'brgyMap', 'mayonWiki', 'osm'])}</div></section>
 
 <section aria-labelledby="typhoon" style="margin-bottom:48px"><h2 id="typhoon">Typhoon wind signals</h2>
 <p class="prose">PAGASA raises a Tropical Cyclone Wind Signal (TCWS) for an area when strong winds are expected. A higher number means stronger winds and less time to prepare. Signals can skip levels.</p>

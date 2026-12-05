@@ -6,7 +6,8 @@
 // and simplified: src/map/tabaco.topo.json, about 45 KB. build.mjs draws the
 // map from that file, so this only needs running when PSA changes barangay boundaries.
 //
-// The bundle is ~23 MB and is not saved; pass a release tag to pin one: node scripts/make-map.mjs v1.1.1
+// Also adds neighbouring towns' names (same bundle) and the national roads from OpenStreetMap
+// (Overpass API, ODbL). The bundle is ~23 MB and is not saved; pass a release tag to pin one: node scripts/make-map.mjs v1.1.1
 import { createHash } from 'node:crypto';
 import { inflateRawSync } from 'node:zlib';
 import { writeFile, mkdir } from 'node:fs/promises';
@@ -82,6 +83,56 @@ for (const g of Object.values(region.objects)[0].geometries) for (const poly of 
   const s2 = dp(r, 0.00025); if (s2.length >= 3) land.push(s2.map(([x, y]) => [+x.toFixed(5), +y.toFixed(5)]));
 }
 topo.land = land;
+
+// The part of the map that is visible: the city's extent plus src/map.mjs's 18-unit padding (of 1000).
+const COS = Math.cos(((y0 + y1) / 2) * Math.PI / 180), K = 964 / ((x1 - x0) * COS);
+const FRAME = [x0 - 18 / (K * COS), y0 - 18 / K, x1 + 18 / (K * COS), y1 + 18 / K];
+const area = r => { let a = 0; for (let i = 0, j = r.length - 1; i < r.length; j = i++) a += (r[j][0] - r[i][0]) * (r[j][1] + r[i][1]); return a / 2; };
+const inRing = ([x, y], r) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > y) !== (r[j][1] > y) && x < (r[j][0] - r[i][0]) * (y - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; };
+const segDist = ([px, py], [ax, ay], [bx, by]) => { const dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy || 1e-12))); return Math.hypot((px - ax - t * dx) * COS, py - ay - t * dy); };
+
+// Neighbouring towns: one label each, at the point of its visible area farthest from its edges.
+const towns = [];
+for (const prov of ['500500000', '501700000']) { // Albay, Camarines Sur
+  const t = JSON.parse(readEntry(`provdists/hires/municities-provdist-${prov}.`).file.toString('utf8')), ta = decode(t);
+  for (const g of Object.values(t.objects)[0].geometries) {
+    if (String(g.properties.adm3_psgc) === CODE) continue;
+    const rings = (g.type === 'Polygon' ? [g.arcs] : g.arcs).map(p => clip(ringOf(ta, p[0]), FRAME)).filter(r => r.length > 2);
+    const big = rings.sort((a, b) => Math.abs(area(b)) - Math.abs(area(a)))[0];
+    if (!big || Math.abs(area(big)) * COS * 111.32 ** 2 < 4) continue; // under 4 km² visible: no room for a label
+    let best = null, bd = -1; const bx = big.map(p => p[0]), by = big.map(p => p[1]);
+    const [ax0, ax1, ay0, ay1] = [Math.min(...bx), Math.max(...bx), Math.min(...by), Math.max(...by)];
+    for (let i = 1; i < 60; i++) for (let j = 1; j < 60; j++) {
+      const q = [ax0 + (ax1 - ax0) * i / 60, ay0 + (ay1 - ay0) * j / 60];
+      if (!inRing(q, big)) continue;
+      let d = Infinity; for (let k = 0, m = big.length - 1; k < big.length; m = k++) d = Math.min(d, segDist(q, big[m], big[k]));
+      if (d > bd) { bd = d; best = q; }
+    }
+    const name = g.properties.adm3_en.replace(/^City of (.+)$/, '$1 City');
+    towns.push({ name, psgc: g.properties.adm3_psgc, at: best.map(v => +v.toFixed(5)), room_km: +(bd * 111.32).toFixed(2) });
+  }
+}
+topo.towns = towns;
+console.log(`Neighbouring towns: ${towns.map(t => t.name).join(', ')}.`);
+
+// National roads from OpenStreetMap (© OpenStreetMap contributors, ODbL): highway=primary ways,
+// which in Tabaco are N630 (Legazpi–Tabaco–Tiwi) and N636 (Ligao–Tabaco). Simplified to map resolution.
+const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
+const q = `[out:json][timeout:90];way["highway"="primary"](${FRAME[1]},${FRAME[0]},${FRAME[3]},${FRAME[2]});out tags geom;`;
+let osm = null;
+for (let attempt = 0; attempt < 6 && !osm; attempt++) {
+  const url = OVERPASS[attempt % OVERPASS.length];
+  try { const r = await fetch(url, { method: 'POST', body: new URLSearchParams({ data: q }), headers: { 'User-Agent': 'BetterTabaco-build/1.0' } }); const j = r.ok && await r.json().catch(() => null); if (j?.elements) osm = j; } catch {}
+  if (!osm) { console.log(`Overpass busy (${url}); retrying in 20 s…`); await new Promise(r => setTimeout(r, 20000)); }
+}
+if (!osm) throw new Error('Could not reach Overpass for the roads; try again later.');
+const inF = ([x, y]) => x >= FRAME[0] && x <= FRAME[2] && y >= FRAME[1] && y <= FRAME[3];
+topo.roads = osm.elements.map(w => {
+  const pts = w.geometry.map(p => [p.lon, p.lat]).filter((p, i, a) => inF(p) || (a[i - 1] && inF(a[i - 1])) || (a[i + 1] && inF(a[i + 1])));
+  return { ref: w.tags.ref ? `N${w.tags.ref}` : '', pts: dp(pts, 0.00008).map(([x, y]) => [+x.toFixed(5), +y.toFixed(5)]) };
+}).filter(r => r.pts.length > 1);
+topo.roadsSource = { from: 'OpenStreetMap (© OpenStreetMap contributors, ODbL)', query: q, fetched: new Date().toISOString().slice(0, 10) };
+console.log(`Roads: ${topo.roads.length} pieces, ${topo.roads.reduce((a, r) => a + r.pts.length, 0)} points.`);
 console.log(`Land around Tabaco: ${land.length} shapes, ${land.reduce((a, r) => a + r.length, 0)} points.`);
 
 await mkdir(new URL('.', OUT), { recursive: true });

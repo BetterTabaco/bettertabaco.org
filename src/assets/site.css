@@ -545,10 +545,18 @@ a.svc-card:hover{border-color:var(--color-primary-500);box-shadow:var(--shadow);
 .note.warn>div>p{margin:0 0 8px}
 .note.warn>div>p:last-child{margin:0}
 
-/* Barangay map (inline SVG from src/map.mjs) */
-.map{margin:0;position:relative}
+/* Barangay map (inline SVG from src/map.mjs). --u: map units per screen pixel (at least 1), set by
+   site.js so labels, pins and markers keep their size on screen; the media queries are the no-JS guess. */
+.map{margin:0;position:relative;--u:1}
+@media(max-width:700px){.map{--u:1.9}}
+@media(max-width:420px){.map{--u:2.8}}
 .map figcaption{margin-bottom:8px}
-.map svg{display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:12px;background:light-dark(#dcebf7,#0b2547)}
+.map-box{position:relative}
+.map svg{display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:12px;background:light-dark(#dcebf7,#0b2547);touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.map.zoomed svg{touch-action:none;cursor:grab}
+.map.dragging svg{cursor:grabbing}
+.map .zoom path,.map .zoom circle{vector-effect:non-scaling-stroke}
+.map .u{transform:scale(var(--u))}
 .map .land{fill:light-dark(#e9e6dd,#161c25);stroke:light-dark(#e9e6dd,#161c25);stroke-width:1;stroke-linejoin:round}
 .map .brgys path{fill:light-dark(#fdfdfb,#1c2738);transition:fill .15s}
 .map .brgys a:hover path,.map .brgys a:focus-visible path{fill:var(--color-primary-200)}
@@ -560,15 +568,43 @@ a.svc-card:hover{border-color:var(--color-primary-500);box-shadow:var(--shadow);
 .map .brgys a.match path{fill:var(--color-primary-200)}
 .map .inner{fill:none;stroke:light-dark(#9fb0c6,#3a4a61);stroke-width:1;stroke-linejoin:round;pointer-events:none}
 .map .edge{fill:none;stroke:var(--ink-2);stroke-width:1.8;stroke-linejoin:round;pointer-events:none}
-.map .deco{fill:var(--ink-2);font:600 15px var(--font-sans)}
+.map .road-c{fill:none;stroke:light-dark(#fff,#0e1622);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.map .road{fill:none;stroke:light-dark(#e38b1c,#e0a040);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.map .at{pointer-events:none}
+.map .at a{pointer-events:auto}
+.map .deco,.map .town,.map .shield,.map .pdz{font:600 15px var(--font-sans)}
+.map .deco{fill:var(--ink-2)}
 .map .deco .isl{font-style:italic}
-.map .sbar{fill:none;stroke:var(--ink-2);stroke-width:2}
-.map .pdz{pointer-events:none}
-.map .pdz circle{fill:light-dark(rgb(176 0 32/.06),rgb(255 90 110/.08));stroke:#c8102e;stroke-width:2.5;stroke-dasharray:8 6}
+.map .sb path{fill:none;stroke:var(--ink-2);stroke-width:calc(2px * var(--u))}
+.map .sb text{font-size:calc(15px * var(--u))}
+.map .town text{fill:light-dark(#7a7466,#8c97a8);font-style:italic;font-weight:500;letter-spacing:.02em;paint-order:stroke;stroke:light-dark(#e9e6dd,#161c25);stroke-width:4px;stroke-linejoin:round}
+.map .shield rect{fill:light-dark(#e38b1c,#e0a040);stroke:light-dark(#fff,#0e1622);stroke-width:1.5}
+.map .shield text{fill:light-dark(#fff,#111);font-size:12px;font-weight:700}
+.map .pdz-ring{fill:light-dark(rgb(176 0 32/.06),rgb(255 90 110/.08));stroke:#c8102e;stroke-width:2.5;stroke-dasharray:8 6;pointer-events:none}
 .map .pdz .cone{fill:#c8102e}
-.map .pdz text{fill:light-dark(#8a0019,#ff8a99);font:700 15px var(--font-sans)}
-.skip-map{position:absolute;left:8px;top:40px;z-index:2;padding:6px 10px;border-radius:6px;background:var(--surface);transform:translateY(-200%);opacity:0}
+.map .pdz-t{fill:light-dark(#8a0019,#ff8a99);font-weight:700;paint-order:stroke;stroke:light-dark(rgb(255 255 255/.8),rgb(0 0 0/.6));stroke-width:3px}
+.map .pin-s{fill:#c8102e;stroke:#fff;stroke-width:2}
+.map .pin text{fill:#fff;font:700 12px var(--font-sans)}
+.map .pin a:hover .pin-s,.map .pin a:focus-visible .pin-s{fill:var(--color-primary-600)}
+.map .pin a:focus-visible{outline:none}
+.map .pin a:focus-visible .pin-s{stroke:var(--ink);stroke-width:3}
+.map-tools{position:absolute;right:10px;top:10px;z-index:2;display:flex;flex-direction:column;gap:6px}
+.map-tools button{display:grid;place-items:center;width:40px;height:40px;padding:0;border:1px solid var(--rule);border-radius:10px;background:var(--surface);color:var(--ink);font:600 24px/1 var(--font-sans);cursor:pointer;box-shadow:0 1px 3px rgb(0 0 0/.12)}
+.map-tools button:hover:not(:disabled){background:var(--color-primary-50,var(--page-2))}
+.map-tools button:disabled{opacity:.45;cursor:default}
+.map-tools button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.map.small:not(.zoomed) .town.minor{display:none}
+@media(max-width:560px){.map:not(.zoomed) .town.minor{display:none}.map-tools{position:static;flex-direction:row;justify-content:flex-end;gap:6px;margin-bottom:6px}.map-tools button{width:40px;height:36px;font-size:22px}}
+.map-hint{margin:6px 0 0;font-size:.85rem;color:var(--ink-2)}
+.map-legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin:10px 0 0;padding:0;list-style:none;font-size:.85rem;color:var(--ink-2)}
+.map-legend li{display:flex;align-items:center;gap:6px}
+.map-legend i{flex-shrink:0;display:inline-block;width:18px;height:12px;border-radius:3px;border:1px solid var(--rule)}
+.map-legend .k-brgy{background:light-dark(#fdfdfb,#1c2738);border-color:var(--ink-2)}
+.map-legend .k-land{background:light-dark(#e9e6dd,#161c25)}
+.map-legend .k-sea{background:light-dark(#dcebf7,#0b2547)}
+.map-legend .k-road{height:4px;border:0;background:light-dark(#e38b1c,#e0a040)}
+.map-legend .k-hl{background:light-dark(#ffd98a,#7a5a0f)}
+.map-legend .k-pdz{border:2px dashed #c8102e;border-radius:50%;width:14px;height:14px}
+.map-legend .k-pin{width:12px;height:12px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#c8102e;border:0}
+.skip-map{position:absolute;left:8px;top:40px;z-index:3;padding:6px 10px;border-radius:6px;background:var(--surface);transform:translateY(-200%);opacity:0}
 .skip-map:focus{transform:none;opacity:1}
-/* The map is 1000 units wide: on small screens draw its labels bigger so they stay readable. */
-@media(max-width:700px){.map .deco,.map .pdz text{font-size:28px}.map .sbar{stroke-width:3.5}.map .inner{stroke-width:1.6}.map .edge{stroke-width:2.6}}
-@media(max-width:420px){.map .deco,.map .pdz text{font-size:36px}}
