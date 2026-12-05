@@ -22,9 +22,11 @@ const L = t => (LANG !== 'en' && I18N[LANG][t]) || t;
 
 // Top hotline strip, as on other Better LGU portals. Numbers come from D.HOTLINES / D.OFFICES (sourced there).
 const em = n => D.HOTLINES.emergency.find(h => h.name.startsWith(n)).phones[0];
+// [icon, label, number, short label on phones, priority]. Priority: the bar stays on one line by
+// hiding higher numbers first as the screen narrows (see .hotlines .p* in site.css).
 const HOTBAR = [
-  ['phone', 'Emergency', '911'], ['alert', 'CDRRMO Rescue', em('CDRRMO')], ['shield', 'Police', em('PNP')],
-  ['fire', 'Fire', em('BFP')], ['anchor', 'Coast Guard', em('Philippine Coast Guard')], ['build', 'City Hall', D.OFFICES.find(o => o.name === 'City Hall trunk line').phone],
+  ['phone', 'Emergency', '911', 'Call', 0], ['alert', 'CDRRMO Rescue', em('CDRRMO'), 'Rescue', 0], ['shield', 'Police', em('PNP'), '', 3],
+  ['fire', 'Fire', em('BFP'), '', 4], ['anchor', 'Coast Guard', em('Philippine Coast Guard'), '', 5], ['build', 'City Hall', D.OFFICES.find(o => o.name === 'City Hall trunk line').phone, '', 6],
 ];
 const FOOT_RES = [
   ['Official Tabaco City website', 'https://tabacocity.com.ph/'], ['e-Citizen’s Charter', 'https://citcha.tabacocity.com.ph/'],
@@ -59,7 +61,7 @@ ${['/', '/fil/', '/bcl/'].includes(path) ? LANGS.map(([c, , , h]) => `<link rel=
 <body>
 <a class="skip" href="#main">${L(`Skip to main content`)}</a>
 <div class="hotline-bar" role="region" aria-label="Emergency hotlines"><div class="wrap">
-<ul class="hotlines">${HOTBAR.map(([icon, label, p], i) => `<li${i > 1 ? ' class="more"' : ''}><a href="tel:${tel(p)}">${ico(icon)}<span>${esc(L(label))}: ${esc(p)}</span></a></li>`).join('')}<li><a class="all" href="/emergency/">${L(`Offline emergency page →`)}</a></li><li><a class="all" href="/contact/">${L(`All hotlines →`)}</a></li></ul>
+<ul class="hotlines">${HOTBAR.map(([icon, label, p, short, pr]) => `<li class="p${pr}"><a href="tel:${tel(p)}" aria-label="${esc(L(label))}: ${esc(p)}">${ico(icon)}<span><span class="hl-l">${esc(L(label))}: </span>${short ? `<span class="hl-s">${esc(L(short))} </span>` : ''}${esc(p)}</span></a></li>`).join('')}<li class="p0"><a class="all" href="/emergency/"><span class="hl-l">${L(`Offline emergency page →`)}</span><span class="hl-s">${L(`Offline page →`)}</span></a></li><li class="p2"><a class="all" href="/contact/">${L(`All hotlines →`)}</a></li></ul>
 </div></div>
 <div class="util-bar"><div class="wrap"><span><b>${L(`Unofficial`)}</b> ${L(`A community-run portal, not the City Government’s website.`)}</span><span class="util-links"><span class="lang" aria-label="Language">${LANGS.map(([c, ab, name, h]) => `<a href="${h}" lang="${c}" title="${name}"${c === LANG ? ' aria-current="true"' : ''}>${ab}</a>`).join('')}</span><a href="/about/">${L(`About BetterTabaco.org`)}</a><a href="https://tabacocity.com.ph/" rel="noopener">${L(`Official Tabaco City website`)} ${ico('ext')}</a></span></div></div>
 <aside class="emg-banner" aria-label="${L(`Offline emergency page`)}"><div class="wrap">

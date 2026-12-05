@@ -54,9 +54,22 @@ a:hover{text-decoration-thickness:2px}
 
 /* Hotline bar (red, as on BetterSolano-family portals) and utility bar with the unofficial notice */
 .hotline-bar{background:linear-gradient(135deg,#c8102e 0%,#a00c24 100%);color:#fff;font-size:13.5px}
-.hotlines{display:flex;flex-wrap:wrap;justify-content:center;gap:0 18px;margin:0;padding:4px 0;list-style:none;white-space:nowrap}
-/* Small screens: 911, CDRRMO and the two links only; the rest are on /emergency/ and /contact/ */
-@media(max-width:1199px){.hotlines .more{display:none}}
+/* Full width, always one line. Less urgent numbers drop out first as the screen narrows (they're all
+   on /emergency/ and /contact/); 911, CDRRMO and the offline-page link always stay. */
+.hotline-bar>.wrap{max-width:none;padding-inline:16px}
+.hotlines{display:flex;flex-wrap:nowrap;justify-content:center;gap:0 18px;margin:0;padding:2px 0;list-style:none;white-space:nowrap;overflow:hidden}
+.hotlines .hl-s{display:none}
+@media(max-width:1539px){.hotlines .p6{display:none}}
+@media(max-width:1319px){.hotlines .p5{display:none}}
+@media(max-width:1099px){.hotlines .p4{display:none}}
+@media(max-width:929px){.hotlines .p3{display:none}}
+@media(max-width:749px){.hotlines .p2{display:none}}
+@media(max-width:639px){.hotlines{gap:0 14px;font-size:13px}.hotlines .ico{display:none}.hotlines .hl-l{display:none}.hotlines .hl-s{display:inline}}
+/* Filipino and Bikol labels are a little longer */
+@media(max-width:1619px){:root:not([lang=en]) .hotlines .p6{display:none}}
+@media(max-width:1399px){:root:not([lang=en]) .hotlines .p5{display:none}}
+@media(max-width:1179px){:root:not([lang=en]) .hotlines .p4{display:none}}
+@media(max-width:359px){.hotlines{gap:0 10px;font-size:12px}.hotline-bar>.wrap{padding-inline:8px}}
 .hotlines a{display:inline-flex;align-items:center;gap:6px;min-height:32px;color:#fff;text-decoration:none;font-weight:600;font-variant-numeric:tabular-nums}
 .hotlines a:hover span{text-decoration:underline}
 .hotlines .ico{width:1.05em;height:1.05em}
