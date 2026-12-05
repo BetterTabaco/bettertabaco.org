@@ -38,7 +38,7 @@ const popover = (id, title, body, keys, kind) => {
     `<span class="pop-k">${kind === 'warn' ? 'Needs confirming' : 'More information'}</span>` +
     `<span class="pop-t" id="${id}-t">${esc(title)}</span><span class="pop-d">${body}</span>` +
     (s.length ? `<span class="pop-s"><span>${s.length > 1 ? 'Sources' : 'Source'}</span>${s.map(link).join('')}<small>Checked ${dateLong(D.CHECKED)}</small></span>` : '') +
-    (kind === 'warn' ? `<a class="pop-help" href="https://github.com/juuerlrsr/BetterTabaco/issues/new?title=${encodeURIComponent('Source for: ' + title)}" rel="noopener">Have a public source? Help confirm this →</a>` : '') +
+    (kind === 'warn' ? `<a class="pop-help" href="https://github.com/BetterTabaco/bettertabaco.org/issues/new?title=${encodeURIComponent('Source for: ' + title)}" rel="noopener">Have a public source? Help confirm this →</a>` : '') +
     `<button type="button" class="pop-x" popovertarget="${id}" popovertargetaction="hide" aria-label="Close">×</button></span>`;
 };
 // A small ⓘ button beside a label.

@@ -57,7 +57,7 @@ These are the most useful contributions. Each should have a matching issue; if i
 | Translate more pages (start with Services, Contact and Hazards) | Translators and developers | `enhancement` |
 | Re-check facts against sources and update `CHECKED` | Anyone, every few months | `documentation` |
 
-Always check the [open issues](https://github.com/juuerlrsr/BetterTabaco/issues) first: someone may already be working on it. Open questions and past decisions are in [DEVLOG.md](DEVLOG.md).
+Always check the [open issues](https://github.com/BetterTabaco/bettertabaco.org/issues) first: someone may already be working on it. Open questions and past decisions are in [DEVLOG.md](DEVLOG.md).
 
 ## How to use issues
 
@@ -65,7 +65,7 @@ Issues are the project's to-do list and memory. **Every change starts with an is
 
 ### Open an issue
 
-1. Go to **[Issues → New issue](https://github.com/juuerlrsr/BetterTabaco/issues/new/choose)**. You need a free GitHub account.
+1. Go to **[Issues → New issue](https://github.com/BetterTabaco/bettertabaco.org/issues/new/choose)**. You need a free GitHub account.
 2. **Search first.** If a similar issue exists, comment there instead of opening a new one.
 3. Pick a template:
 
@@ -123,7 +123,7 @@ A pull request (PR) proposes a change to the code or data. Small, focused PRs ar
    ```sh
    git clone https://github.com/<your-username>/BetterTabaco.git
    cd BetterTabaco
-   git remote add upstream https://github.com/juuerlrsr/BetterTabaco.git
+   git remote add upstream https://github.com/BetterTabaco/bettertabaco.org.git
    ```
 
 ### Every time: make a change

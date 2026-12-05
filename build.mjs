@@ -12,7 +12,7 @@ import { emergencyPage, serviceWorker, emergencyJs, EMG_PATH, EMG_KW, EMG_SECTIO
 import { esc, num, peso, pct, norm, slug, tel, dateLong, cite, note, term, unconfirmed, notesFor, resetIds, QI, segBar, rankTable, lineChart, rankMeters, columns, stackCols } from './src/ui.mjs';
 
 const BAC = JSON.parse(await readFile('src/bac.json', 'utf8'));
-const OUT = 'dist', SITE = 'https://bettertabaco.org', REPO = 'https://github.com/juuerlrsr/BetterTabaco';
+const OUT = 'dist', SITE = 'https://bettertabaco.org', REPO = 'https://github.com/BetterTabaco/bettertabaco.org';
 const hash = s => createHash('sha256').update(s).digest('hex').slice(0, 10);
 const initials = n => n.replace(/“.*?”/g, '').split(/\s+/).filter(w => /^[A-Z]/.test(w) && !/^[A-Z]\.$/.test(w) && !/^(Jr|Sr)\.?$/.test(w)).map(w => w[0]).filter((_, i, a) => i === 0 || i === a.length - 1).join('');
 const ul = 'style="list-style:none;margin:0;padding:0"';
