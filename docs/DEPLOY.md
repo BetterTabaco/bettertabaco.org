@@ -1,6 +1,6 @@
 # Deploying BetterTabaco to Cloudflare Pages
 
-**Live now at https://bettertabaco-org.pages.dev** (Pages project `bettertabaco-org`, first deployed 5 Dec 2026). The custom domain isn't set up yet.
+**Live at https://bettertabaco.org** (custom domain, active since 5 Dec 2026), also https://bettertabaco-org.pages.dev. Pages project `bettertabaco-org`. `www.bettertabaco.org` isn't set up yet (section 2, step 2).
 
 The site is plain static files: `node build.mjs` writes everything to `dist/`. Cloudflare Pages runs that build on every push and serves the result. There's no server, database or secret to manage.
 
@@ -44,7 +44,7 @@ The site's links, sitemap and canonical address already use `https://bettertabac
 
 The site makes no third-party requests, and its Content Security Policy blocks scripts that aren't its own. Some Cloudflare features inject scripts into pages: they break that promise, and the browser will block them anyway. On the **bettertabaco.org** domain, keep these off:
 
-- **Web Analytics** (in the Pages project and under **Analytics & Logs**). The site doesn't track visitors.
+- **Web Analytics** (in the Pages project, and under **Analytics & Logs → Web Analytics** for the domain). The site doesn't track visitors. When it's on for the domain, Cloudflare injects `static.cloudflareinsights.com/beacon.min.js` into every page; the CSP blocks it, but every visit logs a CSP error. To check: open the site, press F12, and look for `cloudflareinsights` in the Console.
 - **Rocket Loader** (**Speed → Optimization**).
 - **Email Address Obfuscation** (**Scrape Shield**).
 - **Zaraz**, and any "automatic" script or app injection.

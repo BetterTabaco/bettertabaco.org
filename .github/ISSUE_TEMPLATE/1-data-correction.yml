@@ -1,7 +1,7 @@
 name: Data correction
 description: Something on the site is wrong or out of date.
-title: "Correction: "
-labels: ["bug"]
+title: 'Correction: '
+labels: ['bug']
 body:
   - type: markdown
     attributes:

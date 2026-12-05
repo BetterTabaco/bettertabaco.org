@@ -17,7 +17,8 @@ test('every source has a name and an https link', () => {
 
 test('47 barangays with unique names, slugs and PSGC codes', () => {
   assert.equal(D.BARANGAYS.length, 47);
-  for (const f of ['name', 'slug', 'code']) assert.equal(new Set(D.BARANGAYS.map(b => b[f])).size, 47, `duplicate ${f}`);
+  for (const f of ['name', 'slug', 'code'])
+    assert.equal(new Set(D.BARANGAYS.map(b => b[f])).size, 47, `duplicate ${f}`);
   for (const b of D.BARANGAYS) {
     assert.ok(Number.isInteger(b.pop) && b.pop > 0, `${b.name} population`);
     assert.match(b.code, /^05005170\d{2}$/, `${b.name} PSGC code`);
@@ -27,8 +28,10 @@ test('47 barangays with unique names, slugs and PSGC codes', () => {
 test('every hotline has a source and a dialable number', () => {
   for (const h of Object.values(D.HOTLINES).flat()) {
     assert.ok(h.phones?.length, `${h.name} has no phone`);
-    for (const p of h.phones) assert.match(p.replace(/[\s()-]/g, ''), /^(\d{3}|\d{4,5}|0\d{9,10})$/, `${h.name}: ${p}`);
-    for (const k of [h.src].flat().filter(Boolean)) assert.ok(D.SRC[k], `${h.name}: unknown source ${k}`);
+    for (const p of h.phones)
+      assert.match(p.replace(/[\s()-]/g, ''), /^(\d{3}|\d{4,5}|0\d{9,10})$/, `${h.name}: ${p}`);
+    for (const k of [h.src].flat().filter(Boolean))
+      assert.ok(D.SRC[k], `${h.name}: unknown source ${k}`);
   }
 });
 
@@ -38,7 +41,8 @@ test('tourism places: type, icon and sources exist', () => {
     assert.ok(cats.has(p.cat), `${p.name}: type "${p.cat}" not in TOURISM_CATS`);
     assert.ok(ICONS[p.icon], `${p.name}: no icon "${p.icon}"`);
     assert.ok(p.src?.length, `${p.name}: no source`);
-    for (const k of [...p.src, ...(p.infoSrc || [])]) assert.ok(D.SRC[k], `${p.name}: unknown source ${k}`);
+    for (const k of [...p.src, ...(p.infoSrc || [])])
+      assert.ok(D.SRC[k], `${p.name}: unknown source ${k}`);
   }
 });
 
@@ -52,17 +56,25 @@ test('every place is on the map, exactly or by barangay', () => {
 test('exact pins fall inside Tabaco, and inside the barangay their text names', () => {
   for (const p of D.TOURISM.places.filter(p => p.at)) {
     const [lon, lat] = p.at;
-    assert.ok(lon > 123.5 && lon < 124 && lat > 13.2 && lat < 13.5, `${p.name}: [lon, lat] looks swapped or wrong`);
+    assert.ok(
+      lon > 123.5 && lon < 124 && lat > 13.2 && lat < 13.5,
+      `${p.name}: [lon, lat] looks swapped or wrong`,
+    );
     const got = brgyAt(p.at);
     assert.ok(got, `${p.name}: pin is outside Tabaco`);
     const named = [...BRGY].filter(b => new RegExp(`\\b${b}\\b`).test(p.where));
-    if (named.length) assert.ok(named.includes(got), `${p.name}: pin is in ${got}, but its text says ${named.join(' or ')}`);
+    if (named.length)
+      assert.ok(
+        named.includes(got),
+        `${p.name}: pin is in ${got}, but its text says ${named.join(' or ')}`,
+      );
   }
 });
 
 test('places in the Permanent Danger Zone are flagged', () => {
   for (const p of D.TOURISM.places) {
     const b = p.at ? brgyAt(p.at) : p.area?.length === 1 ? p.area[0] : null;
-    if (b && D.PDZ_BRGYS.includes(b)) assert.ok(p.pdz, `${p.name} is in ${b} (danger zone) but has no pdz flag`);
+    if (b && D.PDZ_BRGYS.includes(b))
+      assert.ok(p.pdz, `${p.name} is in ${b} (danger zone) but has no pdz flag`);
   }
 });

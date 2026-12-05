@@ -1,5 +1,25 @@
 # DEVLOG
 
+## 2026-12-05 — Emergency page: save reminder moved
+
+- The "Save this page" box sat between "Call for help" and the hospitals, about two phone screens down, and split the numbers. Now:
+  - **Top:** a small tip under the title: "Save this page: it works without signal. How to save it", with a one-tap **Add to Home screen** button where the browser offers it. Hidden while searching, after installing, when opened from the home screen, or once closed with × (remembered in this browser, `emg-tip`). Hidden without JavaScript, since offline saving needs it.
+  - **Bottom:** the full box after all the numbers: Add to Home screen, **Share with family** (new, where the phone can share), print or save the wallet card, the phone steps shown openly (no longer folded away), and a note that a saved copy only updates when opened online.
+- `check:ui` has a new check for this (tip size, numbers on the first screen, box last, search, ×).
+
+## 2026-12-05 — Readable source, minified output, source code map
+
+- **Prettier** (pinned 3.10.2) formats all code; `npm run format`, and CI fails on unformatted code. Formatting changed no output: the built pages were identical.
+- **esbuild** (pinned 0.28.2) minifies the shipped CSS and JavaScript in `build.mjs` (site JS 32 KB → 18 KB). Contributors now run `npm ci` once.
+- **`docs/SOURCE-MAP.md`:** a file-by-file map and a "what to edit for common changes" table, linked from the README and CONTRIBUTING.
+
+## 2026-12-05 — bettertabaco.org is live
+
+- **https://bettertabaco.org** is live: custom domain active with its certificate; `http://` redirects to `https://`. PR #3 merged, and production built from `8737902`.
+- **The build command was reset to empty** a second time (probably the dashboard settings form saved with a blank command), so builds failed with "Output directory dist not found". Set back to `node build.mjs`. If builds fail again, check **Settings → Builds & deployments** first.
+- **Owner to do:** turn off Web Analytics for the `bettertabaco.org` zone. Cloudflare injects its beacon on the custom domain (not on pages.dev). The CSP blocks it, so nothing is sent, but every page view logs a CSP error. Also optional: `www.bettertabaco.org` plus a redirect to the bare domain.
+- **Mistake, fixed:** the `.wrangler/` cache (Cloudflare account ID, and an account name containing the owner's email) was committed to `site-v1` in `2036e88` and pushed. It was removed from the branch within a minute and is now ignored. The old commit stays viewable on GitHub by its ID until GitHub Support purges it.
+
 ## 2026-12-05 — Live on Cloudflare Pages
 
 - **https://bettertabaco-org.pages.dev** is live. Pages project `bettertabaco-org`, Git-connected to BetterTabaco/bettertabaco.org; `main` is production, other branches get previews.

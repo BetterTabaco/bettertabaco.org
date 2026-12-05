@@ -61,7 +61,7 @@ These rules decide what goes on the site. Every change is reviewed against them.
 
 ## Quick start
 
-You need [Node.js](https://nodejs.org/) 18 or newer. Python 3 is used only by `npm run dev` to serve the files locally. There is nothing to install: no `npm install` step.
+You need [Node.js](https://nodejs.org/) 18 or newer. Python 3 is used only by `npm run dev` to serve the files locally. Run `npm ci` once: it installs two pinned tools, esbuild (minifies the shipped CSS and JavaScript) and Prettier (formats the source). The site itself loads no packages.
 
 ```sh
 git clone https://github.com/BetterTabaco/bettertabaco.org.git
@@ -76,7 +76,8 @@ npm run build                 # build only (writes dist/)
 npm test                      # data, search-word and build checks (Node 18+, a few seconds)
 npm run check:ui              # browser checks: map, tourism filter, searches, layout (Chrome or Edge; Node 22+)
 npm run check:a11y            # accessibility check of every built page (Chrome or Edge; Node 22+)
-npm run check                 # all three (run npm run build first)
+npm run check                 # formatting plus all three (run npm run build first)
+npm run format                # format the source with Prettier (do this before committing)
 node scripts/fetch-bac.mjs    # refresh procurement data from the city's website (see below)
 node scripts/make-map.mjs     # refresh map data: boundaries, neighbouring towns, national roads (OpenStreetMap)
 ```
@@ -84,6 +85,8 @@ node scripts/make-map.mjs     # refresh map data: boundaries, neighbouring towns
 After you edit anything in `src/` or `build.mjs`, run `npm run build` again and reload the page.
 
 ## How the project is organised
+
+For a file-by-file guide (what each file holds, and what to edit for common changes), see **[docs/SOURCE-MAP.md](docs/SOURCE-MAP.md)**.
 
 ```
 build.mjs              Renders every page to plain HTML in dist/. Page templates live here.
