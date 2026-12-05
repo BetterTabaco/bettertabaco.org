@@ -5,7 +5,7 @@ import { mkdir, rm, writeFile, readFile, copyFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { join, dirname } from 'node:path';
 import * as D from './src/data.mjs';
-import { ico, MARK, NAV } from './src/icons.mjs';
+import { ico, MARK, FAVICON, NAV } from './src/icons.mjs';
 import { I18N, LANGS } from './src/i18n.mjs';
 import { mapSvg } from './src/map.mjs';
 import { emergencyPage, serviceWorker, emergencyJs, EMG_PATH, EMG_KW, EMG_SECTIONS, loose } from './src/emergency.mjs';
@@ -724,7 +724,7 @@ LANG = 'en';
 resetIds();
 await write(join(OUT, '404.html'), layout({ path: '/404', title: 'Page not found', desc: 'Page not found.', body: notFound() }));
 await write(join(OUT, 'search.json'), JSON.stringify(searchIndex()));
-await write(join(OUT, 'favicon.svg'), MARK.replace(' aria-hidden="true" focusable="false"', ' xmlns="http://www.w3.org/2000/svg"'));
+await write(join(OUT, 'favicon.svg'), FAVICON);
 await write(join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
 await write(join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${[...PAGES.map(([p]) => p), '/fil/', '/bcl/', EMG_PATH].map(p => `<url><loc>${SITE}${p}</loc><lastmod>${D.CHECKED}</lastmod></url>`).join('')}</urlset>\n`);
 // Cloudflare Pages / Netlify headers: strict CSP (the one inline script is allowed by hash), long cache for hashed assets.

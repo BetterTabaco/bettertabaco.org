@@ -1,5 +1,17 @@
 # DEVLOG
 
+## 2026-12-05 — The owner's logo
+
+- **New logo, by the owner:** a sun with rays over Mayon, with clouds and a tabak (bolo knife).
+  - Cleaned from the Inkscape export with `scripts/clean-logo.py`: metadata removed, one path, absolute coordinates rounded to 0.01 and written back as short relative commands. 7.3 KB → 3.6 KB, and it looks identical to the original at 600 px.
+  - Kept as `src/assets/brand/logo.svg`, the one source.
+- **Where it's used:**
+  - Header and footer: the logo in the text colour (navy, white in the footer and in dark mode), 36 px tall.
+  - Favicon: the white logo on a blue tile.
+  - Emergency home-screen icons: the white logo above a bold "SOS" on red. The maskable icon is kept within the safe zone.
+- `scripts/make-icons.mjs` (headless Chrome, no packages) replaces `make-icons.py` (Pillow).
+- **Note for the owner:** at 16 px (browser tabs) the logo is very small because it's wide and detailed. A simpler favicon (say, the sun and tabak only) would read better if you want to draw one.
+
 ## 2026-12-05 — Search keywords: only Tabaco–Legazpi Bikol
 
 - The owner noted that some Bikol keywords weren't Tabaco Bikol. Tabaco speaks Central Bikol, Tabaco–Legazpi dialect (eastern Albay). References file it under "Tabaco–Legazpi–Sorsogon". The owner says Sorsogon speech is quite different, so words used only in Sorsogon or Naga are left out. Western Albay towns (Oas, Ligao, Guinobatan) speak Miraya Bikol, so their words aren't used.
