@@ -1,5 +1,14 @@
 # DEVLOG
 
+## 2026-12-05 — Punta Beach and Beauyon pinned exactly
+
+- **Punta Beach:** from its Google Maps listing (plus code CQ48+C23, i.e. 7Q55CQ48+C23), at the northwest tip of San Miguel Island, in Barangay Rawis. Google lists it as a resort; the popover says so.
+- **Beauyon:** from its Google Maps listing "BeauYon-Mayon" (7MR9+QGV, Mt Mayon Park Rd), in Buang just north of the Planetarium.
+- Both plus codes were decoded against Tabaco and checked to fall inside those barangays. Both are cited as `gmPunta` and `gmBeauyon`.
+- **The owner chose barangay-level pins for Oras Falls (Oras), Sagurong Marine Sanctuary (Sagurong) and Tabak making (Cobo).** They stay hollow "approximate" pins, as does San Miguel Island.
+- All 11 places are now on the map: 7 exact, 4 approximate.
+- The map gets 46 units of top padding so a pin on the island's northern tip isn't cut off.
+
 ## 2026-12-05 — Tourism: every place on the map (approximate pins), type filter
 
 - **Approximate pins:** places without an exact location but with a known barangay get a hollow, dashed pin in the middle of that barangay (or of San Miguel Island). The popup and screen-reader label say "Approximate location: somewhere in Barangay X".

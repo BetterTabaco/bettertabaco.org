@@ -20,9 +20,10 @@ const ARCS = TOPO.arcs.map(arc => { let x = 0, y = 0; return arc.map(([dx, dy]) 
 // Projection: equirectangular around the city's middle latitude (fine over ~35 km).
 let minLon = Infinity, maxLon = -Infinity, minLat = Infinity, maxLat = -Infinity;
 for (const a of ARCS) for (const [lon, lat] of a) { minLon = Math.min(minLon, lon); maxLon = Math.max(maxLon, lon); minLat = Math.min(minLat, lat); maxLat = Math.max(maxLat, lat); }
-const COS = Math.cos(((minLat + maxLat) / 2) * Math.PI / 180), PAD = 18, W = 1000;
-const K = (W - 2 * PAD) / ((maxLon - minLon) * COS), H = Math.round((maxLat - minLat) * K + 2 * PAD);
-const P = ([lon, lat]) => [PAD + (lon - minLon) * COS * K, PAD + (maxLat - lat) * K];
+// PADT: extra room at the top, so a pin on the island's northern tip (Punta Beach) isn't cut off.
+const COS = Math.cos(((minLat + maxLat) / 2) * Math.PI / 180), PAD = 18, PADT = 46, W = 1000;
+const K = (W - 2 * PAD) / ((maxLon - minLon) * COS), H = Math.round((maxLat - minLat) * K + PAD + PADT);
+const P = ([lon, lat]) => [PAD + (lon - minLon) * COS * K, PADT + (maxLat - lat) * K];
 const KM = K / 111.32; // map units per km
 const f = v => Math.round(v * 10) / 10;
 const line = pts => 'M' + pts.map(P).map(([x, y]) => `${f(x)} ${f(y)}`).join('L');
