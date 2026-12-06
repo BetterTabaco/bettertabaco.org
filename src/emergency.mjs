@@ -153,7 +153,7 @@ body{background:#fff;color:#000;font:9pt/1.3 system-ui,-apple-system,"Segoe UI",
 }
 `;
 
-export const emergencyPage = ({ D, SRC_LIST, BUILT, JS_URL }) => {
+export const emergencyPage = ({ D, SRC_LIST, BUILT, JS_URL, META = () => '' }) => {
   const H = D.HOTLINES,
     A = D.ADVISORY;
   const call = (who, p, sub = '', cls = '', tag = '') =>
@@ -313,6 +313,7 @@ export const emergencyPage = ({ D, SRC_LIST, BUILT, JS_URL }) => {
 <title>Emergency numbers — Tabaco City (works offline) — BetterTabaco</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="https://bettertabaco.org${EMG_PATH}">
+${META('Emergency numbers — Tabaco City (works offline)', desc)}
 <meta name="theme-color" content="#b00020">
 <link rel="manifest" href="${EMG_PATH}manifest.webmanifest">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
