@@ -1,5 +1,13 @@
 # DEVLOG
 
+## 2026-12-07 — Budget breakdown updated to 2025
+
+- **"A closer look" now shows 2025** (was 2024): income by source, spending by sector, and cash (₱1,341.48M → ₱1,380.16M), from DBM BESF 2027 Table F.13, Tabaco's row. The yearly totals for 2025 were already on the site; the lines now add up to them (₱1,143.12M in, ₱830.87M out).
+- **New lines in 2025:** DBM's 2025 table lists Special Education Fund spending (₱23.81M) in its own column, which the 2024 table didn't; "other non-operating spending" (₱15.99M) and grants and donations (₱0.28M) are shown so the lines add up. Notes explain each.
+- **How the row was read:** the PDF's text puts the spending columns on a continuation page without city names; rows were paired by order and confirmed by the totals (receipts ₱1,143.12M and spending ₱830.87M match FIN_HISTORY, and opening cash + receipts − spending = cash available, ₱1,653.73M). Column order (general, SEF, economic, social, debt) taken from the 2025 header.
+- **Gaps fix:** the gaps list no longer says the 2025–2027 NTA is missing (it's on the budget page). Still missing: the city's approved budgets for 2025–2027 (issue #17, corrected).
+- **Test:** `npm test` checks the breakdown adds up to its totals and matches the latest actual year in FIN_HISTORY.
+
 ## 2026-12-07 — Centred hero on small screens
 
 - Below 900px, where the home hero stacks into one column, the logo, label, heading, text and buttons are centred (the maintainer's request). The Find a Service card stays left-aligned for easier reading and typing. Two-column layouts are unchanged. New `check:ui` check at 320, 375 and 768px.

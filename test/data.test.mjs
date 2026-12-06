@@ -78,3 +78,18 @@ test('places in the Permanent Danger Zone are flagged', () => {
       assert.ok(p.pdz, `${p.name} is in ${b} (danger zone) but has no pdz flag`);
   }
 });
+
+test('the budget breakdown adds up and matches the yearly history', () => {
+  const F = D.FINANCE;
+  const sum = rows => Math.round(rows.reduce((a, r) => a + r.v, 0) * 100) / 100;
+  assert.equal(sum(F.income), F.incomeTotal, 'income lines should add up to incomeTotal');
+  assert.equal(sum(F.spend), F.spendTotal, 'spending lines should add up to spendTotal');
+  const h = D.FIN_HISTORY.find(r => r.x === String(F.year));
+  assert.ok(h, `FIN_HISTORY should have ${F.year}`);
+  assert.equal(h.total, F.incomeTotal);
+  assert.equal(h.spend, F.spendTotal);
+  assert.equal(h.local, F.localTotal);
+  assert.equal(h.nta, F.income.find(r => r.term === 'nta').v);
+  const latest = D.FIN_HISTORY.filter(r => !r.missing && !r.proj).at(-1);
+  assert.equal(latest.x, String(F.year), 'FINANCE should show the latest actual year');
+});

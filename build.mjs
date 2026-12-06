@@ -220,7 +220,7 @@ const INCOME_PARTS = [
     name: 'Fees, charges & enterprises',
     v: fin('Economic') + fin('Service') + fin('Regulatory') + fin('Other non-tax'),
   },
-  { name: 'Other receipts', v: fin('Share from GOCCs') + fin('Non-income') },
+  { name: 'Other receipts', v: fin('Share from GOCCs') + fin('Non-income') + fin('Grants') },
 ];
 const SPEND_PARTS = F.spend.map(r => ({ name: r.item, v: r.v, term: r.term }));
 const pesoM = v => `₱${num(v, 1)}M`;
@@ -1141,7 +1141,7 @@ const searchIndex = () => {
     add(n, 'City Councilor', '/government/#council', 'sangguniang panlungsod konsehal official'),
   );
   add('Salaries of officials', 'Transparency', '/government/#salaries', 'salary pay sweldo');
-  add('Income & spending 2024', 'Budget', '/budget/', 'budget nta tax money');
+  add(`Income & spending ${F.year}`, 'Budget', '/budget/', 'budget nta tax money');
   return r;
 };
 

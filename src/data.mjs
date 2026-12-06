@@ -555,17 +555,17 @@ export const TERMS = {
   capital: {
     t: 'Capital outlay',
     d: 'Spending on things that last more than a year: buildings, roads, bridges, vehicles and equipment.',
-    s: ['besf'],
+    s: ['besf27'],
   },
   general: {
     t: 'General public services',
     d: 'The cost of running the city government itself: the Mayor’s and Vice Mayor’s offices, the City Council, treasury, assessment, accounting, budget, legal, planning and similar offices.',
-    s: ['besf'],
+    s: ['besf27'],
   },
   cash: {
     t: 'Cash balance',
     d: 'Cash at year end includes money already set aside for unfinished projects, trust funds and the disaster fund (for example, COA found ₱54.78 million of the 2023 disaster fund unspent). It is not all free to spend.',
-    s: ['besf', 'tribune'],
+    s: ['besf27', 'tribune'],
   },
 };
 
@@ -689,44 +689,56 @@ export const CMCI = {
   ],
 };
 
-// Actual receipts and spending, FY 2024, in ₱ millions. DBM BESF 2026 Table F.13 (from DOF-BLGF).
+// Actual receipts and spending, FY 2025, in ₱ millions. DBM BESF 2027 Table F.13 (BLGF data).
+// The 2024 breakdown (BESF 2026 Table F.13) is in Git history; yearly totals are in FIN_HISTORY.
 export const FINANCE = {
-  year: 2024,
-  src: ['besf'],
+  year: 2025,
+  src: ['besf27'],
   income: [
     {
       item: 'National Tax Allotment (NTA)',
-      v: 803.6,
+      v: 953.32,
       note: 'The city’s share of national taxes',
       term: 'nta',
     },
-    { item: 'Business tax', v: 54.12 },
-    { item: 'Real property tax — Special Education Fund', v: 28.03, term: 'sef' },
-    { item: 'Economic enterprises', v: 27.67 },
-    { item: 'Service and user charges', v: 24.69 },
-    { item: 'Real property tax — basic', v: 19.6, term: 'amilyar' },
-    { item: 'Regulatory fees', v: 13.48 },
-    { item: 'Other taxes', v: 5.45 },
-    { item: 'Other non-tax income', v: 2.09 },
-    { item: 'Share from GOCCs', v: 0.83 },
-    { item: 'Non-income receipts', v: 0.56 },
+    { item: 'Business tax', v: 61.84 },
+    { item: 'Economic enterprises', v: 30.86 },
+    { item: 'Real property tax — Special Education Fund', v: 27.75, term: 'sef' },
+    { item: 'Service and user charges', v: 25.12 },
+    { item: 'Real property tax — basic', v: 19.43, term: 'amilyar' },
+    { item: 'Regulatory fees', v: 13.65 },
+    { item: 'Other taxes', v: 5.85 },
+    { item: 'Non-income receipts', v: 2.14 },
+    { item: 'Other non-tax income', v: 2.13 },
+    { item: 'Share from GOCCs', v: 0.75 },
+    { item: 'Grants and donations', v: 0.28 },
   ],
-  incomeTotal: 980.12,
-  localTotal: 175.13,
+  incomeTotal: 1143.12,
+  localTotal: 186.63,
   spend: [
-    { item: 'General public services', v: 307.02, term: 'general' },
-    { item: 'Capital outlay', v: 197.82, term: 'capital' },
-    { item: 'Social services', v: 143.71 },
-    { item: 'Economic services', v: 102.63 },
+    { item: 'General public services', v: 352.61, term: 'general' },
+    { item: 'Capital outlay', v: 182.32, term: 'capital' },
+    { item: 'Social services', v: 121.28 },
+    { item: 'Economic services', v: 114.5 },
+    {
+      item: 'Special Education Fund (public schools)',
+      v: 23.81,
+      info: 'The Special Education Fund comes from an extra 1% property tax and may only be spent on public schools. DBM’s 2025 table lists this spending in its own column. Its 2024 table had no such column, so compare social services across years with care.',
+    },
     {
       item: 'Debt service (interest)',
-      v: 16.69,
-      info: 'Interest paid on the city’s loans. Repayments of the loan principal are not part of this table.',
+      v: 20.36,
+      info: 'Interest paid on the city’s loans. Repayments of the loan principal are not part of this table (none were recorded for 2025).',
+    },
+    {
+      item: 'Other non-operating spending',
+      v: 15.99,
+      info: 'DBM lists this as “other non-operating expenditures” and does not break it down.',
     },
   ],
-  spendTotal: 770.39,
-  cashStart: 1516.63,
-  cashEnd: 1341.48,
+  spendTotal: 830.87,
+  cashStart: 1341.48,
+  cashEnd: 1380.16,
 };
 
 export const AUDIT = [
@@ -1389,7 +1401,7 @@ export const GAPS = [
   'Names of the 47 Punong Barangays elected in the October 2023 BSKE',
   'An official city-government Facebook page (the city site links to the Mayor’s page)',
   'Tabaco’s 2020 income figures (the DBM table for that year is a scanned image)',
-  'The 2025, 2026 and 2027 approved city budgets (appropriation ordinances) and the per-city NTA for 2025–2027',
+  'The 2025, 2026 and 2027 approved city budgets (appropriation ordinances), which show planned spending office by office',
   '2024 POPCEN counts and urban/rural class for each barangay (the site shows 2020 census counts)',
   'Whether Tabaco adopted the full national salary schedule',
   'Hours and entrance fees for the city’s attractions, and the San Miguel Island boat schedule',
