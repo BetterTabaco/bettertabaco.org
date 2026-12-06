@@ -295,6 +295,27 @@ await check(
   },
 );
 
+await check(
+  'home hero: centred when stacked (phones, tablets), left-aligned in two columns',
+  async () => {
+    const mid = sel =>
+      b.ev(
+        `(r => Math.round(r.left + r.width / 2))(document.querySelector('${sel}').getBoundingClientRect())`,
+      );
+    for (const w of [320, 375, 768]) {
+      await b.goto('/', { width: w, height: 900, phone: w < 500 });
+      const centre = await mid('.hero-text');
+      for (const sel of ['.hero-mark', '.hero h1', '.hero-actions'])
+        expect(Math.abs((await mid(sel)) - centre) <= 2, `${w}px: ${sel} should be centred`);
+    }
+    await b.goto('/', { width: 1280, height: 900 });
+    expect(
+      (await b.ev(`getComputedStyle(document.querySelector('.hero h1')).textAlign`)) !== 'center',
+      'wide screens keep the hero left-aligned',
+    );
+  },
+);
+
 await check('site search: Bikol spellings reach the emergency numbers', async () => {
   await b.goto('/');
   for (const [q, want] of [
