@@ -65,8 +65,9 @@ export async function openBrowser() {
     ],
     { stdio: 'ignore' },
   );
+  // Up to 40 s: a busy CI machine can take more than 15 s to start Chrome.
   let tabs;
-  for (let i = 0; i < 60 && !tabs; i++) {
+  for (let i = 0; i < 160 && !tabs; i++) {
     try {
       tabs = await (await fetch(`http://127.0.0.1:${port}/json`)).json();
     } catch {
