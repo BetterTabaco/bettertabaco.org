@@ -15,7 +15,7 @@ src/assets/site.css, site.js ──(minified, hashed)──►
 ```
 
 - **Every page is plain HTML** made at build time. The site works without JavaScript; `site.js` only adds things on top (search, map zoom, filters, popovers).
-- **No server, no database, no third-party requests.** Cloudflare Pages runs `node build.mjs` on each push and serves `dist/`.
+- **No server, no database, no third-party requests** apart from cookieless visit counts (Cloudflare Web Analytics). Cloudflare Pages runs `node build.mjs` on each push and serves `dist/`.
 - **Every fact has a source.** Data entries carry `src: [keys]` that point at `SRC` in `data.mjs`; the build fails on an unknown key.
 - **The source is readable, the output is minified.** Edit the formatted source, run `npm run format`, and let the build minify. Never hand-minify.
 

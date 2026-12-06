@@ -40,14 +40,17 @@ The site's links, sitemap and canonical address already use `https://bettertabac
 2. Add `www.bettertabaco.org` the same way. Then, under the domain's **Rules → Redirect Rules**, redirect `www.bettertabaco.org/*` to `https://bettertabaco.org/${1}` (301), so there's one address.
 3. Wait until the domain shows **Active** with a certificate (usually minutes, up to a day).
 
-## 3. Cloudflare settings to leave OFF
+## 3. Cloudflare settings: what's on and what to leave off
 
-The site makes no third-party requests, and its Content Security Policy blocks scripts that aren't its own. Some Cloudflare features inject scripts into pages: they break that promise, and the browser will block them anyway. On the **bettertabaco.org** domain, keep these off:
+The site's Content Security Policy (in `dist/_headers`) blocks every script that isn't the site's own, with one exception:
 
-- **Web Analytics** (in the Pages project, and under **Analytics & Logs → Web Analytics** for the domain). The site doesn't track visitors. When it's on for the domain, Cloudflare injects `static.cloudflareinsights.com/beacon.min.js` into every page; the CSP blocks it, but every visit logs a CSP error. To check: open the site, press F12, and look for `cloudflareinsights` in the Console.
+- **Web Analytics: ON.** Cookieless visit counts that help improve the site; the About page's Privacy section says so. Cloudflare adds `static.cloudflareinsights.com/beacon.min.js` to each page, and it reports to `cloudflareinsights.com`. The CSP allows exactly those two. See the numbers under **Analytics & Logs → Web Analytics → bettertabaco.org**. If you ever turn it off, also remove both hosts from the CSP in `build.mjs` and update the Privacy section.
+
+Keep these off. They inject other scripts, which the CSP blocks:
+
 - **Rocket Loader** (**Speed → Optimization**).
 - **Email Address Obfuscation** (**Scrape Shield**).
-- **Zaraz**, and any "automatic" script or app injection.
+- **Zaraz**, and any other "automatic" script or app injection.
 
 These are fine to turn on: **Always Use HTTPS**, **Automatic HTTPS Rewrites**, HTTP/3 and Brotli.
 
@@ -60,7 +63,7 @@ Open the live address and check:
 - [ ] `/emergency/`: open it, turn on airplane mode and reload. It should still show.
 - [ ] Barangays map: zoom, tap a barangay, View more.
 - [ ] Search: type `polis` and see the police station.
-- [ ] The browser console (F12) shows no "Content Security Policy" errors.
+- [ ] The browser console (F12) shows no "Content Security Policy" errors, and the Network tab shows a request to `cloudflareinsights.com` (the visit counter).
 
 Check that the security headers from `dist/_headers` are applied:
 
@@ -86,6 +89,6 @@ All three header names should appear. If none do, the build output directory isn
 |---|---|
 | Build log says `node: not found` or a syntax error in `build.mjs` | Old Node. Add the variable `NODE_VERSION` = `22` and retry. |
 | Pages show but look unstyled | Build output directory isn't `dist`, or an old deployment is cached. Redeploy and hard-refresh. |
-| Console shows "Refused to execute inline script" | A Cloudflare feature from section 3 is injecting a script, or `HEAD_JS` in `build.mjs` changed without rebuilding. `npm test` checks the CSP hash. |
+| Console shows "Refused to execute" or "Refused to load" a script | A Cloudflare feature from section 3 is injecting a script (or Web Analytics changed its address), or `HEAD_JS` in `build.mjs` changed without rebuilding. `npm test` checks the CSP hash. |
 | Emergency page doesn't update on a phone that saved it | It updates on the next visit with signal; the offline copy is replaced once the new one downloads. |
 | Custom domain stuck on "Pending" | DNS not on Cloudflare yet, or the nameserver change hasn't spread. Check **DNS → Records**. |

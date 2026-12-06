@@ -36,7 +36,7 @@ These rules decide what goes on the site. Every change is reviewed against them.
 3. **Clarifications go in notes, not in the main text.** Caveats, conflicting figures and how a number was calculated go in a popover note (the ⓘ button).
 4. **Always say it's unofficial.** The "Unofficial" bar and the footer disclaimer stay on every page.
 5. **Point to the source of truth.** For anything live or binding (alert levels, typhoon signals, permits, payments), link to the official office or agency.
-6. **Simple to run, light to load.** No framework, no runtime dependencies, no third-party requests, no tracking.
+6. **Simple to run, light to load.** No framework, no runtime dependencies, no cookies and no third-party requests except cookieless visit counts (Cloudflare Web Analytics), which help us improve the site.
 7. **Usable by everyone.** WCAG 2.2 AA, works on a basic phone, works without JavaScript.
 
 ## What's on the site
@@ -164,7 +164,7 @@ The step-by-step version, with how to open issues and pull requests, is in [CONT
   - A red hotline bar, a sticky header, and a blue "Welcome to BetterTabaco.org" hero with a Find a Service box.
   - The same order of home sections.
   - A dark footer with Quick Links, Resources and Get Involved.
-- **What we kept from our own design:** a visible "Unofficial" bar, citations and notes everywhere, and no embeds. We link to PAGASA, PHIVOLCS and maps instead, so pages make no third-party requests.
+- **What we kept from our own design:** a visible "Unofficial" bar, citations and notes everywhere, and no embeds. We link to PAGASA, PHIVOLCS and maps instead, so pages load nothing from other sites (apart from the visit counter, see Deploy).
 - **Tokens:** names and colours follow BetterGov.ph's Tailwind v4 `@theme` and the [Kapwa](https://github.com/bettergovph/kapwa) design system (CC0), so they can move into Tailwind unchanged. The Figtree font is self-hosted (SIL OFL).
 - **Charts** are plain HTML/SVG with no library. They show values as text, can switch to a table, have tooltips on hover and keyboard focus, and use a palette checked for colour blindness in light and dark mode.
 - **Languages:** EN · FIL · BCL switch in the top bar. Only the home page and menus are translated so far, and the translations are drafts that still need review by native speakers.
@@ -187,7 +187,7 @@ Check these before you open a pull request. The [pull request template](.github/
   - everything works without JavaScript and prints cleanly
   - `npm run check:a11y` tests all of the above that a script can, on every page. Still try changes with a keyboard and a screen reader (TalkBack, VoiceOver or NVDA).
 - **Mobile:** no sideways scrolling at 320–360 px wide.
-- **Performance:** the home page is about 42 KB gzipped including the font, with no images and no third-party requests. Assets are content-hashed and cached for a year.
+- **Performance:** the home page is about 42 KB gzipped including the font, with no images and no third-party requests besides the small visit counter. Assets are content-hashed and cached for a year.
 - **Privacy:** no cookies, analytics or forms. The browser stores only your colour mode and whether you hid the emergency banner (`localStorage` keys `mode` and `emg`), plus a ~20 KB offline copy of `/emergency/` (service worker cache).
 - **Motion:** small, and fully off under `prefers-reduced-motion`.
 - **Offline:** `/sw.js` caches only the emergency page and its files. When any page can't load offline, the saved emergency page is shown instead. Online visitors always get fresh pages (network first).
@@ -223,7 +223,7 @@ The site is hosted on **Cloudflare Pages**, connected to this repo. **Step-by-st
 | Node version | 22 (from `.node-version`) |
 
 - The build writes `dist/_headers`, which Pages applies: a strict Content Security Policy (the one inline script is allowed by its hash), security headers and cache rules. `dist/404.html` is the not-found page.
-- **Don't turn on Cloudflare Web Analytics** or anything else that injects scripts: the site makes no third-party requests, and the CSP would block them anyway.
+- **Cloudflare Web Analytics is on** (cookieless visit counts, to improve the site). The CSP allows exactly its script (`static.cloudflareinsights.com`) and where it reports (`cloudflareinsights.com`). Don't turn on other features that inject scripts (Rocket Loader, Zaraz, email obfuscation): the CSP blocks them.
 - Another static host works the same way (same build command and output folder), but it must send the headers from `dist/_headers`.
 
 ## Known gaps
