@@ -225,6 +225,33 @@ await check(
   },
 );
 
+await check(
+  'phone menu: every link reachable on a short screen, and tapping one opens it',
+  async () => {
+    for (const page of ['/', '/fil/']) {
+      await b.goto(page, { width: 375, height: 560, phone: true });
+      await b.tap(await b.centre('.menu summary'));
+      // Safari keeps focus on the summary and doesn't focus a tapped link; that must not close the menu.
+      await b.ev(`document.querySelector('.menu summary').focus()`);
+      const fits = await b.ev(
+        `(u => u.getBoundingClientRect().bottom <= innerHeight && u.scrollHeight > u.clientHeight)(document.querySelector('.menu ul'))`,
+      );
+      expect(fits, `${page}: the open menu should fit on screen and scroll inside`);
+      await b.ev(`document.querySelector('.menu ul').scrollTop = 1e4`);
+      const last = await b.ev(
+        `(r => [r.x + r.width / 2, r.y + r.height / 2, r.bottom])([...document.querySelectorAll('.menu nav a')].pop().getBoundingClientRect())`,
+      );
+      expect(last[2] <= 560, `${page}: the last menu link should be reachable`);
+      await b.tap([last[0], last[1]]);
+      await sleep(800);
+      expect(
+        (await b.ev('location.pathname')) === '/contact/',
+        `${page}: tapping the last menu link should open /contact/`,
+      );
+    }
+  },
+);
+
 await check('site search: Bikol spellings reach the emergency numbers', async () => {
   await b.goto('/');
   for (const [q, want] of [

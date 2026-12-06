@@ -1,5 +1,13 @@
 # DEVLOG
 
+## 2026-12-07 — Phone menu fix
+
+- **Bug (reported by the owner on a phone):** menu links didn't open pages.
+  - The header is sticky, so the open menu can't scroll with the page; on a phone with browser toolbars, the last links (Transparency, Tourism, Hazards, Contact) sat below the screen edge, out of reach.
+  - The menu closed whenever focus left it. Safari doesn't give a tapped link focus, so the menu could close just before the tap landed.
+- **Fix:** the open menu fits between the header and the screen bottom and scrolls inside itself (`overscroll-behavior: contain`). It closes on Escape, a tap outside, or keyboard focus moving elsewhere, but not on a tap that moves focus nowhere.
+- `check:ui`: new check on a 560 px tall phone, in English and Filipino.
+
 ## 2026-12-07 — Keep Cloudflare Web Analytics
 
 - **Owner's decision:** keep Cloudflare Web Analytics (already on for the zone) to improve the site. It uses no cookies and collects no personal data. About a third of Better LGU sites use analytics, most often Google Analytics.

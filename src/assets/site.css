@@ -507,6 +507,11 @@ a:hover {
   box-shadow: var(--shadow);
   transform-origin: top right;
   animation: pop 0.28s var(--ease-out);
+  /* The header is sticky, so the open menu can't scroll with the page: it scrolls inside
+     itself instead. site.js sets the exact space left below the header. */
+  max-height: calc(100dvh - 140px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .menu li a {
   min-height: var(--tap);

@@ -99,7 +99,7 @@
   mq.addEventListener('change', sync);
   sync();
 
-  // Close the phone menu with Escape or when focus leaves it.
+  // Phone menu: close with Escape, a tap outside, or when keyboard focus leaves it.
   const menu = $('.menu');
   if (menu) {
     menu.addEventListener('keydown', e => {
@@ -108,8 +108,22 @@
         $('summary', menu).focus();
       }
     });
+    // Fit the open menu between the header and the bottom of the screen; it scrolls inside.
+    const list = $('ul', menu);
+    const fit = () => {
+      if (menu.open)
+        list.style.maxHeight = innerHeight - list.getBoundingClientRect().top - 12 + 'px';
+    };
+    menu.addEventListener('toggle', fit);
+    addEventListener('resize', fit);
+    // Close when keyboard focus moves to something outside the menu. A tap that moves focus
+    // nowhere (Safari doesn't focus tapped links) must not close it, or the link never opens.
     menu.addEventListener('focusout', e => {
-      if (!menu.contains(e.relatedTarget)) menu.open = false;
+      if (e.relatedTarget && !menu.contains(e.relatedTarget)) menu.open = false;
+    });
+    // Close on a tap or click outside the menu.
+    document.addEventListener('pointerdown', e => {
+      if (menu.open && !menu.contains(e.target)) menu.open = false;
     });
   }
 
