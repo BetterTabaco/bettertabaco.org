@@ -1298,7 +1298,7 @@ export const SERVICES = [
     office: 'PhilSys registration (national)',
     url: 'https://psa.gov.ph/philsys',
     online: 'psa.gov.ph/philsys',
-    // Confirmed by the owner (2026-12-07); automated checks are blocked by the site.
+    // Confirmed by the maintainer (2026-12-07); automated checks are blocked by the site.
   },
 ];
 
@@ -1383,10 +1383,8 @@ export const GAPS = [
   'Names of the 47 Punong Barangays elected in the October 2023 BSKE',
   'An official city-government Facebook page (the city site links to the Mayor’s page)',
   'Tabaco’s 2020 income figures (the DBM table for that year is a scanned image)',
-  'The 2025, 2026 and 2027 approved city budgets (appropriation ordinances)',
-  '2024 POPCEN counts and urban/rural class for each barangay',
-  'Barangay PSGC codes, urban/rural classification and 2024 POPCEN counts per barangay',
-  'The 2025 and 2026 annual budgets (appropriation ordinances) and the per-city NTA for 2025–2027',
+  'The 2025, 2026 and 2027 approved city budgets (appropriation ordinances) and the per-city NTA for 2025–2027',
+  '2024 POPCEN counts and urban/rural class for each barangay (the site shows 2020 census counts)',
   'Whether Tabaco adopted the full national salary schedule',
   'Hours and entrance fees for the city’s attractions, and the San Miguel Island boat schedule',
   'When the city seal was adopted (Wikipedia says Municipal Council Resolution No. 29, 23 February 1966, without a source)',

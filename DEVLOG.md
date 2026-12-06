@@ -1,5 +1,26 @@
 # DEVLOG
 
+## 2026-12-07 — Issues for every gap; emergency page update button; "maintainer"
+
+- **Issues #9–#23:** one per unconfirmed fact (#9 Ziga hospital numbers, #10 2023 poverty incidence, #11 Governor Rosal), per gap (#12–#21), plus exact pins for four tourist spots (#22) and a native-speaker translation review (#23). Each says what the site shows, why, where to check and what to edit. Issue #1 updated (deploy and public done; FY2020 moved to #16).
+- **GAPS deduplicated:** the barangay and budget gaps were listed twice; PSGC codes were already on the site.
+- **Emergency page:** a green **Online** label when connected (Offline shows as before) and a **Check for updates** button, shown only online. It compares the saved copy's version (the service worker cache name) with the site's `sw.js`; if they differ, it downloads the new page first, then reloads, so a failed update never loses the saved numbers. New `check:ui` check.
+- **`docs/ARCHITECTURE.md`:** how the site is built and why, for contributors and maintainers: stack (no framework), layers, design decisions, what loads when (the search index is fetched only on first keystroke; there are no images to lazy-load), rules, testing, trade-offs and a study path. Linked from README, CONTRIBUTING and SOURCE-MAP.
+- **Wording:** the project's lead is "the maintainer", not "the owner", throughout the repo.
+
+## 2026-12-07 — Source watch script
+
+- **`scripts/watch-sources.mjs`** (`npm run watch`): a check to run by hand now and on a schedule later (planned: a separate Claude Code cloud agent, like the home agent). It reports; it never edits the site.
+  - **Alerts** (`--alerts`, about 10 s): Mayon's level from PHIVOLCS (WOVODAT) compared with `ADVISORY` in data.mjs; PAGASA's tropical cyclone bulletin, flagging Albay under a wind signal; new city advisories (the city's `tabaco_advisory` feed) other than the routine daily monitoring.
+  - **Contacts:** the 13 hotline numbers cited to the city must still appear on its home page or CDRRMO page; numbers there that the site doesn't list are reported (two regional Coast Guard numbers are skipped on purpose).
+  - **City news** from the last 7 days, and **every source link** (blocked sites are counted, not guessed).
+  - Exit code 2 when something is urgent; `--json` for an agent.
+- PHIVOLCS servers don't send their intermediate certificate; the script adds GlobalSign's public one (`scripts/certs/`) instead of switching verification off.
+- First run: all clear. Mayon Level 3 matches the site; no cyclone; all 13 city numbers found; 112 of 122 source links open, 9 block automated checks, 1 times out (DOH Bicol bike-lanes page).
+- **`docs/EMERGENCY-RUNBOOK.md`:** how to keep the site right during hazards: how often to run the watch, what to edit and where it shows, publishing fast (admin override of the check), confirming it's live, manual checks when tools are down, and the planned schedule. Linked from README, SOURCE-MAP, DEPLOY, CONTRIBUTING and the script.
+- **Docs stay current:** `test/docs.test.mjs` fails when a source file, script, test or doc is missing from `docs/SOURCE-MAP.md`. The map now lists `docs/`, the link-preview code and the social card. `sitemap.xml` and `/sitemap/` were already generated from `PAGES`.
+- **Not yet tested against a live typhoon bulletin** (none active); the Albay signal parsing should be checked during the next storm.
+
 ## 2026-12-07 — Link previews and metadata; PhilSys confirmed
 
 - **Link previews:** every page has Open Graph and X (Twitter) tags: site name, title, description, URL, language (`en_PH`, `fil_PH`) and a 1200×630 social card (`social.png`, made by `scripts/make-icons.mjs` with the Figtree font). Shared links on Facebook, Messenger and Viber now show the card.
@@ -7,12 +28,12 @@
 - **Structured data** (JSON-LD `WebSite`) on the home page, saying plainly that it's unofficial and volunteer-run.
 - **Descriptions:** every page has its own, 50–200 characters; the Filipino and Bikol home pages are translated (drafts). Fixed short ones on Terms, Sitemap and 404.
 - **Tests:** `build.test.mjs` checks descriptions, preview tags, canonical and `og:url`, the image files and the structured data.
-- **PhilSys:** the owner confirmed the link (psa.gov.ph/philsys); the "Unconfirmed" tag is removed. Automated checks couldn't open it because the site blocks them.
+- **PhilSys:** the maintainer confirmed the link (psa.gov.ph/philsys); the "Unconfirmed" tag is removed. Automated checks couldn't open it because the site blocks them.
 - **Accessibility on every change:** CI runs `check:a11y` on every pull request, and the "Protect main" ruleset blocks merging unless it passes.
 
 ## 2026-12-07 — Phone menu fix
 
-- **Bug (reported by the owner on a phone):** menu links didn't open pages.
+- **Bug (reported by the maintainer on a phone):** menu links didn't open pages.
   - The header is sticky, so the open menu can't scroll with the page; on a phone with browser toolbars, the last links (Transparency, Tourism, Hazards, Contact) sat below the screen edge, out of reach.
   - The menu closed whenever focus left it. Safari doesn't give a tapped link focus, so the menu could close just before the tap landed.
 - **Fix:** the open menu fits between the header and the screen bottom and scrolls inside itself (`overscroll-behavior: contain`). It closes on Escape, a tap outside, or keyboard focus moving elsewhere, but not on a tap that moves focus nowhere.
@@ -20,17 +41,17 @@
 
 ## 2026-12-07 — Keep Cloudflare Web Analytics
 
-- **Owner's decision:** keep Cloudflare Web Analytics (already on for the zone) to improve the site. It uses no cookies and collects no personal data. About a third of Better LGU sites use analytics, most often Google Analytics.
+- **Maintainer's decision:** keep Cloudflare Web Analytics (already on for the zone) to improve the site. It uses no cookies and collects no personal data. About a third of Better LGU sites use analytics, most often Google Analytics.
 - The CSP now allows `static.cloudflareinsights.com` (script) and `cloudflareinsights.com` (reports). Before, it blocked the beacon, so nothing was counted and every visit logged a console error.
 - The About page's Privacy section, README, CONTRIBUTING, SOURCE-MAP and DEPLOY say so. Other script-injecting Cloudflare features stay off.
 - `main` is protected by the ruleset "Protect main": pull requests with a passing check only.
 
 ## 2026-12-07 — Search words, logo files and credit; cleanup
 
-- **Emergency search:** `sulo` (burn) finds the fire station; `dismayo` and `himatay` (faint) find the hospital. Meanings from the owner.
+- **Emergency search:** `sulo` (burn) finds the fire station; `dismayo` and `himatay` (faint) find the hospital. Meanings from the maintainer.
 - **Logo:** clean SVGs published at `/brand/logo.svg` (blue), `logo-white.svg` and `logo-black.svg`, made by the build from `src/assets/brand/logo.svg`. The logo is credited to its maker, juuerlrsr, on the About page, in the README and inside each SVG.
-- `www.bettertabaco.org` now works (owner set it up). It serves the same pages; the canonical link points search engines to the bare domain.
-- Local backup branches from the history rewrites deleted and old objects purged. GitHub still serves commit `2036e88` by its ID until GitHub Support purges it (owner to request).
+- `www.bettertabaco.org` now works (maintainer set it up). It serves the same pages; the canonical link points search engines to the bare domain.
+- Local backup branches from the history rewrites deleted and old objects purged. GitHub still serves commit `2036e88` by its ID until GitHub Support purges it (maintainer to request).
 
 ## 2026-12-05 — Emergency page: save reminder moved
 
@@ -50,7 +71,7 @@
 - **https://bettertabaco.org** is live: custom domain active with its certificate; `http://` redirects to `https://`. PR #3 merged, and production built from `8737902`.
 - **The build command was reset to empty** a second time (probably the dashboard settings form saved with a blank command), so builds failed with "Output directory dist not found". Set back to `node build.mjs`. If builds fail again, check **Settings → Builds & deployments** first.
 - **(Superseded 2026-12-07: analytics kept and allowed.)** Turn off Web Analytics for the `bettertabaco.org` zone. Cloudflare injects its beacon on the custom domain (not on pages.dev). The CSP blocks it, so nothing is sent, but every page view logs a CSP error. Also optional: `www.bettertabaco.org` plus a redirect to the bare domain.
-- **Mistake, fixed:** the `.wrangler/` cache (Cloudflare account ID, and an account name containing the owner's email) was committed to `site-v1` in `2036e88` and pushed. It was removed from the branch within a minute and is now ignored. The old commit stays viewable on GitHub by its ID until GitHub Support purges it.
+- **Mistake, fixed:** the `.wrangler/` cache (Cloudflare account ID, and an account name containing the maintainer's email) was committed to `site-v1` in `2036e88` and pushed. It was removed from the branch within a minute and is now ignored. The old commit stays viewable on GitHub by its ID until GitHub Support purges it.
 
 ## 2026-12-05 — Live on Cloudflare Pages
 
@@ -65,19 +86,19 @@
 ## 2026-12-05 — Deployment guide; loose ends
 
 - **`docs/DEPLOY.md`:** step-by-step Cloudflare Pages setup, the custom domain, the Cloudflare features to keep off (they inject scripts the CSP blocks), live-site checks, previews, rollback and troubleshooting. The README's Deploy section points to it.
-- **Open questions for the owner:**
+- **Open questions for the maintainer:**
   - Is `bettertabaco.org` registered, and on Cloudflare DNS?
   - Branch rules for `main`: possible now that the repo is public (free plan). Proposed: block deletion and force pushes, require a PR with the **check** status, admin bypass.
   - The old personal repo `juuerlrsr/BetterTabaco` still has issue #1 open, and PR pages with the old author email. Archive or delete it?
   - What "sulo" and "dismayo" should find in the emergency search.
-  - A simpler favicon for 16 px tabs, if the owner wants to draw one.
+  - A simpler favicon for 16 px tabs, if the maintainer wants to draw one.
 
 ## 2026-12-05 — Moved to the BetterTabaco organization
 
-- The project now lives at **BetterTabaco/bettertabaco.org** (private at the move; since made public by the owner). `main` and `site-v1` were pushed there with full history, into the empty repo the owner had created.
-- The owner's personal repo `juuerlrsr/BetterTabaco` stays as their own copy, with PRs #2 and #3. The launch follow-ups issue was recreated as issue #1 in the new repo.
+- The project now lives at **BetterTabaco/bettertabaco.org** (private at the move; since made public by the maintainer). `main` and `site-v1` were pushed there with full history, into the empty repo the maintainer had created.
+- The maintainer's personal repo `juuerlrsr/BetterTabaco` stays as their own copy, with PRs #2 and #3. The launch follow-ups issue was recreated as issue #1 in the new repo.
 - **Before the move:**
-  - all commits were rewritten to the owner's GitHub no-reply address (from their personal email);
+  - all commits were rewritten to the maintainer's GitHub no-reply address (from their personal email);
   - every mention of the local assistant-notes file was removed from history (its ignore rule now lives in `.git/info/exclude`).
 - **Links:** every link to the repo now points to the new address, including the footer buttons, "Tell us" and "Have a public source?". They work for visitors now that the repo is public.
 
@@ -86,8 +107,8 @@
 - **Header:** the wider logo pushed "BetterTabaco" under the menu between 1240 and about 1500 px (cut to "BetterTabac"). The logo and name no longer shrink, and the header logo is 30 px tall (22–24 px on small phones).
   - On screens 360 px and narrower, padding and gaps are tighter so the theme and Menu buttons keep their size at 320 px.
   - `check:ui` now measures the header at 1240–1700 px (en, fil, bcl) and on 320–390 px phones.
-- **No animation:** the header logo no longer tilts on hover, as the owner asked.
-- **Blue logo,** as on the other Better LGU sites (owner's note): brand blue in the header, the footer's light blue in the footer. It matches "Tabaco" in the name.
+- **No animation:** the header logo no longer tilts on hover, as the maintainer asked.
+- **Blue logo,** as on the other Better LGU sites (maintainer's note): brand blue in the header, the footer's light blue in the footer. It matches "Tabaco" in the name.
 - **Home banner:** a large white logo above the "Tabaco City, Albay" pill, not animated and hidden from screen readers.
 
 ## 2026-12-05 — Tests and CI; three bugs they found
@@ -100,11 +121,11 @@
   - **Emergency search** (from the Bikol search change, already on `main`): a scoping slip threw an error after filtering, so the result count, the "No match" message and hiding the save card stopped working.
   - **Tourism:** the invisible "Skip the map" link sat over the "All" filter button and could take its clicks.
   - **Header logo:** squeezed by the menu to about two-thirds of its size.
-- **Still open:** where to deploy is the owner's choice (Cloudflare Pages, Netlify or GitHub Pages).
+- **Still open:** where to deploy is the maintainer's choice (Cloudflare Pages, Netlify or GitHub Pages).
 
-## 2026-12-05 — The owner's logo
+## 2026-12-05 — The maintainer's logo
 
-- **New logo, by the owner:** a sun with rays over Mayon, with clouds and a tabak (bolo knife).
+- **New logo, by the maintainer:** a sun with rays over Mayon, with clouds and a tabak (bolo knife).
   - Cleaned from the Inkscape export with `scripts/clean-logo.py`: metadata removed, one path, absolute coordinates rounded to 0.01 and written back as short relative commands. 7.3 KB → 3.6 KB, and it looks identical to the original at 600 px.
   - Kept as `src/assets/brand/logo.svg`, the one source.
 - **Where it's used:**
@@ -112,17 +133,17 @@
   - Favicon: the white logo on a blue tile.
   - Emergency home-screen icons: the white logo above a bold "SOS" on red. The maskable icon is kept within the safe zone.
 - `scripts/make-icons.mjs` (headless Chrome, no packages) replaces `make-icons.py` (Pillow).
-- **Note for the owner:** at 16 px (browser tabs) the logo is very small because it's wide and detailed. A simpler favicon (say, the sun and tabak only) would read better if you want to draw one.
+- **Note for the maintainer:** at 16 px (browser tabs) the logo is very small because it's wide and detailed. A simpler favicon (say, the sun and tabak only) would read better if you want to draw one.
 
 ## 2026-12-05 — Search keywords: only Tabaco–Legazpi Bikol
 
-- The owner noted that some Bikol keywords weren't Tabaco Bikol. Tabaco speaks Central Bikol, Tabaco–Legazpi dialect (eastern Albay). References file it under "Tabaco–Legazpi–Sorsogon". The owner says Sorsogon speech is quite different, so words used only in Sorsogon or Naga are left out. Western Albay towns (Oas, Ligao, Guinobatan) speak Miraya Bikol, so their words aren't used.
+- The maintainer noted that some Bikol keywords weren't Tabaco Bikol. Tabaco speaks Central Bikol, Tabaco–Legazpi dialect (eastern Albay). References file it under "Tabaco–Legazpi–Sorsogon". The maintainer says Sorsogon speech is quite different, so words used only in Sorsogon or Naga are left out. Western Albay towns (Oas, Ligao, Guinobatan) speak Miraya Bikol, so their words aren't used.
 - Each Bikol keyword was checked against Wiktionary's Central Bikol entries:
   - Kept: tabang, kalayo, linog, baha, bagyo, abo, aksidente.
   - Corrected: hilang (sick; "helang" is a misspelling) and wara (Tabaco–Legazpi for none/absent; "mayo" is the Naga form).
   - Added: lunod (Tabaco–Legazpi) and butod (Legazpi), both meaning drowned.
   - Removed: kawat (in Bikol it means a play or game; it's Cebuano for steal), lunop and nalumos (no source found).
-- Filipino and English keywords are unchanged. The owner can add Tabaco words a dictionary doesn't have.
+- Filipino and English keywords are unchanged. The maintainer can add Tabaco words a dictionary doesn't have.
 
 ## 2026-12-05 — Search: Bikol spellings and everyday words
 
@@ -133,7 +154,7 @@
   - tabang, lunop, linog, bakwit, nalumos, helang/may helang, kalayo, disgrasya, bangga, mayong kuryente/tubig, holdap, kawat, snatcher, buntis/manganak, sugat, lahar and others.
   - The search box example now reads "sunog, baha, linog, holdap, ospital".
 - **Tighter results:** a section's own words (e.g. "bagyo" for the typhoon signals) show the whole section only when none of its numbers match by themselves. So "kuryente" shows ALECO, not the water district too.
-- **Open question for the owner:** "sulo" and "dismayo" (from the owner's request) find nothing yet. Their meanings weren't confirmed, so they aren't mapped to any number. Tell us which number each should find.
+- **Open question for the maintainer:** "sulo" and "dismayo" (from the maintainer's request) find nothing yet. Their meanings weren't confirmed, so they aren't mapped to any number. Tell us which number each should find.
 
 ## 2026-12-05 — Footer buttons fixed
 
@@ -144,7 +165,7 @@
 - **Punta Beach:** from its Google Maps listing (plus code CQ48+C23, i.e. 7Q55CQ48+C23), at the northwest tip of San Miguel Island, in Barangay Rawis. Google lists it as a resort; the popover says so.
 - **Beauyon:** from its Google Maps listing "BeauYon-Mayon" (7MR9+QGV, Mt Mayon Park Rd), in Buang just north of the Planetarium.
 - Both plus codes were decoded against Tabaco and checked to fall inside those barangays. Both are cited as `gmPunta` and `gmBeauyon`.
-- **The owner chose barangay-level pins for Oras Falls (Oras), Sagurong Marine Sanctuary (Sagurong) and Tabak making (Cobo).** They stay hollow "approximate" pins, as does San Miguel Island.
+- **The maintainer chose barangay-level pins for Oras Falls (Oras), Sagurong Marine Sanctuary (Sagurong) and Tabak making (Cobo).** They stay hollow "approximate" pins, as does San Miguel Island.
 - All 11 places are now on the map: 7 exact, 4 approximate.
 - The map gets 46 units of top padding so a pin on the island's northern tip isn't cut off.
 
@@ -169,7 +190,7 @@
 - **Map data widened** for full screen: land is now about ±39 km N–S and ±22 km E–W around the city. There are two levels of detail, coarse far away and detailed near Tabaco. Roads now include `trunk` (Maharlika Highway) so the network doesn't break up.
   - Fixed a bug in `make-map.mjs`: Douglas–Peucker dropped closed rings, so whole islands vanished.
   - Map pages are now about 50 KB gzipped, up from about 25 KB.
-- **San Vicente "New Road" added to /tourism/** (the "new boulevard"; the owner found it via a Google search).
+- **San Vicente "New Road" added to /tourism/** (the "new boulevard"; the maintainer found it via a Google search).
   - It is the Tabaco City Bypass Road, which OpenStreetMap maps from the Ligao–Tabaco Road at San Vicente south into Matagbac. The pin is at the San Vicente end.
   - Sources: DOH Bicol release (bike lanes and walk paths launched 14 Feb 2025, ribbon-cutting with the mayor, a 205-cyclist fun ride); a Bicol Travel Guides TikTok (locals call it "New Road", open Mayon view); a Lakwatserong Irigenyo Facebook post (food trip there).
   - The popover adds the planned San Vicente–San Lorenzo link via Matagbac and Pinagbobong, still under construction (Drawing is Real Facebook post), and says the food stalls are informal.
@@ -240,7 +261,7 @@
 
 ## 2026-12-05 — Tourism page
 
-- **New `/tourism/`** (owner request), in the menu as "Tourism". Data in `TOURISM` (`src/data.mjs`).
+- **New `/tourism/`** (maintainer request), in the menu as "Tourism". Data in `TOURISM` (`src/data.mjs`).
   - **Places:** the city's 10 listed attractions, each with its barangay and only what sources say. The city's own pages give just a tagline, so some cards are short.
   - **Festivals:** Tabak Festival and Tagati Festival.
   - **Getting here:** air, land and sea, including Catanduanes ferries.
@@ -260,7 +281,7 @@
 
 ## 2026-12-05 — Hotline bar, one more name story
 
-- **Hotline bar:** full width and always one line (owner: the second line wasted space at the top).
+- **Hotline bar:** full width and always one line (maintainer: the second line wasted space at the top).
   - Lower-priority items drop out as the screen narrows: City Hall, then Coast Guard, Fire, Police, All hotlines.
   - Phones get short labels: "Call 911 · Rescue 0995 290 5288 · Offline page →".
   - Priorities are in `HOTBAR` in `build.mjs`; breakpoints are `.hotlines .p*` in `site.css`, with wider ones for Filipino and Bikol.
@@ -274,22 +295,22 @@
 
 ## 2026-12-05 — Printable wallet card
 
-- Printing /emergency/ (owner request) now gives one compact cut-out card, about 128 × 97 mm, on a single page.
+- Printing /emergency/ (maintainer request) now gives one compact cut-out card, about 128 × 97 mm, on a single page.
   - Contents: 911, the four CDRRMO numbers, then every other number in two columns with short labels. A one-line Mayon and evacuation tip, and a small footer with "bettertabaco.org/emergency" and the date the numbers were checked.
   - No sources or disclaimers, to save paper; the screen version still has them.
   - Red accents are borders and text, not backgrounds, so it stays readable on black-and-white printers and when browsers skip backgrounds.
-  - **Save card as image** (owner request): the same card is drawn as an SVG at build time (`cardSvg` in `src/emergency.mjs`, kept in a `<template>`). The page turns it into a 2560 px PNG on the device, so it works offline with no outside service. On phones it opens the share sheet ("Save image"); elsewhere it downloads `tabaco-emergency-numbers.png`. The button appears only once the image is ready. If you change the print card's layout, change `cardSvg` too.
+  - **Save card as image** (maintainer request): the same card is drawn as an SVG at build time (`cardSvg` in `src/emergency.mjs`, kept in a `<template>`). The page turns it into a 2560 px PNG on the device, so it works offline with no outside service. On phones it opens the share sheet ("Save image"); elsewhere it downloads `tabaco-emergency-numbers.png`. The button appears only once the image is ready. If you change the print card's layout, change `cardSvg` too.
   - The button is now "Print a wallet card". Print-only (`.pc` in `src/emergency.mjs`); built from `HOTLINES`, so it updates with the data.
 
 ## 2026-12-05 — Note button, Mayon icon, folk stories
 
-- **Note (ⓘ) button** redrawn (owner: the old one was ugly and dropped below the text).
+- **Note (ⓘ) button** redrawn (maintainer: the old one was ugly and dropped below the text).
   - The "i" is now a drawn shape centred in the circle, not an italic font glyph.
   - The circle is 0.85 em, smaller than the text height.
   - The build wraps the last word plus the button in a no-break span (`glueNotes` in `build.mjs`), so the button never starts a new line on its own.
   - It keeps a 30 px tap area. Tested: 355 buttons on 11 pages at 5 widths, all on the same line as their text.
 - **Mayon icon** is now a single cone with a flat crater, not a mountain range.
-- **Logo:** the owner will design a new one. The current mark is `MARK` in `src/icons.mjs`; `favicon.svg` and the emergency icons (`scripts/make-icons.py`) need updating at the same time.
+- **Logo:** the maintainer will design a new one. The current mark is `MARK` in `src/icons.mjs`; `favicon.svg` and the emergency icons (`scripts/make-icons.py`) need updating at the same time.
 - **Folk stories** about the name: a new section on /statistics/#lore (`LORE` in `src/data.mjs`).
   - Two stories come from the city's Open Information page: the angry father and the wedding at Pagkamoot. A third comes from Wikipedia: the lost traveller, which Wikipedia doesn't source, so a note says so.
   - All are labelled as legends, not history.
@@ -297,7 +318,7 @@
 
 ## 2026-12-05 — Accessibility pass (screen readers)
 
-Owner request: make the whole site fully accessible, especially for screen readers. Audited all 18 pages in light and dark mode, then fixed:
+Maintainer request: make the whole site fully accessible, especially for screen readers. Audited all 18 pages in light and dark mode, then fixed:
 - **Dark-mode contrast:** white text on the light-blue language pill and small buttons was 2.7:1; now dark text.
 - **Duplicate id** `live` on /hazards/ broke the screen-reader announcement area there; the section is now `#updates`.
 - **Heading skip** on /procurement/ (h1 → h3): added a hidden "Procurement at a glance" h2.
@@ -314,14 +335,14 @@ Owner request: make the whole site fully accessible, especially for screen reade
 
 ## 2026-12-05 — Offline emergency page
 
-- **Search added** (owner request):
+- **Search added** (maintainer request):
   - **Emergency page search box:** works offline, filters cards and sections as you type. It matches names, numbers and everyday words in English, Filipino and Bikol (`EMG_KW`, `EMG_SECTIONS` in `src/emergency.mjs`), e.g. sunog → fire station, baha → CDRRMO, bulkan → Mayon, lumikas → evacuation centers, kuryente → ALECO.
   - 911 always stays visible during a search.
   - "Save this page" moved below the numbers, so numbers come first in an emergency.
   - **Site search:** the emergency page and each of its sections are now at the top of the index for those words. Hotline entries also carry the everyday words.
   - Tested in headless Chrome with 11 queries.
 
-- **`/emergency/`** (owner request: a page that can be saved offline and added to the home screen):
+- **`/emergency/`** (maintainer request: a page that can be saved offline and added to the home screen):
   - Standalone page with system fonts, inline CSS and one small script, about 20 KB in total.
   - Big tap-to-call cards. An office with several numbers gets one card with stacked number buttons.
   - Sections: 911, CDRRMO (4 numbers), police, fire, coast guard, PSO, Red Cross; hospital (marked unconfirmed); Mayon levels with the last advisory highlighted; wind signals; evacuation centers; utilities and City Hall.
@@ -366,7 +387,7 @@ Owner request: make the whole site fully accessible, especially for screen reade
 
 ## 2026-12-05 — Better LGU layout
 
-- **Survey (owner request: look like the other Better LGU sites):** read betterlaspinas, bettersolano, bettermarikina, bettersanfernando, betterbaguio, betterbacolod, bettercalapan and lgu.bettergov.ph/guide. The guide sets no required layout. The most common format is the BetterSolano template: Solano, Marikina and Las Piñas use it, and betterlegazpi's repo was created from it. betterlegazpi.org itself did not resolve on 5 Dec 2026. Betteririga and betternaic returned HTTP 402; betterlb and bettersanpedro render only with JavaScript.
+- **Survey (maintainer request: look like the other Better LGU sites):** read betterlaspinas, bettersolano, bettermarikina, bettersanfernando, betterbaguio, betterbacolod, bettercalapan and lgu.bettergov.ph/guide. The guide sets no required layout. The most common format is the BetterSolano template: Solano, Marikina and Las Piñas use it, and betterlegazpi's repo was created from it. betterlegazpi.org itself did not resolve on 5 Dec 2026. Betteririga and betternaic returned HTTP 402; betterlb and bettersanpedro render only with JavaScript.
 - **Adopted:** red hotline bar; nav Home · Services · Government · Barangays · Statistics · Transparency · Contact; hero “Welcome to BetterTabaco.org” with the template's subheadline and Browse Services / Contact Us buttons; Find a Service card with Popular tags; Popular Services cards; Tabaco at a Glance (4 tiles + View Statistics); Map, Weather and Mayon (links to OSM, PAGASA, PHIVOLCS instead of embeds, so there are still no third-party requests); Latest Updates (official channels, no reposted news); City Leadership; Contact Information; volunteer band; dark footer with Quick Links / Resources / Get Involved and “Cost to the people of Tabaco: ₱0”.
 - **Kept on purpose:** the visible “Unofficial” notice, citations and popovers, and the income chart on the home page.
 - **Routes renamed** to match the template: `/hotlines/` → `/contact/`, `/city/` → `/statistics/`. The site was not deployed yet, so no redirects are needed.
@@ -374,7 +395,7 @@ Owner request: make the whole site fully accessible, especially for screen reade
 
 ## 2026-12-05 — Citations, notes and charts
 
-- **Owner rule:** always cite sources; put clarifications and extra notes in a tooltip or popover. Now built in:
+- **Maintainer rule:** always cite sources; put clarifications and extra notes in a tooltip or popover. Now built in:
   - Every figure has a visible source line.
   - ⓘ buttons open a note with its sources and the date checked, using the native Popover API. Notes work without JavaScript and close with Esc.
   - "Unconfirmed" tags are buttons that explain why, with a "Help confirm this" link to a new GitHub issue.
@@ -409,7 +430,7 @@ Owner request: make the whole site fully accessible, especially for screen reade
 
 Built the first version: a static site with no dependencies, rendered from `src/data.mjs` by `build.mjs`. It follows BetterGov.ph / Kapwa tokens and the Kusa approach (progressive enhancement, subtle motion, reduced-motion safe). All data was checked on 4 Dec 2026 against the sources linked on `/about/#sources`.
 
-### Open questions (need a public source or an owner decision)
+### Open questions (need a public source or a maintainer decision)
 
 - **Ex-officio council members:** the Liga ng mga Barangay (ABC) President and the SK Federation President are not published.
 - **Punong Barangays:** the 47 Punong Barangays elected in the 2023 BSKE are not listed. RA 12326 moved the next BSKE to November 2028; confirm the signing date in the Official Gazette.
@@ -423,7 +444,7 @@ Built the first version: a static site with no dependencies, rendered from `src/
 - **Conflicting figures:**
   - Registered voters: 89,304 (Rappler, used on the site) vs 80,465 (Wikipedia).
   - Land area: 117.14 km² (PhilAtlas, used on the site) vs 117.45 km² (PSA 2015 via Wikipedia).
-- **Directory listing:** add BetterTabaco to the BetterLGU directory (PR to `jmacj/better-lgu-directory`, status 🔵 Planned or 🟡 Work in Progress). This is public, so it is left for the owner to decide.
+- **Directory listing:** add BetterTabaco to the BetterLGU directory (PR to `jmacj/better-lgu-directory`, status 🔵 Planned or 🟡 Work in Progress). This is public, so it is left for the maintainer to decide.
 
 ### Ideas, not started
 

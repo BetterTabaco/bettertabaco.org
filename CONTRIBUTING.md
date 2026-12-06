@@ -112,7 +112,7 @@ Labels starting with `home:` are reserved for the maintainer's own automation. P
 
 ## How to make a pull request
 
-New to the code? Start with the [source code map](docs/SOURCE-MAP.md).
+New to the code? Read [how the site is built](docs/ARCHITECTURE.md), then the [source code map](docs/SOURCE-MAP.md). Updating alerts or hotlines during an emergency? Follow the [emergency runbook](docs/EMERGENCY-RUNBOOK.md).
 
 A pull request (PR) proposes a change to the code or data. Small, focused PRs are reviewed fastest.
 
@@ -174,6 +174,7 @@ A pull request (PR) proposes a change to the code or data. Small, focused PRs ar
 - Every new or changed fact has a `src` with a working link.
 - `npm run build` runs without errors.
 - You looked at the changed page on a phone-sized screen, around 360 px wide.
+- If you added, moved or changed what a file does, you updated [docs/SOURCE-MAP.md](docs/SOURCE-MAP.md) (`npm test` fails when a file is missing from it). New pages go in `PAGES` in `build.mjs`, which updates `sitemap.xml` and the `/sitemap/` page by itself.
 - You ran `npm run format` (Prettier), so the source stays readable. The build minifies what ships; never hand-minify the source.
 - `npm test`, `npm run check:ui` and `npm run check:a11y` pass (or run all three with `npm run check`; the last two need Chrome or Edge). GitHub runs them on your pull request too. For new buttons, menus or other interactive parts, also try them with only a keyboard and, if you can, a screen reader.
 - New text is short, plain and clear. Write for a busy resident on a phone.

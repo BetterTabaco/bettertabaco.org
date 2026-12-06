@@ -78,6 +78,7 @@ npm run check:ui              # browser checks: map, tourism filter, searches, l
 npm run check:a11y            # accessibility check of every built page (Chrome or Edge; Node 22+)
 npm run check                 # formatting plus all three (run npm run build first)
 npm run format                # format the source with Prettier (do this before committing)
+npm run watch                 # source watch: Mayon level, typhoon signals, city advisories, hotlines, source links
 node scripts/fetch-bac.mjs    # refresh procurement data from the city's website (see below)
 node scripts/make-map.mjs     # refresh map data: boundaries, neighbouring towns, national roads (OpenStreetMap)
 ```
@@ -86,7 +87,9 @@ After you edit anything in `src/` or `build.mjs`, run `npm run build` again and 
 
 ## How the project is organised
 
-For a file-by-file guide (what each file holds, and what to edit for common changes), see **[docs/SOURCE-MAP.md](docs/SOURCE-MAP.md)**.
+**During an emergency** (Mayon alert change, typhoon, city advisory), follow **[docs/EMERGENCY-RUNBOOK.md](docs/EMERGENCY-RUNBOOK.md)**.
+
+To understand how the site is built and why, read **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**. For a file-by-file guide (what each file holds, and what to edit for common changes), see **[docs/SOURCE-MAP.md](docs/SOURCE-MAP.md)**.
 
 ```
 build.mjs              Renders every page to plain HTML in dist/. Page templates live here.

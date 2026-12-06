@@ -83,6 +83,10 @@ All three header names should appear. If none do, the build output directory isn
 - **Rolling back:** in the Pages project, open **Deployments**, find the last good one, then **⋯ → Rollback to this deployment**. It's live at once. Then fix `main` with a normal pull request, because the next merge deploys again.
 - **A failed build** leaves the previous version live; nothing breaks for visitors. Open the failed deployment's build log. Usually `npm run build` fails the same way on your computer, and it stops on mistakes like a citation to a source that doesn't exist.
 
+## Emergencies
+
+To update alert levels, advisories or hotlines quickly during a hazard, follow [EMERGENCY-RUNBOOK.md](EMERGENCY-RUNBOOK.md).
+
 ## 6. Troubleshooting
 
 | Problem | Likely cause |

@@ -54,7 +54,7 @@ export const P = {
 export const ico = (n, cls = 'ico') =>
   `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${P[n] || P.info}</svg>`;
 // Mark: Mayon's cone over the sea, in a BetterGov-blue square.
-// The logo (sun, Mayon and a tabak) by the owner. src/assets/brand/logo.svg is the one source;
+// The logo (sun, Mayon and a tabak) by juuerlrsr, the project's maintainer. src/assets/brand/logo.svg is the one source;
 // re-clean an Inkscape export with scripts/clean-logo.py. It takes the text colour (currentColor).
 const LOGO_SVG = readFileSync(new URL('./assets/brand/logo.svg', import.meta.url), 'utf8');
 export const LOGO_VB = LOGO_SVG.match(/viewBox="([^"]+)"/)[1];

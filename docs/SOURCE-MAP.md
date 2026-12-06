@@ -1,6 +1,6 @@
 # Source code map
 
-A guide to where things live and what to edit for common changes. For setup and commands see the [README](../README.md); for hosting see [DEPLOY.md](DEPLOY.md).
+A guide to where things live and what to edit for common changes. For how and why the site is built see [ARCHITECTURE.md](ARCHITECTURE.md). For setup and commands see the [README](../README.md); for hosting see [DEPLOY.md](DEPLOY.md); during emergencies and active hazards see [EMERGENCY-RUNBOOK.md](EMERGENCY-RUNBOOK.md).
 
 ## How the site is made
 
@@ -21,7 +21,7 @@ src/assets/site.css, site.js ──(minified, hashed)──►
 
 ## Files
 
-### `build.mjs`: the build (about 1,200 lines)
+### `build.mjs`: the build (about 1,300 lines)
 
 | Lines (approx.) | Part |
 |---|---|
@@ -32,7 +32,8 @@ src/assets/site.css, site.js ──(minified, hashed)──►
 | `PAGES` | The list of pages: path, title, description, function. **Add a page here.** |
 | `searchIndex()` | What the site search can find |
 | `minify()` | esbuild minification of CSS and JS |
-| end of file | Writes every file in `dist/`: pages, translated home pages, emergency files, `_headers` (security headers and CSP), sitemap, robots, 404 |
+| `socialMeta()`, `siteJsonLd()` | Link-preview tags (Open Graph, X card) and the home page's structured data |
+| end of file | Writes every file in `dist/`: pages, translated home pages, emergency files, `_headers` (security headers and CSP), `sitemap.xml` and robots (made from `PAGES`, so new pages are added automatically), 404, `social.png`, `brand/` logo files |
 
 Search for the `// ----------` banners to jump between pages.
 
@@ -43,7 +44,7 @@ Search for the `// ----------` banners to jump between pages.
 | `data.mjs` | **Every fact on the site**: `SRC` (sources), `CITY`, `STATS`, `FINANCE`, `OFFICIALS`, `BARANGAYS`, `HOTLINES`, `OFFICES`, `SERVICES`, `EVAC`, `TOURISM` and `TOURISM_CATS`, `PDZ_BRGYS`, `ALERT_LEVELS`, `GAPS` (things we couldn't confirm), `CHECKED` (last-checked date) | Fix a number, add an official, a hotline, a place or a source |
 | `ui.mjs` | HTML helpers: `esc`, `num`, `peso`, `tel`, `cite()` (source links), `note()` (ⓘ popovers), `unconfirmed()`, charts (`segBar`, `lineChart`, `columns`, `rankMeters`, `stackCols`, `rankTable`) | Change how citations, notes or charts look |
 | `map.mjs` | The barangay map as inline SVG from `map/tabaco.topo.json`: `mapSvg()`, tourism pins, `brgyAt()` (which barangay a point is in) | Change the map, pins or legend |
-| `emergency.mjs` | The offline emergency page (its own small layout and CSS), its search words `EMG_KW` and `EMG_SECTIONS`, `loose()` (Bikol spelling folding), the service worker | Add emergency search words, change the offline page |
+| `emergency.mjs` | The offline emergency page (its own small layout and CSS), its search words `EMG_KW` and `EMG_SECTIONS`, `loose()` (Bikol spelling folding), the Online/Offline status and **Check for updates** button, the service worker | Add emergency search words, change the offline page |
 | `i18n.mjs` | Filipino and Central Bikol strings for the site chrome and home page. Keys are the English text. | Fix or add a translation |
 | `icons.mjs` | Line icons (`P`, `ico()`), the logo (`LOGO_D`, `MARK`), the favicon, the menu (`NAV`) | Add an icon or a menu item |
 | `bac.json` | Procurement posts, fetched by `scripts/fetch-bac.mjs` (generated; don't edit by hand) | — |
@@ -61,18 +62,30 @@ Search for the `// ----------` banners to jump between pages.
 | `check-ui.mjs` | Browser checks with real clicks and typing: map, filter, both searches, layout regressions (`npm run check:ui`) |
 | `check-a11y.mjs` | Accessibility check of every page, light and dark (`npm run check:a11y`) |
 | `lib/browser.mjs` | Shared helper: serves `dist/` and drives headless Chrome or Edge |
+| `watch-sources.mjs` | Source watch (`npm run watch`): Mayon alert level (PHIVOLCS), typhoon signals for Albay (PAGASA), city advisories and news, hotline numbers still on the city's pages, and every source link. Reports only; never changes the site. `--alerts` for the quick alert check, `--json` for a scheduled agent |
+| `certs/` | A public GlobalSign certificate that PHIVOLCS servers leave out, so their pages can be verified |
 | `fetch-bac.mjs` | Refreshes `src/bac.json` from the city's procurement posts |
 | `make-map.mjs` | Refreshes `src/map/tabaco.topo.json` |
-| `make-icons.mjs` | Makes emergency icons and profile pictures from the logo |
+| `make-icons.mjs` | Makes emergency icons, profile pictures, the home-screen icon and the social card (`social.png`) from the logo |
 | `clean-logo.py` | Cleans an Inkscape logo export into `src/assets/brand/logo.svg` |
 
 ### `test/`: `npm test`
 
 | File | Checks |
 |---|---|
+| `docs.test.mjs` | This source map lists every source file, script, test and doc |
 | `data.test.mjs` | Sources, barangays, hotlines, tourism places, pins inside the right barangay, danger-zone flags |
 | `search.test.mjs` | Emergency search words (Bikol spellings), and that `site.js` and `emergency.mjs` fold spelling the same way |
 | `build.test.mjs` | Builds the site; every page, link, anchor and search entry resolves; the CSP matches the inline script; offline files exist |
+
+### `docs/`: guides for maintainers
+
+| File | Purpose |
+|---|---|
+| `SOURCE-MAP.md` | This file. **Keep it current:** `npm test` fails when a source file, script, test or doc isn't listed here. |
+| `ARCHITECTURE.md` | How the site is built and why: stack, layers, design decisions, what loads when, rules, trade-offs, where to start |
+| `DEPLOY.md` | Cloudflare Pages setup, checks after deploying, previews, rollback, troubleshooting |
+| `EMERGENCY-RUNBOOK.md` | Keeping the site right during hazards: the source watch, what to edit, publishing fast |
 
 ### Repo setup
 
@@ -99,5 +112,6 @@ Search for the `// ----------` banners to jump between pages.
 | Change styles | `src/assets/site.css` (find the `/* Section */` comment) | `npm run check:ui` |
 | Change the inline head script (`HEAD_JS` in `build.mjs`) | — | The CSP hash updates itself; `npm test` checks it |
 | Refresh procurement posts | `node scripts/fetch-bac.mjs` | Commit `src/bac.json` |
+| Check sources and alerts | `npm run watch` (or `npm run watch -- --alerts`) | Fix what it reports in a pull request; exit code 2 means urgent. In an emergency, follow [EMERGENCY-RUNBOOK.md](EMERGENCY-RUNBOOK.md) |
 
 Before every commit: `npm run format`, then `npm run check` (see the README).
