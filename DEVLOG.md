@@ -5,6 +5,7 @@
 - **Issues #9–#23:** one per unconfirmed fact (#9 Ziga hospital numbers, #10 2023 poverty incidence, #11 Governor Rosal), per gap (#12–#21), plus exact pins for four tourist spots (#22) and a native-speaker translation review (#23). Each says what the site shows, why, where to check and what to edit. Issue #1 updated (deploy and public done; FY2020 moved to #16).
 - **GAPS deduplicated:** the barangay and budget gaps were listed twice; PSGC codes were already on the site.
 - **Emergency page:** a green **Online** label when connected (Offline shows as before) and a **Check for updates** button, shown only online. It compares the saved copy's version (the service worker cache name) with the site's `sw.js`; if they differ, it downloads the new page first, then reloads, so a failed update never loses the saved numbers. New `check:ui` check.
+- **`docs/ARCHITECTURE.md`:** how the site is built and why, for contributors and maintainers: stack (no framework), layers, design decisions, what loads when (the search index is fetched only on first keystroke; there are no images to lazy-load), rules, testing, trade-offs and a study path. Linked from README, CONTRIBUTING and SOURCE-MAP.
 - **Wording:** the project's lead is "the maintainer", not "the owner", throughout the repo.
 
 ## 2026-12-07 — Source watch script

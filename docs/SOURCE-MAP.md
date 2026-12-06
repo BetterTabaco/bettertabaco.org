@@ -1,6 +1,6 @@
 # Source code map
 
-A guide to where things live and what to edit for common changes. For setup and commands see the [README](../README.md); for hosting see [DEPLOY.md](DEPLOY.md); during emergencies and active hazards see [EMERGENCY-RUNBOOK.md](EMERGENCY-RUNBOOK.md).
+A guide to where things live and what to edit for common changes. For how and why the site is built see [ARCHITECTURE.md](ARCHITECTURE.md). For setup and commands see the [README](../README.md); for hosting see [DEPLOY.md](DEPLOY.md); during emergencies and active hazards see [EMERGENCY-RUNBOOK.md](EMERGENCY-RUNBOOK.md).
 
 ## How the site is made
 
@@ -83,6 +83,7 @@ Search for the `// ----------` banners to jump between pages.
 | File | Purpose |
 |---|---|
 | `SOURCE-MAP.md` | This file. **Keep it current:** `npm test` fails when a source file, script, test or doc isn't listed here. |
+| `ARCHITECTURE.md` | How the site is built and why: stack, layers, design decisions, what loads when, rules, trade-offs, where to start |
 | `DEPLOY.md` | Cloudflare Pages setup, checks after deploying, previews, rollback, troubleshooting |
 | `EMERGENCY-RUNBOOK.md` | Keeping the site right during hazards: the source watch, what to edit, publishing fast |
 

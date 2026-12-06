@@ -89,7 +89,7 @@ After you edit anything in `src/` or `build.mjs`, run `npm run build` again and 
 
 **During an emergency** (Mayon alert change, typhoon, city advisory), follow **[docs/EMERGENCY-RUNBOOK.md](docs/EMERGENCY-RUNBOOK.md)**.
 
-For a file-by-file guide (what each file holds, and what to edit for common changes), see **[docs/SOURCE-MAP.md](docs/SOURCE-MAP.md)**.
+To understand how the site is built and why, read **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**. For a file-by-file guide (what each file holds, and what to edit for common changes), see **[docs/SOURCE-MAP.md](docs/SOURCE-MAP.md)**.
 
 ```
 build.mjs              Renders every page to plain HTML in dist/. Page templates live here.
