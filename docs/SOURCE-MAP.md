@@ -61,6 +61,8 @@ Search for the `// ----------` banners to jump between pages.
 | `check-ui.mjs` | Browser checks with real clicks and typing: map, filter, both searches, layout regressions (`npm run check:ui`) |
 | `check-a11y.mjs` | Accessibility check of every page, light and dark (`npm run check:a11y`) |
 | `lib/browser.mjs` | Shared helper: serves `dist/` and drives headless Chrome or Edge |
+| `watch-sources.mjs` | Source watch (`npm run watch`): Mayon alert level (PHIVOLCS), typhoon signals for Albay (PAGASA), city advisories and news, hotline numbers still on the city's pages, and every source link. Reports only; never changes the site. `--alerts` for the quick alert check, `--json` for a scheduled agent |
+| `certs/` | A public GlobalSign certificate that PHIVOLCS servers leave out, so their pages can be verified |
 | `fetch-bac.mjs` | Refreshes `src/bac.json` from the city's procurement posts |
 | `make-map.mjs` | Refreshes `src/map/tabaco.topo.json` |
 | `make-icons.mjs` | Makes emergency icons and profile pictures from the logo |
@@ -99,5 +101,6 @@ Search for the `// ----------` banners to jump between pages.
 | Change styles | `src/assets/site.css` (find the `/* Section */` comment) | `npm run check:ui` |
 | Change the inline head script (`HEAD_JS` in `build.mjs`) | — | The CSP hash updates itself; `npm test` checks it |
 | Refresh procurement posts | `node scripts/fetch-bac.mjs` | Commit `src/bac.json` |
+| Check sources and alerts | `npm run watch` (or `npm run watch -- --alerts`) | Fix what it reports in a pull request; exit code 2 means urgent |
 
 Before every commit: `npm run format`, then `npm run check` (see the README).

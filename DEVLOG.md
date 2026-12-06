@@ -1,5 +1,16 @@
 # DEVLOG
 
+## 2026-12-07 — Source watch script
+
+- **`scripts/watch-sources.mjs`** (`npm run watch`): a check to run by hand now and on a schedule later (planned: a separate Claude Code cloud agent, like the home agent). It reports; it never edits the site.
+  - **Alerts** (`--alerts`, about 10 s): Mayon's level from PHIVOLCS (WOVODAT) compared with `ADVISORY` in data.mjs; PAGASA's tropical cyclone bulletin, flagging Albay under a wind signal; new city advisories (the city's `tabaco_advisory` feed) other than the routine daily monitoring.
+  - **Contacts:** the 13 hotline numbers cited to the city must still appear on its home page or CDRRMO page; numbers there that the site doesn't list are reported (two regional Coast Guard numbers are skipped on purpose).
+  - **City news** from the last 7 days, and **every source link** (blocked sites are counted, not guessed).
+  - Exit code 2 when something is urgent; `--json` for an agent.
+- PHIVOLCS servers don't send their intermediate certificate; the script adds GlobalSign's public one (`scripts/certs/`) instead of switching verification off.
+- First run: all clear. Mayon Level 3 matches the site; no cyclone; all 13 city numbers found; 112 of 122 source links open, 9 block automated checks, 1 times out (DOH Bicol bike-lanes page).
+- **Not yet tested against a live typhoon bulletin** (none active); the Albay signal parsing should be checked during the next storm.
+
 ## 2026-12-07 — Link previews and metadata; PhilSys confirmed
 
 - **Link previews:** every page has Open Graph and X (Twitter) tags: site name, title, description, URL, language (`en_PH`, `fil_PH`) and a 1200×630 social card (`social.png`, made by `scripts/make-icons.mjs` with the Figtree font). Shared links on Facebook, Messenger and Viber now show the card.

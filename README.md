@@ -78,6 +78,7 @@ npm run check:ui              # browser checks: map, tourism filter, searches, l
 npm run check:a11y            # accessibility check of every built page (Chrome or Edge; Node 22+)
 npm run check                 # formatting plus all three (run npm run build first)
 npm run format                # format the source with Prettier (do this before committing)
+npm run watch                 # source watch: Mayon level, typhoon signals, city advisories, hotlines, source links
 node scripts/fetch-bac.mjs    # refresh procurement data from the city's website (see below)
 node scripts/make-map.mjs     # refresh map data: boundaries, neighbouring towns, national roads (OpenStreetMap)
 ```

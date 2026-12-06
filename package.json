@@ -14,6 +14,7 @@
     "check:a11y": "node scripts/check-a11y.mjs",
     "check:ui": "node scripts/check-ui.mjs",
     "check": "npm run format:check && npm test && npm run check:ui && npm run check:a11y",
+    "watch": "node scripts/watch-sources.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "dev": "node build.mjs && python -m http.server 8790 --directory dist"
