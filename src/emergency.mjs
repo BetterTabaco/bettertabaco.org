@@ -16,11 +16,11 @@ export const EMG_KW = {
   CDRRMO:
     'rescue sagip saklolo tabang disaster kalamidad calamidad flood baha bagyo typhoon earthquake lindol linog landslide guho pagguho evacuation lumikas likas bakwit ambulance ambulansya nalunod lunod butod',
   PNP: 'police pulis polis crime krimen holdap holdup hold-up snatcher snatch nakaw nakawan magnanakaw kidnap away riot gulo patay pinatay',
-  BFP: 'fire sunog nasusunog bumbero bombero kalayo',
+  BFP: 'fire sunog nasusunog bumbero bombero kalayo sulo nasulo',
   'Coast Guard': 'sea dagat boat bangka barko drowning nalunod lunod butod ferry port pantalan',
   'Public Safety': 'traffic trapiko safety accident aksidente disgrasya bangga nabangga banggaan',
   'Red Cross': 'blood dugo first aid ambulance ambulansya ambulansiya',
-  Ziga: 'hospital ospital doctor doktor sick sakit maysakit hilang may hilang emergency room ambulance ambulansya nanganganak manganak buntis injured nasugatan sugat',
+  Ziga: 'hospital ospital doctor doktor sick sakit maysakit hilang may hilang faint fainted unconscious himatay nahimatay dismayo nadismayo emergency room ambulance ambulansya nanganganak manganak buntis injured nasugatan sugat',
   'City Health': 'health kalusugan clinic sanitation bakuna vaccine kagat bite',
   Water: 'water tubig leak wara tubig walang tubig',
   ALECO: 'power electricity kuryente koryente brownout blackout wara kuryente walang kuryente',

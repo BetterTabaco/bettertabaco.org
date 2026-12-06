@@ -6,7 +6,7 @@ import { mkdir, rm, writeFile, readFile, copyFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { join, dirname } from 'node:path';
 import * as D from './src/data.mjs';
-import { ico, MARK, FAVICON, NAV } from './src/icons.mjs';
+import { ico, MARK, FAVICON, NAV, LOGO_VB, LOGO_D } from './src/icons.mjs';
 import { I18N, LANGS } from './src/i18n.mjs';
 import { mapSvg } from './src/map.mjs';
 import {
@@ -759,6 +759,7 @@ const about = () =>
 
 <h2 id="license">License</h2>
 <p>The source code is released under the <a href="${REPO}/blob/main/LICENSE" rel="noopener">MIT License</a>. Public data belongs to its sources, listed above. The design follows the <a href="https://github.com/bettergovph/bettergov" rel="noopener">BetterGov.ph</a> design system and its <a href="https://github.com/bettergovph/kapwa" rel="noopener">Kapwa</a> tokens (CC0). The Figtree font is under the SIL Open Font License.</p>
+<p>The BetterTabaco logo was made by <a href="https://github.com/juuerlrsr" rel="noopener">juuerlrsr</a>. Clean SVG files: <a href="/brand/logo.svg">blue</a>, <a href="/brand/logo-white.svg">white</a> and <a href="/brand/logo-black.svg">black</a>.</p>
 
 <h2 id="bettergov">Part of the BetterGov.ph movement</h2>
 <p><a href="https://bettergov.ph/" rel="noopener">BetterGov.ph</a> is a civic-tech, open-source movement of volunteers building better government websites for Filipinos. BetterTabaco follows its <a href="https://lgu.bettergov.ph/guide" rel="noopener">Better LGU guide</a> for local portals.</p>
@@ -1193,6 +1194,22 @@ await write(
 );
 await write(join(OUT, 'search.json'), JSON.stringify(searchIndex()));
 await write(join(OUT, 'favicon.svg'), FAVICON);
+// Clean logo files for anyone to download: bettertabaco.org/brand/. Made from src/assets/brand/logo.svg.
+const logoFile = (fill, note) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${LOGO_VB}">
+<title>BetterTabaco logo${note}</title>
+<desc>Logo by juuerlrsr (https://github.com/juuerlrsr) for BetterTabaco.org.</desc>
+<path fill="${fill}" d="${LOGO_D}"/>
+</svg>
+`;
+await write(join(OUT, 'brand/logo.svg'), logoFile('#0066eb', ''));
+await write(
+  join(OUT, 'brand/logo-white.svg'),
+  logoFile('#ffffff', ' (white, for dark backgrounds)'),
+);
+await write(
+  join(OUT, 'brand/logo-black.svg'),
+  logoFile('#000000', ' (black, for one-colour print)'),
+);
 await write(join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
 await write(
   join(OUT, 'sitemap.xml'),

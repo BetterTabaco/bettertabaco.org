@@ -1,5 +1,12 @@
 # DEVLOG
 
+## 2026-12-07 — Search words, logo files and credit; cleanup
+
+- **Emergency search:** `sulo` (burn) finds the fire station; `dismayo` and `himatay` (faint) find the hospital. Meanings from the owner.
+- **Logo:** clean SVGs published at `/brand/logo.svg` (blue), `logo-white.svg` and `logo-black.svg`, made by the build from `src/assets/brand/logo.svg`. The logo is credited to its maker, juuerlrsr, on the About page, in the README and inside each SVG.
+- `www.bettertabaco.org` now works (owner set it up). It serves the same pages; the canonical link points search engines to the bare domain.
+- Local backup branches from the history rewrites deleted and old objects purged. GitHub still serves commit `2036e88` by its ID until GitHub Support purges it (owner to request).
+
 ## 2026-12-05 — Emergency page: save reminder moved
 
 - The "Save this page" box sat between "Call for help" and the hospitals, about two phone screens down, and split the numbers. Now:
