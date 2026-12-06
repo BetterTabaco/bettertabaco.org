@@ -1,6 +1,6 @@
 # How BetterTabaco is built
 
-For contributors and maintainers who want to understand the code before changing it. It explains how the pieces fit and **why** they were built this way. For a file-by-file list see [SOURCE-MAP.md](SOURCE-MAP.md); for hosting see [DEPLOY.md](DEPLOY.md); for emergencies see [EMERGENCY-RUNBOOK.md](EMERGENCY-RUNBOOK.md).
+For contributors and maintainers who want to understand the code before changing it. It explains how the pieces fit and **why** they were built this way. For a file-by-file list see [SOURCE-MAP.md](SOURCE-MAP.md); for the short rules AI assistants follow see [AGENTS.md](../AGENTS.md); for hosting see [DEPLOY.md](DEPLOY.md); for emergencies see [EMERGENCY-RUNBOOK.md](EMERGENCY-RUNBOOK.md).
 
 ## In one paragraph
 

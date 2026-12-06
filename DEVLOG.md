@@ -4,6 +4,7 @@
 
 - **Name:** the site's Bikol is now called **Tabaco Bikol** (or "Bikol (Tabaco–Legazpi variety)") instead of "Central Bikol", in the docs, the translation issue form and the city facts. Linguists class it as the Tabaco–Legazpi–Sorsogon variety of Central Bikol; we use Tabaco and Legazpi forms only. Not "Albay Bikol", which names the different languages of western Albay. Defined in `docs/ARCHITECTURE.md`. The language code stays `bcl`.
 - **City facts:** "Languages" now reads "Bikol (Tabaco–Legazpi variety), Filipino, English", with a note explaining the name (source: Wikipedia, Central Bikol dialects).
+- **`AGENTS.md`:** rules and commands for AI coding assistants contributors may use: sources first (never guess numbers), `esc()`, works without JavaScript, no new third-party requests, accessibility checks, Tabaco Bikol only, generated files, Git rules (branch and pull request, no merging without the maintainer, no AI session links in commits), and the source watch's limits. Points to the docs instead of repeating them. Private agent rules stay out of the repo.
 - **Logo credit:** the logo was made by juuerlrsr, **based on the BetterGov.ph logo**. Said on the About page, in the README, in the published SVGs and in the code.
 
 ## 2026-12-07 — Issues for every gap; emergency page update button; "maintainer"

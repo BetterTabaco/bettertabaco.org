@@ -91,6 +91,7 @@ Search for the `// ----------` banners to jump between pages.
 
 | File | Purpose |
 |---|---|
+| `AGENTS.md` | Rules and commands for AI coding assistants (and a quick reference for people) |
 | `package.json` | Commands (`build`, `dev`, `test`, `check:*`, `format`) and two pinned dev tools: esbuild and Prettier |
 | `.prettierrc.json`, `.prettierignore` | Formatting rules; generated data, `dist/` and Markdown are skipped |
 | `.github/workflows/check.yml` | CI on every pull request: install, formatting, build, tests, browser and accessibility checks |
