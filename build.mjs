@@ -6,7 +6,7 @@ import { mkdir, rm, writeFile, readFile, copyFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { join, dirname } from 'node:path';
 import * as D from './src/data.mjs';
-import { ico, MARK, FAVICON, NAV } from './src/icons.mjs';
+import { ico, MARK, FAVICON, NAV, LOGO_VB, LOGO_D } from './src/icons.mjs';
 import { I18N, LANGS } from './src/i18n.mjs';
 import { mapSvg } from './src/map.mjs';
 import {
@@ -748,7 +748,8 @@ const about = () =>
 <p>Last checked ${dateLong(D.CHECKED)}.</p>
 
 <h2 id="privacy">Privacy</h2>
-<p>No accounts, no forms, no cookies, no analytics, no ads and no third-party scripts or fonts. The site makes no requests to anyone but itself.</p>
+<p>No accounts, no forms, no cookies, no ads and no third-party fonts or embeds.</p>
+<p><strong>Visit counts:</strong> to see which pages help people and improve the site, we count visits with <a href="https://www.cloudflare.com/web-analytics/" rel="noopener">Cloudflare Web Analytics</a>. It is the only outside script on the site. It uses no cookies, doesn’t follow you across other sites and doesn’t collect personal information: we see totals such as page views, the kind of device and how fast pages load. Our host, Cloudflare, adds it to each page.</p>
 <p>If you choose light or dark mode, or hide the “save emergency numbers” message, that choice is saved in your own browser (<code>localStorage</code> entries called <code>mode</code> and <code>emg</code>) and never sent anywhere. So that the <a href="/emergency/">emergency page</a> opens without internet, your browser keeps a small offline copy of it (about 20 KB, using a service worker). You can remove it by clearing this site’s data in your browser settings. Our web host keeps standard server logs, such as IP addresses, for security; we do not use them to track you.</p>
 
 <h2 id="accessibility">Accessibility</h2>
@@ -759,6 +760,7 @@ const about = () =>
 
 <h2 id="license">License</h2>
 <p>The source code is released under the <a href="${REPO}/blob/main/LICENSE" rel="noopener">MIT License</a>. Public data belongs to its sources, listed above. The design follows the <a href="https://github.com/bettergovph/bettergov" rel="noopener">BetterGov.ph</a> design system and its <a href="https://github.com/bettergovph/kapwa" rel="noopener">Kapwa</a> tokens (CC0). The Figtree font is under the SIL Open Font License.</p>
+<p>The BetterTabaco logo was made by <a href="https://github.com/juuerlrsr" rel="noopener">juuerlrsr</a>. Clean SVG files: <a href="/brand/logo.svg">blue</a>, <a href="/brand/logo-white.svg">white</a> and <a href="/brand/logo-black.svg">black</a>.</p>
 
 <h2 id="bettergov">Part of the BetterGov.ph movement</h2>
 <p><a href="https://bettergov.ph/" rel="noopener">BetterGov.ph</a> is a civic-tech, open-source movement of volunteers building better government websites for Filipinos. BetterTabaco follows its <a href="https://lgu.bettergov.ph/guide" rel="noopener">Better LGU guide</a> for local portals.</p>
@@ -1193,6 +1195,22 @@ await write(
 );
 await write(join(OUT, 'search.json'), JSON.stringify(searchIndex()));
 await write(join(OUT, 'favicon.svg'), FAVICON);
+// Clean logo files for anyone to download: bettertabaco.org/brand/. Made from src/assets/brand/logo.svg.
+const logoFile = (fill, note) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${LOGO_VB}">
+<title>BetterTabaco logo${note}</title>
+<desc>Logo by juuerlrsr (https://github.com/juuerlrsr) for BetterTabaco.org.</desc>
+<path fill="${fill}" d="${LOGO_D}"/>
+</svg>
+`;
+await write(join(OUT, 'brand/logo.svg'), logoFile('#0066eb', ''));
+await write(
+  join(OUT, 'brand/logo-white.svg'),
+  logoFile('#ffffff', ' (white, for dark backgrounds)'),
+);
+await write(
+  join(OUT, 'brand/logo-black.svg'),
+  logoFile('#000000', ' (black, for one-colour print)'),
+);
 await write(join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
 await write(
   join(OUT, 'sitemap.xml'),
@@ -1202,7 +1220,7 @@ await write(
 await write(
   join(OUT, '_headers'),
   `/*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-${HEAD_HASH}'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'none'; frame-ancestors 'none'; base-uri 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-${HEAD_HASH}' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; form-action 'none'; frame-ancestors 'none'; base-uri 'none'
   Referrer-Policy: strict-origin-when-cross-origin
   X-Content-Type-Options: nosniff
   Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
