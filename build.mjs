@@ -82,6 +82,50 @@ const FOOT_RES = [
   ['DTI CMCI: Tabaco', 'https://cmci.dti.gov.ph/lgu-profile.php?lgu=Tabaco'],
 ];
 
+// Link previews (Facebook, Messenger, Viber, X, search engines): title, description, the social
+// card image and the page's language. Shared by the emergency page (src/emergency.mjs).
+const OG_LOCALE = { en: 'en_PH', fil: 'fil_PH' };
+const socialMeta = ({ path, title, desc, lang = LANG }) => {
+  const url = path.endsWith('/') ? `${SITE}${path}` : null;
+  const alt = Object.entries(OG_LOCALE).filter(([l]) => l !== lang);
+  return [
+    `<meta property="og:site_name" content="BetterTabaco">`,
+    `<meta property="og:title" content="${esc(title)}">`,
+    `<meta property="og:description" content="${esc(desc)}">`,
+    `<meta property="og:type" content="website">`,
+    url && `<meta property="og:url" content="${url}">`,
+    OG_LOCALE[lang] && `<meta property="og:locale" content="${OG_LOCALE[lang]}">`,
+    ...alt.map(([, l]) => `<meta property="og:locale:alternate" content="${l}">`),
+    `<meta property="og:image" content="${SITE}/social.png">`,
+    `<meta property="og:image:width" content="1200">`,
+    `<meta property="og:image:height" content="630">`,
+    `<meta property="og:image:alt" content="BetterTabaco logo and the words: Tabaco City, Albay: services, emergency hotlines, officials and public data, with sources. Unofficial, volunteer-run.">`,
+    `<meta name="twitter:card" content="summary_large_image">`,
+  ]
+    .filter(Boolean)
+    .join('\n');
+};
+// Structured data for search engines, on the home page only. Says plainly that this is a
+// volunteer site, not the city government. A data block, not a script: the CSP doesn't apply.
+const siteJsonLd = () =>
+  `<script type="application/ld+json">${JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: 'BetterTabaco',
+    url: `${SITE}/`,
+    description:
+      'Unofficial, volunteer-run guide to Tabaco City, Albay: services, emergency hotlines, officials, barangays, budget and city data, with sources.',
+    inLanguage: ['en', 'fil', 'bcl'],
+    publisher: {
+      '@type': 'Organization',
+      name: 'BetterTabaco',
+      url: `${SITE}/`,
+      logo: `${SITE}/apple-touch-icon.png`,
+      sameAs: [REPO],
+      description: 'Volunteer civic-tech project. Not part of the City Government of Tabaco.',
+    },
+  })}</script>`;
+
 const layout = ({ path, title, desc, body }) => {
   const cur = h => (h === path ? ' aria-current="page"' : '');
   const links = NAV.map(([h, t]) => `<li><a href="${h}"${cur(h)}>${L(t)}</a></li>`).join('');
@@ -98,12 +142,11 @@ const layout = ({ path, title, desc, body }) => {
 <meta name="description" content="${esc(desc)}">
 ${path.endsWith('/') ? `<link rel="canonical" href="${SITE}${path}">` : '<meta name="robots" content="noindex">'}
 <meta name="theme-color" content="#08286e">
-<meta property="og:title" content="${esc(full)}">
-<meta property="og:description" content="${esc(desc)}">
-<meta property="og:type" content="website">
-<meta property="og:url" content="${SITE}${path}">
+${socialMeta({ path, title: full, desc })}
 ${['/', '/fil/', '/bcl/'].includes(path) ? LANGS.map(([c, , , h]) => `<link rel="alternate" hreflang="${c}" href="${SITE}${h}">`).join('') : ''}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+${path === '/' ? siteJsonLd() : ''}
 <link rel="preload" href="/assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${CSS_URL}">
 <script>${HEAD_JS}</script>
@@ -1031,8 +1074,18 @@ const PAGES = [
     legislative,
   ],
   ['/faq/', 'FAQ', 'Frequently asked questions about BetterTabaco.org.', faq],
-  ['/terms/', 'Terms of use', 'Terms of use for BetterTabaco.org.', terms],
-  ['/sitemap/', 'Sitemap', 'Every page on BetterTabaco.org.', sitemap],
+  [
+    '/terms/',
+    'Terms of use',
+    'Terms of use for BetterTabaco.org: an unofficial, volunteer-run site; how to reuse its content and report mistakes.',
+    terms,
+  ],
+  [
+    '/sitemap/',
+    'Sitemap',
+    'Every page on BetterTabaco.org: city services, hotlines, government, barangays, budget, tourism and hazards.',
+    sitemap,
+  ],
   [
     '/about/',
     'About',
@@ -1134,7 +1187,7 @@ for (const [code, , , href] of LANGS.slice(1)) {
   resetIds();
   await write(
     join(OUT, href, 'index.html'),
-    layout({ path: href, title: 'Home', desc: PAGES[0][2], body: home() }),
+    layout({ path: href, title: 'Home', desc: L(PAGES[0][2]), body: home() }),
   );
 }
 LANG = 'en';
@@ -1146,7 +1199,13 @@ LANG = 'en';
   const SRC_LIST = ['eo56', 'city', 'clinic', 'redcross', 'phivolcsAlert', 'pagasaTcws'].map(
     k => D.SRC[k],
   );
-  const page = emergencyPage({ D, SRC_LIST, BUILT: D.CHECKED, JS_URL: EJS_URL });
+  const page = emergencyPage({
+    D,
+    SRC_LIST,
+    BUILT: D.CHECKED,
+    JS_URL: EJS_URL,
+    META: (title, desc) => socialMeta({ path: EMG_PATH, title, desc, lang: 'en' }),
+  });
   await write(join(OUT, EMG_PATH, 'index.html'), page);
   for (const f of ['icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'])
     await copyFile(join('src/assets/emergency', f), join(OUT, EMG_PATH, f));
@@ -1191,10 +1250,17 @@ LANG = 'en';
 resetIds();
 await write(
   join(OUT, '404.html'),
-  layout({ path: '/404', title: 'Page not found', desc: 'Page not found.', body: notFound() }),
+  layout({
+    path: '/404',
+    title: 'Page not found',
+    desc: 'This page doesn’t exist on BetterTabaco. Find Tabaco City services, emergency hotlines and city data from the home page.',
+    body: notFound(),
+  }),
 );
 await write(join(OUT, 'search.json'), JSON.stringify(searchIndex()));
 await write(join(OUT, 'favicon.svg'), FAVICON);
+await copyFile('src/assets/brand/social.png', join(OUT, 'social.png'));
+await copyFile('src/assets/brand/apple-touch-icon.png', join(OUT, 'apple-touch-icon.png'));
 // Clean logo files for anyone to download: bettertabaco.org/brand/. Made from src/assets/brand/logo.svg.
 const logoFile = (fill, note) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${LOGO_VB}">
 <title>BetterTabaco logo${note}</title>
