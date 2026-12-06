@@ -559,6 +559,22 @@ a:hover {
     padding-bottom: 104px;
   }
 }
+/* Stacked hero (below 900px): centre the logo, heading, text and buttons. The Find a Service
+   card below keeps its left alignment, which is easier to read and type in. */
+@media (max-width: 899.98px) {
+  .hero-text {
+    text-align: center;
+  }
+  .hero-text .hero-mark {
+    margin-inline: auto;
+  }
+  .hero-text .lede {
+    margin-inline: auto;
+  }
+  .hero-text .hero-actions {
+    justify-content: center;
+  }
+}
 .hero .eyebrow {
   display: inline-block;
   margin: 0 0 16px;

@@ -1,5 +1,9 @@
 # DEVLOG
 
+## 2026-12-07 — Centred hero on small screens
+
+- Below 900px, where the home hero stacks into one column, the logo, label, heading, text and buttons are centred (the maintainer's request). The Find a Service card stays left-aligned for easier reading and typing. Two-column layouts are unchanged. New `check:ui` check at 320, 375 and 768px.
+
 ## 2026-12-07 — "Tabaco Bikol"; logo credit
 
 - **Name:** the site's Bikol is now called **Tabaco Bikol** (or "Bikol (Tabaco–Legazpi variety)") instead of "Central Bikol", in the docs, the translation issue form and the city facts. Linguists class it as the Tabaco–Legazpi–Sorsogon variety of Central Bikol; we use Tabaco and Legazpi forms only. Not "Albay Bikol", which names the different languages of western Albay. Defined in `docs/ARCHITECTURE.md`. The language code stays `bcl`.
