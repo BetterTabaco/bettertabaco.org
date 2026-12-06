@@ -57,7 +57,7 @@ These rules decide what goes on the site. Every change is reviewed against them.
 | `/emergency/` | **Works offline.** Emergency numbers as big tap-to-call buttons, an offline search box that understands English, Filipino and Bikol words (e.g. *sunog*, *baha*, *bulkan*; 911 always stays visible), Mayon alert levels, typhoon signals, evacuation centers. Can be added to the home screen as "Tabaco SOS" and printed. Every page shows a banner offering to save it |
 | `/about/` | Disclaimer, gaps to fill, all sources, privacy, accessibility, funding, license |
 | `/faq/`, `/terms/`, `/sitemap/` | Help, terms of use, list of pages |
-| `/fil/`, `/bcl/` | Home page in Filipino and Central Bikol (draft translations) |
+| `/fil/`, `/bcl/` | Home page in Filipino and Tabaco Bikol (draft translations) |
 
 ## Quick start
 
@@ -102,7 +102,7 @@ src/assets/brand/      logo.svg: the BetterTabaco logo (made by juuerlrsr), the 
                        favicon and icons (clean an Inkscape export with scripts/clean-logo.py).
 src/map.mjs            Barangay map (inline SVG, no library; zoom/pan in site.js) on /barangays/, /hazards/ and /tourism/.
 src/map/tabaco.topo.json  Tabaco's 47 barangay boundaries (NAMRIA/PSA via OCHA COD-AB, CC BY-IGO).
-src/i18n.mjs           Filipino (fil) and Central Bikol (bcl) strings for the home page and menus.
+src/i18n.mjs           Filipino (fil) and Tabaco Bikol (bcl) strings for the home page and menus.
 src/ui.mjs             Helpers: cite(), note(), term(), unconfirmed(), charts and tables.
 src/icons.mjs          Inline SVG icons, the logo (MARK, FAVICON, read from brand/logo.svg) and the main menu (NAV).
 src/assets/site.css    All styles (design tokens at the top).
@@ -250,4 +250,4 @@ See the [open issues](https://github.com/BetterTabaco/bettertabaco.org/issues) a
 
 ## Logo
 
-The BetterTabaco logo was made by [juuerlrsr](https://github.com/juuerlrsr). Clean SVG files are published with the site: [blue](https://bettertabaco.org/brand/logo.svg), [white](https://bettertabaco.org/brand/logo-white.svg) and [black](https://bettertabaco.org/brand/logo-black.svg). The source is `src/assets/brand/logo.svg`; the build makes the coloured copies.
+The BetterTabaco logo was made by [juuerlrsr](https://github.com/juuerlrsr), based on the [BetterGov.ph](https://bettergov.ph/) logo. Clean SVG files are published with the site: [blue](https://bettertabaco.org/brand/logo.svg), [white](https://bettertabaco.org/brand/logo-white.svg) and [black](https://bettertabaco.org/brand/logo-black.svg). The source is `src/assets/brand/logo.svg`; the build makes the coloured copies.

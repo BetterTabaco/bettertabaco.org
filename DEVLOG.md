@@ -1,5 +1,11 @@
 # DEVLOG
 
+## 2026-12-07 — "Tabaco Bikol"; logo credit
+
+- **Name:** the site's Bikol is now called **Tabaco Bikol** (or "Bikol (Tabaco–Legazpi variety)") instead of "Central Bikol", in the docs, the translation issue form and the city facts. Linguists class it as the Tabaco–Legazpi–Sorsogon variety of Central Bikol; we use Tabaco and Legazpi forms only. Not "Albay Bikol", which names the different languages of western Albay. Defined in `docs/ARCHITECTURE.md`. The language code stays `bcl`.
+- **City facts:** "Languages" now reads "Bikol (Tabaco–Legazpi variety), Filipino, English", with a note explaining the name (source: Wikipedia, Central Bikol dialects).
+- **Logo credit:** the logo was made by juuerlrsr, **based on the BetterGov.ph logo**. Said on the About page, in the README, in the published SVGs and in the code.
+
 ## 2026-12-07 — Issues for every gap; emergency page update button; "maintainer"
 
 - **Issues #9–#23:** one per unconfirmed fact (#9 Ziga hospital numbers, #10 2023 poverty incidence, #11 Governor Rosal), per gap (#12–#21), plus exact pins for four tourist spots (#22) and a native-speaker translation review (#23). Each says what the site shows, why, where to check and what to edit. Issue #1 updated (deploy and public done; FY2020 moved to #16).

@@ -1,5 +1,5 @@
 // Translations for the site chrome and home page. Keys are the English strings.
-// Filipino and Central Bikol are first drafts written without a native-speaker review:
+// Filipino and Tabaco Bikol (see docs/ARCHITECTURE.md, "Tabaco Bikol") are first drafts written without a native-speaker review:
 // the pages say so, and corrections are welcome (open an issue or a pull request).
 // Anything not listed here stays in English.
 export const LANGS = [

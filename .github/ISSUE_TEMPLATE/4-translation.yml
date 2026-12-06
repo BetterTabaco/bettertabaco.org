@@ -1,5 +1,5 @@
 name: Translation
-description: Fix or add Filipino (fil) or Central Bikol (bcl) text.
+description: Fix or add Filipino (fil) or Tabaco Bikol (bcl) text.
 title: 'Translation: '
 labels: ['enhancement']
 body:
@@ -9,7 +9,7 @@ body:
       label: Language
       options:
         - Filipino (fil)
-        - Central Bikol (bcl)
+        - Tabaco Bikol (bcl)
         - Other
     validations:
       required: true
