@@ -5,8 +5,8 @@ import { esc, tel, dateLong } from './ui.mjs';
 
 export const EMG_PATH = '/emergency/';
 
-// Everyday words (English, Filipino, Central Bikol as spoken in Tabaco) people may type when searching.
-// Bikol words were checked against Wiktionary's Central Bikol entries, keeping only general or
+// Everyday words (English, Filipino, Tabaco Bikol) people may type when searching.
+// Bikol words were checked against Wiktionary's Central Bikol entries (the language Tabaco Bikol belongs to), keeping only general or
 // Tabaco–Legazpi forms (wara, not Naga "mayo"; lunod/butod for drowned; hilang, sick). Words used
 // only in Sorsogon or Naga are left out.
 // Not added: kawat (in Bikol it means a play or game), lunop and nalumos (no source found). Matched against

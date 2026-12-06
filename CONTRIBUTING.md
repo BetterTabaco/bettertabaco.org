@@ -38,7 +38,7 @@ Please don't send personal information about private individuals (home addresses
 - **Report a mistake.** Open a [Data correction](#how-to-use-issues) issue with the right information and a link to the source.
 - **Fill a gap.** The site lists what's missing (see `/about/#help`). If you find any of it in a public record, send the link.
 - **Check a fact.** Pick anything tagged **Unconfirmed**, find a second source, and report it.
-- **Translate.** Review or improve the Filipino (`/fil/`) and Central Bikol (`/bcl/`) pages, or offer to translate more pages.
+- **Translate.** Review or improve the Filipino (`/fil/`) and Tabaco Bikol (`/bcl/`) pages, or offer to translate more pages.
 - **Test it.** Use the site on your phone or with a screen reader and report anything hard to use.
 - **Spread the word.** Tell people in Tabaco it exists, and remind them it's unofficial.
 
@@ -112,7 +112,7 @@ Labels starting with `home:` are reserved for the maintainer's own automation. P
 
 ## How to make a pull request
 
-New to the code? Read [how the site is built](docs/ARCHITECTURE.md), then the [source code map](docs/SOURCE-MAP.md). Updating alerts or hotlines during an emergency? Follow the [emergency runbook](docs/EMERGENCY-RUNBOOK.md).
+New to the code? Read [how the site is built](docs/ARCHITECTURE.md), then the [source code map](docs/SOURCE-MAP.md). Using an AI coding assistant? It should follow [AGENTS.md](AGENTS.md). Updating alerts or hotlines during an emergency? Follow the [emergency runbook](docs/EMERGENCY-RUNBOOK.md).
 
 A pull request (PR) proposes a change to the code or data. Small, focused PRs are reviewed fastest.
 

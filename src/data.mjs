@@ -21,6 +21,10 @@ export const SRC = {
     name: 'tabacocity.com.ph (City Government of Tabaco)',
     url: 'https://tabacocity.com.ph/',
   },
+  centralBikol: {
+    name: 'Wikipedia — Central Bikol language (dialects)',
+    url: 'https://en.wikipedia.org/wiki/Central_Bikol#Dialects',
+  },
   leaders: {
     name: 'tabacocity.com.ph — Accountable Leadership',
     url: 'https://tabacocity.com.ph/accountable-leadership/',
@@ -577,7 +581,9 @@ export const CITY = {
   coords: '13.3592° N, 123.7298° E',
   cityhood:
     'Republic Act No. 9020, approved 5 March 2001; ratified by plebiscite on 24 March 2001 (Charter Day)',
-  languages: 'Central Bikol, Filipino, English',
+  languages: 'Bikol (Tabaco–Legazpi variety), Filipino, English',
+  languagesNote:
+    'We call it Tabaco Bikol. Linguists class it as the Tabaco–Legazpi–Sorsogon variety of Central Bikol. It differs from Naga Bikol (the usual written standard), and from the Albay Bikol languages of western Albay.',
   patron: 'St. John the Baptist — city fiesta every 24 June',
   festival:
     "Tabak Festival — 15 to 24 June, for the city's founding anniversary and the feast of St. John the Baptist (24 June). Named after the city's bolo-making tradition.",

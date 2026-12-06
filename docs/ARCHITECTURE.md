@@ -1,6 +1,6 @@
 # How BetterTabaco is built
 
-For contributors and maintainers who want to understand the code before changing it. It explains how the pieces fit and **why** they were built this way. For a file-by-file list see [SOURCE-MAP.md](SOURCE-MAP.md); for hosting see [DEPLOY.md](DEPLOY.md); for emergencies see [EMERGENCY-RUNBOOK.md](EMERGENCY-RUNBOOK.md).
+For contributors and maintainers who want to understand the code before changing it. It explains how the pieces fit and **why** they were built this way. For a file-by-file list see [SOURCE-MAP.md](SOURCE-MAP.md); for the short rules AI assistants follow see [AGENTS.md](../AGENTS.md); for hosting see [DEPLOY.md](DEPLOY.md); for emergencies see [EMERGENCY-RUNBOOK.md](EMERGENCY-RUNBOOK.md).
 
 ## In one paragraph
 
@@ -57,7 +57,7 @@ Small functions that return HTML strings:
 - `ui.mjs`: `esc()` (HTML escaping), number and date formatting, `cite()` (source links), `note()` (popovers), `unconfirmed()`, and charts drawn in HTML/CSS or SVG with their numbers in text.
 - `icons.mjs`: inline icons, the logo (from `src/assets/brand/logo.svg`), the favicon and the menu (`NAV`).
 - `map.mjs`: the barangay map as inline SVG, tourism pins, and `brgyAt()` (which barangay a point is in).
-- `i18n.mjs`: Filipino and Central Bikol text, keyed by the English string. `L('English text')` in `build.mjs` returns the translation for the page being built.
+- `i18n.mjs`: Filipino and Tabaco Bikol text, keyed by the English string. `L('English text')` in `build.mjs` returns the translation for the page being built.
 
 ### 3. Pages: `build.mjs`
 
@@ -85,7 +85,7 @@ Deliberately separate from the rest. It has its own tiny layout, system fonts, i
 | **Map drawn at build time** | No map service, no tracking, no tiles to load; it works offline and without JavaScript. |
 | **Strict Content Security Policy, no cookies, no embeds or third-party fonts** | Privacy and security. The only outside script is Cloudflare's cookieless visit counter, allowed by name. |
 | **Search that understands Bikol spelling** (o/u, i/e, k/c, joined words) | People type the way they speak. Keywords are Tabaco–Legazpi Bikol only. |
-| **BetterGov.ph look** (Kapwa tokens, red hotline bar, blue hero, Unofficial bar) | Part of the Better LGU family, so it feels familiar and is clearly unofficial. |
+| **BetterGov.ph look** (Kapwa tokens, red hotline bar, blue hero, Unofficial bar, and a logo based on the BetterGov.ph logo) | Part of the Better LGU family, so it feels familiar and is clearly unofficial. |
 | **Readable source, minified output** | Prettier keeps the source easy to maintain; esbuild minifies only what ships. |
 
 ## What loads, and when
@@ -98,6 +98,16 @@ Deliberately separate from the rest. It has its own tiny layout, system fonts, i
 | Images | There are none in the pages: the logo, icons, map and charts are inline SVG or HTML. |
 
 There is no `loading="lazy"` because there are no images to defer. The heavier pages are the ones with the full map (Barangays, Tourism, Hazards: about 52 KB compressed each) and Procurement (every posting in one table: about 64 KB compressed). See "Trade-offs" below.
+
+## Tabaco Bikol
+
+The site's Bikol is **Tabaco Bikol**: the Bikol spoken in Tabaco City, part of the Tabaco–Legazpi–Sorsogon (TLS) variety of Central Bikol. For translations and search words, use **Tabaco and Legazpi forms only**:
+
+- not Naga Bikol (the usual written standard);
+- not Sorsogon forms, which differ a lot;
+- not the "Albay Bikol" languages (Buhinon, Libon, Oasnon, Miraya) of western Albay. Despite the name, they aren't what Tabaco speaks, so don't call our Bikol "Albay Bikol".
+
+In code the language stays `bcl` (the ISO 639-3 code for Central Bikol; there's no separate code for the TLS variety). Browsers, screen readers and search engines read the code; people see "Bikol" or "Tabaco Bikol".
 
 ## Rules every change follows
 

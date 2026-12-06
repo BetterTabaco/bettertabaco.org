@@ -679,7 +679,7 @@ ${cite(['proc973', 'philatlas', 'citypop', 'rappler'])}
 <dt>Area code</dt><dd>${C.dial}</dd>
 <dt>PSGC</dt><dd>${C.psgc}${term('psgc')}</dd>
 <dt>Coordinates</dt><dd>${C.coords}</dd>
-<dt>Languages</dt><dd>${C.languages}</dd>
+<dt>Languages</dt><dd>${esc(C.languages)}${note('Languages', C.languagesNote, ['centralBikol'])}</dd>
 <dt>Patron saint</dt><dd>${esc(C.patron)}</dd>
 <dt>Festival</dt><dd>${esc(C.festival)}</dd>
 <dt>City Hall</dt><dd>${esc(C.hall)}</dd>
@@ -803,7 +803,7 @@ const about = () =>
 
 <h2 id="license">License</h2>
 <p>The source code is released under the <a href="${REPO}/blob/main/LICENSE" rel="noopener">MIT License</a>. Public data belongs to its sources, listed above. The design follows the <a href="https://github.com/bettergovph/bettergov" rel="noopener">BetterGov.ph</a> design system and its <a href="https://github.com/bettergovph/kapwa" rel="noopener">Kapwa</a> tokens (CC0). The Figtree font is under the SIL Open Font License.</p>
-<p>The BetterTabaco logo was made by <a href="https://github.com/juuerlrsr" rel="noopener">juuerlrsr</a>. Clean SVG files: <a href="/brand/logo.svg">blue</a>, <a href="/brand/logo-white.svg">white</a> and <a href="/brand/logo-black.svg">black</a>.</p>
+<p>The BetterTabaco logo was made by <a href="https://github.com/juuerlrsr" rel="noopener">juuerlrsr</a>, based on the <a href="https://bettergov.ph/" rel="noopener">BetterGov.ph</a> logo. Clean SVG files: <a href="/brand/logo.svg">blue</a>, <a href="/brand/logo-white.svg">white</a> and <a href="/brand/logo-black.svg">black</a>.</p>
 
 <h2 id="bettergov">Part of the BetterGov.ph movement</h2>
 <p><a href="https://bettergov.ph/" rel="noopener">BetterGov.ph</a> is a civic-tech, open-source movement of volunteers building better government websites for Filipinos. BetterTabaco follows its <a href="https://lgu.bettergov.ph/guide" rel="noopener">Better LGU guide</a> for local portals.</p>
@@ -1001,7 +1001,7 @@ const sitemap = () =>
         `<li><a class="svc-card" href="${p}"><span><b>${esc(t)}</b><small>${esc(d)}</small></span></a></li>`,
     )
     .join('')}
-<li><a class="svc-card" href="/emergency/"><span><b>Emergency numbers (offline)</b><small>Save on your phone; works without internet</small></span></a></li><li><a class="svc-card" href="/fil/"><span><b>Filipino</b><small>Home page in Filipino</small></span></a></li><li><a class="svc-card" href="/bcl/"><span><b>Bikol</b><small>Home page in Central Bikol</small></span></a></li></ul></div></div>`;
+<li><a class="svc-card" href="/emergency/"><span><b>Emergency numbers (offline)</b><small>Save on your phone; works without internet</small></span></a></li><li><a class="svc-card" href="/fil/"><span><b>Filipino</b><small>Home page in Filipino</small></span></a></li><li><a class="svc-card" href="/bcl/"><span><b>Bikol</b><small>Home page in Tabaco Bikol</small></span></a></li></ul></div></div>`;
 
 const notFound = () =>
   `<div class="sec"><div class="wrap prose"><span class="kicker">Error 404</span><h1>Page not found</h1><p>The page you’re looking for isn’t here. Try one of these:</p><ul class="chips">${NAV.map(([h, t]) => `<li><a href="${h}">${t}</a></li>`).join('')}</ul></div></div>`;
@@ -1264,7 +1264,7 @@ await copyFile('src/assets/brand/apple-touch-icon.png', join(OUT, 'apple-touch-i
 // Clean logo files for anyone to download: bettertabaco.org/brand/. Made from src/assets/brand/logo.svg.
 const logoFile = (fill, note) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${LOGO_VB}">
 <title>BetterTabaco logo${note}</title>
-<desc>Logo by juuerlrsr (https://github.com/juuerlrsr) for BetterTabaco.org.</desc>
+<desc>Logo by juuerlrsr (https://github.com/juuerlrsr) for BetterTabaco.org, based on the BetterGov.ph logo.</desc>
 <path fill="${fill}" d="${LOGO_D}"/>
 </svg>
 `;

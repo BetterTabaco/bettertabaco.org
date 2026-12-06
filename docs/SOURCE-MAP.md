@@ -45,7 +45,7 @@ Search for the `// ----------` banners to jump between pages.
 | `ui.mjs` | HTML helpers: `esc`, `num`, `peso`, `tel`, `cite()` (source links), `note()` (ⓘ popovers), `unconfirmed()`, charts (`segBar`, `lineChart`, `columns`, `rankMeters`, `stackCols`, `rankTable`) | Change how citations, notes or charts look |
 | `map.mjs` | The barangay map as inline SVG from `map/tabaco.topo.json`: `mapSvg()`, tourism pins, `brgyAt()` (which barangay a point is in) | Change the map, pins or legend |
 | `emergency.mjs` | The offline emergency page (its own small layout and CSS), its search words `EMG_KW` and `EMG_SECTIONS`, `loose()` (Bikol spelling folding), the Online/Offline status and **Check for updates** button, the service worker | Add emergency search words, change the offline page |
-| `i18n.mjs` | Filipino and Central Bikol strings for the site chrome and home page. Keys are the English text. | Fix or add a translation |
+| `i18n.mjs` | Filipino and Tabaco Bikol strings for the site chrome and home page. Keys are the English text. | Fix or add a translation |
 | `icons.mjs` | Line icons (`P`, `ico()`), the logo (`LOGO_D`, `MARK`), the favicon, the menu (`NAV`) | Add an icon or a menu item |
 | `bac.json` | Procurement posts, fetched by `scripts/fetch-bac.mjs` (generated; don't edit by hand) | — |
 | `map/tabaco.topo.json` | Barangay boundaries, made by `scripts/make-map.mjs` (generated) | — |
@@ -91,6 +91,7 @@ Search for the `// ----------` banners to jump between pages.
 
 | File | Purpose |
 |---|---|
+| `AGENTS.md` | Rules and commands for AI coding assistants (and a quick reference for people) |
 | `package.json` | Commands (`build`, `dev`, `test`, `check:*`, `format`) and two pinned dev tools: esbuild and Prettier |
 | `.prettierrc.json`, `.prettierignore` | Formatting rules; generated data, `dist/` and Markdown are skipped |
 | `.github/workflows/check.yml` | CI on every pull request: install, formatting, build, tests, browser and accessibility checks |
