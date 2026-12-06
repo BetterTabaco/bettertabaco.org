@@ -63,7 +63,7 @@ const CASES = {
   ospital: 'Ziga',
   hospital: 'Ziga',
   hilang: 'Ziga',
-  // Tabaco Bikol, from the owner: sulo = burn, dismayo = faint (himatay).
+  // Tabaco Bikol, from the maintainer: sulo = burn, dismayo = faint (himatay).
   sulo: 'BFP',
   dismayo: 'Ziga',
   himatay: 'Ziga',

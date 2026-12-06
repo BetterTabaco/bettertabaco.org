@@ -44,7 +44,7 @@ Search for the `// ----------` banners to jump between pages.
 | `data.mjs` | **Every fact on the site**: `SRC` (sources), `CITY`, `STATS`, `FINANCE`, `OFFICIALS`, `BARANGAYS`, `HOTLINES`, `OFFICES`, `SERVICES`, `EVAC`, `TOURISM` and `TOURISM_CATS`, `PDZ_BRGYS`, `ALERT_LEVELS`, `GAPS` (things we couldn't confirm), `CHECKED` (last-checked date) | Fix a number, add an official, a hotline, a place or a source |
 | `ui.mjs` | HTML helpers: `esc`, `num`, `peso`, `tel`, `cite()` (source links), `note()` (ⓘ popovers), `unconfirmed()`, charts (`segBar`, `lineChart`, `columns`, `rankMeters`, `stackCols`, `rankTable`) | Change how citations, notes or charts look |
 | `map.mjs` | The barangay map as inline SVG from `map/tabaco.topo.json`: `mapSvg()`, tourism pins, `brgyAt()` (which barangay a point is in) | Change the map, pins or legend |
-| `emergency.mjs` | The offline emergency page (its own small layout and CSS), its search words `EMG_KW` and `EMG_SECTIONS`, `loose()` (Bikol spelling folding), the service worker | Add emergency search words, change the offline page |
+| `emergency.mjs` | The offline emergency page (its own small layout and CSS), its search words `EMG_KW` and `EMG_SECTIONS`, `loose()` (Bikol spelling folding), the Online/Offline status and **Check for updates** button, the service worker | Add emergency search words, change the offline page |
 | `i18n.mjs` | Filipino and Central Bikol strings for the site chrome and home page. Keys are the English text. | Fix or add a translation |
 | `icons.mjs` | Line icons (`P`, `ico()`), the logo (`LOGO_D`, `MARK`), the favicon, the menu (`NAV`) | Add an icon or a menu item |
 | `bac.json` | Procurement posts, fetched by `scripts/fetch-bac.mjs` (generated; don't edit by hand) | — |

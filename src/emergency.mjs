@@ -66,7 +66,11 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;gap:1
 header b{font-size:20px;letter-spacing:.02em;white-space:nowrap}
 @media(max-width:360px){header b{font-size:17px}}
 header a{color:var(--red-ink);font-weight:700;font-size:16px;min-height:44px;display:inline-flex;align-items:center}
-.status{font-size:16px;padding:10px 0;border-bottom:1px solid var(--line)}
+.status{font-size:16px;padding:10px 0;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+.status p{margin:0}
+.status .on::before{content:'';display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:50%;background:currentColor;vertical-align:1px}
+.update{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.update button{min-height:44px;font-size:16px;padding:0 14px}
 .status [data-net]{font-weight:700}
 .status .off{color:var(--red)}
 .status .on{color:var(--ok)}
@@ -326,7 +330,8 @@ ${META('Emergency numbers — Tabaco City (works offline)', desc)}
 <a class="skip" href="#calls">Skip to emergency numbers</a>
 <header><div class="wrap"><b>EMERGENCY · Tabaco</b><a href="/">Full site →</a></div></header>
 <main class="wrap">
-<p class="status" role="status"><span data-net></span> <span data-saved></span></p>
+<div class="status"><p role="status"><span data-net></span> <span data-saved></span></p>
+<p class="update" data-update hidden><button type="button" class="alt" data-refresh>Check for updates</button> <span data-update-msg role="status"></span></p></div>
 <h1>Tabaco City emergency numbers</h1>
 <p>Tap a number to call. Unofficial: from public records, checked ${dateLong(D.CHECKED)}.</p>
 
@@ -436,10 +441,37 @@ export const emergencyJs = `(() => {
   const $ = s => document.querySelector(s);
   const net = $('[data-net]'), saved = $('[data-saved]'), inst = [...document.querySelectorAll('[data-install]')];
   const fallback = location.pathname !== '${EMG_PATH}';
+  const upd = $('[data-update]'), refresh = $('[data-refresh]'), msg = $('[data-update-msg]');
+  // "Check for updates": compare this device's saved copy with the site's current one, and if they
+  // differ, load the new page. The saved copy is only replaced once the new one has downloaded, so
+  // a failed update never leaves the phone without the numbers.
+  const say = t => { msg.textContent = t; };
+  try { if (sessionStorage.getItem('emg-updated')) { sessionStorage.removeItem('emg-updated'); say('✓ Updated to the latest version.'); } } catch (e) {}
+  refresh.addEventListener('click', async () => {
+    refresh.disabled = true; say('Checking…');
+    try {
+      const sw = await fetch('/sw.js', { cache: 'no-store' }).then(r => { if (!r.ok) throw 0; return r.text(); });
+      const latest = (sw.match(/bt-emergency-[0-9a-f]+/) || [])[0];
+      const have = 'caches' in window ? await caches.keys() : [];
+      if (latest && have.includes(latest) && !fallback) { say('✓ You have the latest version.'); refresh.disabled = false; return; }
+      const reg = 'serviceWorker' in navigator && (await navigator.serviceWorker.getRegistration());
+      if (reg) await reg.update();
+      // Make sure the new page itself downloads before reloading.
+      const page = await fetch('${EMG_PATH}', { cache: 'reload' });
+      if (!page.ok) throw 0;
+      try { sessionStorage.setItem('emg-updated', '1'); } catch (e) {}
+      location.replace('${EMG_PATH}');
+    } catch (e) {
+      say('Couldn’t reach the site. Your saved copy still works.');
+      refresh.disabled = false;
+    }
+  });
   const showNet = () => {
     const on = navigator.onLine;
-    net.textContent = fallback ? 'That page isn’t saved on this device, so here are the emergency numbers instead.' : on ? '' : 'Offline: showing the saved copy.';
+    net.textContent = fallback ? 'That page isn’t saved on this device, so here are the emergency numbers instead.' : on ? 'Online' : 'Offline: showing the saved copy.';
     net.className = on && !fallback ? 'on' : 'off';
+    // The update button only makes sense with a connection.
+    upd.hidden = !on;
   };
   addEventListener('online', showNet); addEventListener('offline', showNet); showNet();
   const markSaved = () => { saved.textContent = '✓ Saved on this device: works without internet.'; saved.className = 'saved'; };

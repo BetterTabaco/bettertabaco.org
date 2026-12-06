@@ -252,6 +252,49 @@ await check(
   },
 );
 
+await check(
+  'emergency page: shows Online or Offline, and the update button only when online',
+  async () => {
+    await b.goto('/emergency/', { width: 390, height: 800, phone: true });
+    await sleep(1500);
+    const st = () =>
+      b.ev(
+        `({ net: document.querySelector('[data-net]').textContent, btn: !document.querySelector('[data-update]').hidden, msg: document.querySelector('[data-update-msg]').textContent })`,
+      );
+    let s = await st();
+    expect(
+      s.net === 'Online' && s.btn,
+      `online: expected "Online" and the button, got ${JSON.stringify(s)}`,
+    );
+    await b.tap(await b.centre('[data-refresh]'));
+    await sleep(1500);
+    s = await st();
+    expect(
+      /latest version/.test(s.msg),
+      `"Check for updates" should report the version; got "${s.msg}"`,
+    );
+    await b.send('Network.enable');
+    await b.send('Network.emulateNetworkConditions', {
+      offline: true,
+      latency: 0,
+      downloadThroughput: -1,
+      uploadThroughput: -1,
+    });
+    await sleep(800);
+    s = await st();
+    expect(
+      s.net.startsWith('Offline') && !s.btn,
+      `offline: expected "Offline" and no button, got ${JSON.stringify(s)}`,
+    );
+    await b.send('Network.emulateNetworkConditions', {
+      offline: false,
+      latency: 0,
+      downloadThroughput: -1,
+      uploadThroughput: -1,
+    });
+  },
+);
+
 await check('site search: Bikol spellings reach the emergency numbers', async () => {
   await b.goto('/');
   for (const [q, want] of [

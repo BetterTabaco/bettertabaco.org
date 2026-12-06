@@ -66,7 +66,7 @@ The watch should now exit `0`. Run `npm run check:ui` and `npm run check:a11y` t
 
 - Open https://bettertabaco.org/emergency/ and check the advisory note and the highlighted alert level.
 - Check the home page's advisory line and `/hazards/`.
-- **Phones that saved the emergency page** keep their copy until they open it with internet; then the new version replaces it (the offline cache is renamed whenever the emergency page changes). The page says so. Nothing to do, but don't expect saved copies to change instantly.
+- **Phones that saved the emergency page** keep their copy until they open it with internet; then the new version replaces it (the offline cache is renamed whenever the emergency page changes). When online, the page shows a green **Online** label and a **Check for updates** button: it compares the saved copy with the site and loads the new one if they differ, replacing the saved copy only after the new one has downloaded. After an urgent update, tell people (for example in a post) to open the page and tap **Check for updates**.
 
 ## 5. If the tools are down
 
@@ -79,6 +79,6 @@ Check these by hand, in this order:
 
 ## 6. Scheduled checks (planned)
 
-The owner plans to run the source watch from a separate Claude Code cloud agent, like the `juuerlrsr/home` agent: run `npm run watch -- --json` on a schedule, and open an issue for anything urgent or needing a look. It must never edit the site itself, and its issues get their own label (not `home:*`).
+The maintainer plans to run the source watch from a separate Claude Code cloud agent, like the `juuerlrsr/home` agent: run `npm run watch -- --json` on a schedule, and open an issue for anything urgent or needing a look. It must never edit the site itself, and its issues get their own label (not `home:*`).
 
 Hourly agent runs cost usage. A cheaper option for frequent alert checks is a GitHub Actions job that runs `npm run watch -- --alerts` (free on this public repo) and only involves a person or agent when it exits `2`. Neither is set up yet.
