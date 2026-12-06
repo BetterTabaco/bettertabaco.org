@@ -1,5 +1,15 @@
 # DEVLOG
 
+## 2026-12-07 — Link previews and metadata; PhilSys confirmed
+
+- **Link previews:** every page has Open Graph and X (Twitter) tags: site name, title, description, URL, language (`en_PH`, `fil_PH`) and a 1200×630 social card (`social.png`, made by `scripts/make-icons.mjs` with the Figtree font). Shared links on Facebook, Messenger and Viber now show the card.
+- **Home-screen icon** for the whole site (`apple-touch-icon.png`, white logo on blue). The emergency page keeps its red SOS icon.
+- **Structured data** (JSON-LD `WebSite`) on the home page, saying plainly that it's unofficial and volunteer-run.
+- **Descriptions:** every page has its own, 50–200 characters; the Filipino and Bikol home pages are translated (drafts). Fixed short ones on Terms, Sitemap and 404.
+- **Tests:** `build.test.mjs` checks descriptions, preview tags, canonical and `og:url`, the image files and the structured data.
+- **PhilSys:** the owner confirmed the link (psa.gov.ph/philsys); the "Unconfirmed" tag is removed. Automated checks couldn't open it because the site blocks them.
+- **Accessibility on every change:** CI runs `check:a11y` on every pull request, and the "Protect main" ruleset blocks merging unless it passes.
+
 ## 2026-12-07 — Phone menu fix
 
 - **Bug (reported by the owner on a phone):** menu links didn't open pages.

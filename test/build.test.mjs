@@ -143,3 +143,41 @@ test('the offline emergency files exist', () => {
   const man = JSON.parse(readFileSync(join(DIST, 'emergency/manifest.webmanifest'), 'utf8'));
   for (const i of man.icons) assert.ok(existsSync(fileFor(i.src)), `manifest icon ${i.src}`);
 });
+
+test('every page has a description and link-preview tags', () => {
+  const descs = new Map();
+  for (const [u, html] of Object.entries(pages)) {
+    const desc = html.match(/<meta name="description" content="([^"]*)"/)?.[1];
+    assert.ok(desc, `${u}: no meta description`);
+    assert.ok(
+      desc.length >= 50 && desc.length <= 200,
+      `${u}: description is ${desc.length} characters; aim for 50–200`,
+    );
+    if (u !== '/404.html') {
+      assert.ok(!descs.has(desc), `${u} has the same description as ${descs.get(desc)}`);
+      descs.set(desc, u);
+    }
+    for (const p of ['og:title', 'og:description', 'og:image', 'og:image:alt', 'og:site_name'])
+      assert.match(html, new RegExp(`<meta property="${p}" content="[^"]+"`), `${u}: no ${p}`);
+    assert.match(
+      html,
+      /<meta name="twitter:card" content="summary_large_image">/,
+      `${u}: twitter:card`,
+    );
+    if (u.endsWith('/')) {
+      const canon = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
+      assert.equal(canon, `https://bettertabaco.org${u}`, `${u}: canonical`);
+      assert.match(html, new RegExp(`<meta property="og:url" content="${canon}"`), `${u}: og:url`);
+    }
+  }
+  for (const f of ['social.png', 'apple-touch-icon.png'])
+    assert.ok(existsSync(join(DIST, f)), `${f} is missing`);
+});
+
+test('the home page has valid structured data that says it is unofficial', () => {
+  const json = pages['/'].match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];
+  assert.ok(json, 'no JSON-LD on the home page');
+  const ld = JSON.parse(json);
+  assert.equal(ld['@type'], 'WebSite');
+  assert.match(ld.description, /unofficial/i);
+});

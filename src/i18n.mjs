@@ -44,6 +44,8 @@ export const I18N = {
     // home
     'Tabaco City, Albay · community-run, unofficial':
       'Lungsod ng Tabaco, Albay · gawa ng komunidad, hindi opisyal',
+    'Unofficial, community-run guide to Tabaco City, Albay: services, emergency hotlines, officials, barangays, budget and city data.':
+      'Gabay sa Lungsod ng Tabaco, Albay, gawa ng komunidad at hindi opisyal: mga serbisyo, emergency hotline, mga opisyal, barangay, badyet at datos ng lungsod.',
     'Welcome to': 'Maligayang pagdating sa',
     'Access government services, information, and resources for the people of Tabaco City, Albay.':
       'Mga serbisyo, impormasyon at sanggunian ng pamahalaan para sa mamamayan ng Lungsod ng Tabaco, Albay.',
@@ -155,6 +157,8 @@ export const I18N = {
     'Cost to the people of Tabaco: ₱0': 'Gastos kan mga taga-Tabaco: ₱0',
     'Tabaco City, Albay · community-run, unofficial':
       'Syudad nin Tabaco, Albay · gibo kan komunidad, bakong opisyal',
+    'Unofficial, community-run guide to Tabaco City, Albay: services, emergency hotlines, officials, barangays, budget and city data.':
+      'Giya sa Syudad nin Tabaco, Albay, gibo kan komunidad asin bakong opisyal: mga serbisyo, emergency hotline, mga opisyal, barangay, badyet asin datos kan syudad.',
     'Welcome to': 'Maogmang pag-abot sa',
     'Access government services, information, and resources for the people of Tabaco City, Albay.':
       'Mga serbisyo, impormasyon asin gikanan kan gobyerno para sa mga taga-Syudad nin Tabaco, Albay.',

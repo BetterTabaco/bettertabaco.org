@@ -1298,8 +1298,7 @@ export const SERVICES = [
     office: 'PhilSys registration (national)',
     url: 'https://psa.gov.ph/philsys',
     online: 'psa.gov.ph/philsys',
-    check:
-      'We could not open philsys.gov.ph to confirm the link (it blocks automated checks). It is the domain the PSA uses for PhilSys.',
+    // Confirmed by the owner (2026-12-07); automated checks are blocked by the site.
   },
 ];
 
