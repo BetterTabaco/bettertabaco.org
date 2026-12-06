@@ -10,6 +10,7 @@
 - PHIVOLCS servers don't send their intermediate certificate; the script adds GlobalSign's public one (`scripts/certs/`) instead of switching verification off.
 - First run: all clear. Mayon Level 3 matches the site; no cyclone; all 13 city numbers found; 112 of 122 source links open, 9 block automated checks, 1 times out (DOH Bicol bike-lanes page).
 - **`docs/EMERGENCY-RUNBOOK.md`:** how to keep the site right during hazards: how often to run the watch, what to edit and where it shows, publishing fast (admin override of the check), confirming it's live, manual checks when tools are down, and the planned schedule. Linked from README, SOURCE-MAP, DEPLOY, CONTRIBUTING and the script.
+- **Docs stay current:** `test/docs.test.mjs` fails when a source file, script, test or doc is missing from `docs/SOURCE-MAP.md`. The map now lists `docs/`, the link-preview code and the social card. `sitemap.xml` and `/sitemap/` were already generated from `PAGES`.
 - **Not yet tested against a live typhoon bulletin** (none active); the Albay signal parsing should be checked during the next storm.
 
 ## 2026-12-07 — Link previews and metadata; PhilSys confirmed

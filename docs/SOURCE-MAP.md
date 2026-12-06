@@ -21,7 +21,7 @@ src/assets/site.css, site.js ──(minified, hashed)──►
 
 ## Files
 
-### `build.mjs`: the build (about 1,200 lines)
+### `build.mjs`: the build (about 1,300 lines)
 
 | Lines (approx.) | Part |
 |---|---|
@@ -32,7 +32,8 @@ src/assets/site.css, site.js ──(minified, hashed)──►
 | `PAGES` | The list of pages: path, title, description, function. **Add a page here.** |
 | `searchIndex()` | What the site search can find |
 | `minify()` | esbuild minification of CSS and JS |
-| end of file | Writes every file in `dist/`: pages, translated home pages, emergency files, `_headers` (security headers and CSP), sitemap, robots, 404 |
+| `socialMeta()`, `siteJsonLd()` | Link-preview tags (Open Graph, X card) and the home page's structured data |
+| end of file | Writes every file in `dist/`: pages, translated home pages, emergency files, `_headers` (security headers and CSP), `sitemap.xml` and robots (made from `PAGES`, so new pages are added automatically), 404, `social.png`, `brand/` logo files |
 
 Search for the `// ----------` banners to jump between pages.
 
@@ -65,16 +66,25 @@ Search for the `// ----------` banners to jump between pages.
 | `certs/` | A public GlobalSign certificate that PHIVOLCS servers leave out, so their pages can be verified |
 | `fetch-bac.mjs` | Refreshes `src/bac.json` from the city's procurement posts |
 | `make-map.mjs` | Refreshes `src/map/tabaco.topo.json` |
-| `make-icons.mjs` | Makes emergency icons and profile pictures from the logo |
+| `make-icons.mjs` | Makes emergency icons, profile pictures, the home-screen icon and the social card (`social.png`) from the logo |
 | `clean-logo.py` | Cleans an Inkscape logo export into `src/assets/brand/logo.svg` |
 
 ### `test/`: `npm test`
 
 | File | Checks |
 |---|---|
+| `docs.test.mjs` | This source map lists every source file, script, test and doc |
 | `data.test.mjs` | Sources, barangays, hotlines, tourism places, pins inside the right barangay, danger-zone flags |
 | `search.test.mjs` | Emergency search words (Bikol spellings), and that `site.js` and `emergency.mjs` fold spelling the same way |
 | `build.test.mjs` | Builds the site; every page, link, anchor and search entry resolves; the CSP matches the inline script; offline files exist |
+
+### `docs/`: guides for maintainers
+
+| File | Purpose |
+|---|---|
+| `SOURCE-MAP.md` | This file. **Keep it current:** `npm test` fails when a source file, script, test or doc isn't listed here. |
+| `DEPLOY.md` | Cloudflare Pages setup, checks after deploying, previews, rollback, troubleshooting |
+| `EMERGENCY-RUNBOOK.md` | Keeping the site right during hazards: the source watch, what to edit, publishing fast |
 
 ### Repo setup
 
