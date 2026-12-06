@@ -1,6 +1,6 @@
 # Source code map
 
-A guide to where things live and what to edit for common changes. For setup and commands see the [README](../README.md); for hosting see [DEPLOY.md](DEPLOY.md).
+A guide to where things live and what to edit for common changes. For setup and commands see the [README](../README.md); for hosting see [DEPLOY.md](DEPLOY.md); during emergencies and active hazards see [EMERGENCY-RUNBOOK.md](EMERGENCY-RUNBOOK.md).
 
 ## How the site is made
 
@@ -101,6 +101,6 @@ Search for the `// ----------` banners to jump between pages.
 | Change styles | `src/assets/site.css` (find the `/* Section */` comment) | `npm run check:ui` |
 | Change the inline head script (`HEAD_JS` in `build.mjs`) | — | The CSP hash updates itself; `npm test` checks it |
 | Refresh procurement posts | `node scripts/fetch-bac.mjs` | Commit `src/bac.json` |
-| Check sources and alerts | `npm run watch` (or `npm run watch -- --alerts`) | Fix what it reports in a pull request; exit code 2 means urgent |
+| Check sources and alerts | `npm run watch` (or `npm run watch -- --alerts`) | Fix what it reports in a pull request; exit code 2 means urgent. In an emergency, follow [EMERGENCY-RUNBOOK.md](EMERGENCY-RUNBOOK.md) |
 
 Before every commit: `npm run format`, then `npm run check` (see the README).

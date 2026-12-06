@@ -9,6 +9,8 @@
 // Exit codes: 0 nothing urgent; 2 something urgent (the site's alert level or a hotline may be
 // out of date); 1 the script itself failed. A source that blocks automated visits is reported
 // as "blocked", never guessed. Node 18+, no packages.
+// During emergencies and active hazards, see docs/EMERGENCY-RUNBOOK.md: how often to run this,
+// what to edit, and what it can't check (the typhoon parsing is untested on a live storm).
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 

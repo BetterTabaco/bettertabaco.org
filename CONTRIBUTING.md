@@ -112,7 +112,7 @@ Labels starting with `home:` are reserved for the maintainer's own automation. P
 
 ## How to make a pull request
 
-New to the code? Start with the [source code map](docs/SOURCE-MAP.md).
+New to the code? Start with the [source code map](docs/SOURCE-MAP.md). Updating alerts or hotlines during an emergency? Follow the [emergency runbook](docs/EMERGENCY-RUNBOOK.md).
 
 A pull request (PR) proposes a change to the code or data. Small, focused PRs are reviewed fastest.
 

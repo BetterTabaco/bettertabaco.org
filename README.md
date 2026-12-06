@@ -87,6 +87,8 @@ After you edit anything in `src/` or `build.mjs`, run `npm run build` again and 
 
 ## How the project is organised
 
+**During an emergency** (Mayon alert change, typhoon, city advisory), follow **[docs/EMERGENCY-RUNBOOK.md](docs/EMERGENCY-RUNBOOK.md)**.
+
 For a file-by-file guide (what each file holds, and what to edit for common changes), see **[docs/SOURCE-MAP.md](docs/SOURCE-MAP.md)**.
 
 ```
