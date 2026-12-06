@@ -74,7 +74,8 @@ All three header names should appear. If none do, the build output directory isn
 
 ## 5. Everyday use
 
-- **Deploying a change:** open a pull request into `main`, wait for the green **check**, and merge it. Cloudflare deploys within a minute or two.
+- **Deploying a change:** open a pull request into `main`, wait for the green **check**, and merge it with GitHub's Merge button (or `gh pr merge --merge`). Cloudflare deploys within a minute or two.
+- **`main` is protected** (ruleset "Protect main"): no direct pushes, force-pushes or deletion; every change needs a pull request with a passing **check**. Admins can override the check on a pull request in an emergency, but can't push straight to `main`.
 - **Previews:** every other branch and pull request gets its own preview address (`<branch>.bettertabaco-org.pages.dev`), shown in the Pages project under **Deployments**. Previews are public, so don't push anything there you wouldn't publish.
 - **Rolling back:** in the Pages project, open **Deployments**, find the last good one, then **⋯ → Rollback to this deployment**. It's live at once. Then fix `main` with a normal pull request, because the next merge deploys again.
 - **A failed build** leaves the previous version live; nothing breaks for visitors. Open the failed deployment's build log. Usually `npm run build` fails the same way on your computer, and it stops on mistakes like a citation to a source that doesn't exist.
