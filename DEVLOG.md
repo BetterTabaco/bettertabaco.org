@@ -1,5 +1,9 @@
 # DEVLOG
 
+## 2026-12-07 — Governor Rosal no longer "Unconfirmed"
+
+- The maintainer decided to show Noel E. Rosal as Governor of Albay without the *Unconfirmed* tag: he won and was proclaimed in May 2025, and news through November 2026 still calls him governor. The COC cancellation, appeal and DILG review stay in an ⓘ note with the same sources. If a final ruling removes him, update `OFFICIALS.higher`. Closes #11.
+
 ## 2026-12-07 — Budget breakdown updated to 2025
 
 - **"A closer look" now shows 2025** (was 2024): income by source, spending by sector, and cash (₱1,341.48M → ₱1,380.16M), from DBM BESF 2027 Table F.13, Tabaco's row. The yearly totals for 2025 were already on the site; the lines now add up to them (₱1,143.12M in, ₱830.87M out).
