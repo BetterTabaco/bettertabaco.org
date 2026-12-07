@@ -842,8 +842,7 @@ export const OFFICIALS = {
       role: 'Governor of Albay',
       name: 'Noel E. Rosal',
       src: ['bicol2025', 'inqRosal', 'mtRosal1', 'mtRosal2', 'tribRosal'],
-      check:
-        'Proclaimed in May 2025. On 21 October 2025 the COMELEC 2nd Division cancelled his certificate of candidacy over an Ombudsman disqualification; he said he would appeal to the COMELEC en banc. The DILG said in March 2026 it would review whether he may stay in office. News reports still called him governor in November 2026. We found no en banc or Supreme Court ruling yet.',
+      info: 'Elected in May 2025 and proclaimed governor; news reports through November 2026 still call him governor. In October 2025 a COMELEC division cancelled his certificate of candidacy over an earlier Ombudsman case; he appealed to the COMELEC en banc, and the DILG said in March 2026 it would review his eligibility. No final ruling removing him has been reported.',
     },
     { role: 'Vice Governor of Albay', name: 'Farida “Diday” Co', src: ['bicol2025', 'pcijCo'] },
   ],
