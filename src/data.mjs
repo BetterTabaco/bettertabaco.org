@@ -150,6 +150,10 @@ export const SRC = {
     name: 'Wikipedia — Mayon (summit coordinates)',
     url: 'https://en.wikipedia.org/wiki/Mayon',
   },
+  sanMiguelIslandWiki: {
+    name: 'Wikipedia — San Miguel Island (Philippines)',
+    url: 'https://en.wikipedia.org/wiki/San_Miguel_Island_(Philippines)',
+  },
   alvarezGuerra: {
     name: 'Juan Álvarez Guerra, Viajes por Filipinas: De Manila á Albay (Madrid, 1887), ch. XIII — Project Gutenberg',
     url: 'https://www.gutenberg.org/ebooks/12275',
@@ -1585,12 +1589,14 @@ export const TOURISM = {
     {
       name: 'San Miguel Island',
       cat: 'sea',
+      at: [123.80778, 13.37528],
       area: ['Agnas', 'Hacienda', 'Rawis', 'Sagurong', 'Visita'],
       where: 'San Miguel',
       icon: 'anchor',
       text: 'An island off Tabaco’s coast; the city calls itself the gateway to it. Boats leave from Tabaco Port.',
       src: ['attractions', 'travelInfo'],
-      info: 'We found no published boat schedule or fare. Ask at the port or the tourism office.',
+      info: 'The map pin marks the approximate centre of San Miguel Island, not a boat landing. We found no published boat schedule or fare; ask at the port or the tourism office.',
+      infoSrc: ['travelInfo', 'sanMiguelIslandWiki'],
     },
     {
       name: 'Sagurong Marine Sanctuary',
