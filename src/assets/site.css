@@ -1831,6 +1831,12 @@ dl.facts dd {
   stroke-width: 2;
   transition: r 0.2s;
 }
+.line .ln.s2 {
+  stroke: var(--c2);
+}
+.line .dot.s2 {
+  fill: var(--c2);
+}
 .line .pt:hover .dot,
 .line .pt:focus-visible .dot {
   r: 7;

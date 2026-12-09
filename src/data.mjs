@@ -399,6 +399,26 @@ export const SRC = {
     name: 'Commission on Audit — annual audit reports',
     url: 'https://www.coa.gov.ph/reports/annual-audit-reports/',
   },
+  coaAfr: {
+    name: 'COA — Annual Financial Reports on Local Government Units',
+    url: 'https://www.coa.gov.ph/reports/annual-financial-reports/',
+  },
+  coaAfr25: {
+    name: 'COA — Annual Financial Report on LGUs, CY 2025, Volume II (audit opinions), PDF page 191',
+    url: 'https://audits-assets.bettergov.ph/pdfs/lgu/2025_Volume_II.pdf#page=191',
+  },
+  coaAfr24: {
+    name: 'COA — Annual Financial Report on LGUs, CY 2024, Volume II (audit opinions), PDF page 255',
+    url: 'https://audits-assets.bettergov.ph/pdfs/lgu/2024_Volume_II.pdf#page=255',
+  },
+  coaAfr23: {
+    name: 'COA — Annual Financial Report on LGUs, CY 2023, Volume II (audit opinions), PDF page 191',
+    url: 'https://audits-assets.bettergov.ph/pdfs/lgu/2023_Volume_II.pdf#page=191',
+  },
+  auditsBg: {
+    name: 'BetterGov.ph — Philippine Public Audits: Tabaco City (COA data, 2002–2025)',
+    url: 'https://audits.bettergov.ph/lgu/city-tabaco-albay',
+  },
   tribune: {
     name: 'Daily Tribune — COA flags Tabaco City for unused ₱54.8M (30 June 2024)',
     url: 'https://tribune.net.ph/2024/06/30/coa-flags-tabaco-city-for-unused-p548-m-budget',
@@ -561,6 +581,11 @@ export const TERMS = {
     t: 'General public services',
     d: 'The cost of running the city government itself: the Mayor’s and Vice Mayor’s offices, the City Council, treasury, assessment, accounting, budget, legal, planning and similar offices.',
     s: ['besf27'],
+  },
+  qualified: {
+    t: 'Audit opinion',
+    d: 'COA’s opinion says whether the city’s financial statements present its finances fairly. Unmodified: fair. Qualified: fair except for the problems COA lists. Adverse: not fair. Disclaimer: COA could not form an opinion. A qualified opinion is not by itself a finding of fraud or theft; it means some balances could not be relied on.',
+    s: ['coaAfr'],
   },
   cash: {
     t: 'Cash balance',
@@ -743,6 +768,16 @@ export const FINANCE = {
 
 export const AUDIT = [
   {
+    title: 'COA 2025 audit: property records don’t match the count',
+    text: 'City property on the books differed from the physical count by ₱406.45 million, because the city could not count all its property or validate its land records. Items worth ₱42.11 million that no longer exist were still on the books.',
+    src: ['coaAfr25'],
+  },
+  {
+    title: 'COA 2024 audit: property and tax records',
+    text: 'Property on the books differed from the physical count by ₱741.32 million and was overstated by ₱111.69 million. Real property tax receivables were unreliable: ₱39.47 million of 2023 advance payments were not applied, and ₱44.87 million did not match the city’s tax system (eTRACS).',
+    src: ['coaAfr24'],
+  },
+  {
     title: 'COA 2023 audit: disaster fund under-used',
     text: 'Of a ₱109.07 million Local Disaster Risk Reduction and Management Fund, ₱54.29 million was used, leaving ₱54.78 million unspent.',
     src: ['tribune', 'coa'],
@@ -750,9 +785,57 @@ export const AUDIT = [
   {
     title: 'COA 2023 audit: 88 lots not titled to the city',
     text: 'COA flagged 88 lots worth ₱2.418 billion that are not registered in the city’s name, and 76 more lots worth ₱199.3 million not recorded in the city’s books.',
-    src: ['rapplerCoa', 'malaya', 'coa'],
-    info: 'Both news reports attribute this to the 2023 annual audit report. We read them through search summaries; the COA site blocks automated access.',
+    src: ['rapplerCoa', 'malaya', 'coa', 'coaAfr23'],
+    info: 'The 76 unrecorded lots (₱199,335,047) are in COA’s 2023 Annual Financial Report, Volume II. The 88 untitled lots (₱2.418 billion) come from the city’s own 2023 audit report as quoted by both news reports; we read those through search summaries, as the COA site blocks automated access.',
   },
+];
+
+// COA's audit opinion on the city's financial statements, by year, from the "Reasons for opinion other than
+// Unmodified" table in Volume II of COA's Annual Financial Report on LGUs. Each row was checked against an
+// image of the PDF page (the text layer misaligns columns). reasons = bullets COA listed; ppe = the gap
+// between property on the books and the physical count, in ₱ millions (2017: no count was submitted).
+// Before 2017 the reports are laid out differently and were not checked.
+export const AUDIT_OPINIONS = [
+  { y: 2017, op: 'Qualified', reasons: 3, ppe: null, page: 229 },
+  { y: 2018, op: 'Qualified', reasons: 3, ppe: 76.29, page: 198 },
+  { y: 2019, op: 'Qualified', reasons: 3, ppe: 425.27, page: 206 },
+  { y: 2020, op: 'Qualified', reasons: 6, ppe: 245.99, page: 294 },
+  { y: 2021, op: 'Qualified', reasons: 4, ppe: 383.79, page: 225 },
+  { y: 2022, op: 'Qualified', reasons: 5, ppe: 352.68, page: 202 },
+  { y: 2023, op: 'Qualified', reasons: 4, ppe: 132.04, page: 191 },
+  { y: 2024, op: 'Qualified', reasons: 2, ppe: 741.32, page: 255 },
+  { y: 2025, op: 'Qualified', reasons: 2, ppe: 406.45, page: 191 },
+];
+
+// What the city owns and owes at year end: [year, assets, liabilities] in ₱ thousands, from COA's Annual
+// Financial Reports on LGUs (Volume I, "Financial Profile – Cities"), as extracted by BetterGov.ph's
+// Philippine Public Audits. We checked 2010, 2020, 2024 and 2025 against the PDF pages: all match.
+// 2009 is the comparison column of the 2010 report (the dataset has no 2009 row).
+export const BALANCE = [
+  [2002, 174684, 21062],
+  [2003, 322115, 135703],
+  [2004, 458649, 234620],
+  [2005, 488310, 193155],
+  [2006, 506189, 169490],
+  [2007, 617516, 192772],
+  [2008, 811637, 308846],
+  [2009, 887485, 257939],
+  [2010, 1027071, 230671],
+  [2011, 1186317, 286178],
+  [2012, 1171635, 228746],
+  [2013, 1195577, 194685],
+  [2014, 1167719, 130986],
+  [2015, 1377446, 273199],
+  [2016, 1537693, 312021],
+  [2017, 1743701, 338042],
+  [2018, 1918906, 289105],
+  [2019, 2181739, 369340],
+  [2020, 2691765, 653742],
+  [2021, 3069855, 652287],
+  [2022, 3518729, 459648],
+  [2023, 3973304, 708418],
+  [2024, 4360287, 896584],
+  [2025, 4609527, 873260],
 ];
 
 // Salary Standardization Law VI (EO 64 s. 2024). Monthly basic salary, step 1, in pesos.

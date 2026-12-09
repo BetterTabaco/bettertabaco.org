@@ -211,6 +211,8 @@ export const columns = ({
 
 // Line chart for a time series with uneven dates: x is spaced by real time, y starts at zero.
 // 2px line, ~10% area wash, 8px markers with a 2px surface ring, hairline grid, selective labels.
+// Optional second series (same x values) as a second line with its own colour and a legend;
+// xTick picks which year labels to print when there are too many to fit.
 export const lineChart = ({
   id,
   title,
@@ -222,6 +224,9 @@ export const lineChart = ({
   yTicks = 4,
   xLabel = 'Year',
   yLabel = 'Value',
+  name = '',
+  second = null,
+  xTick = () => true,
 }) => {
   const W = 600,
     H = 260,
@@ -232,7 +237,7 @@ export const lineChart = ({
   const t = p => new Date(p.date).getTime(),
     t0 = t(points[0]),
     t1 = t(points.at(-1));
-  const max = Math.max(...points.map(p => p.v)),
+  const max = Math.max(...points.map(p => p.v), ...(second ? second.points.map(p => p.v) : [])),
     step = niceStep(max / yTicks),
     top = Math.ceil(max / step) * step;
   const x = p => L + ((t(p) - t0) / (t1 - t0)) * (W - L - R),
@@ -243,20 +248,20 @@ export const lineChart = ({
         `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" class="${v ? 'grid' : 'axis'}"/><text x="${L - 8}" y="${y(v) + 4}" class="yl">${v >= 1000 ? num(v / 1000) + 'K' : num(v)}</text>`,
     )
     .join('');
-  const line = points
-    .map((p, i) => `${i ? 'L' : 'M'}${x(p).toFixed(1)} ${y(p.v).toFixed(1)}`)
-    .join('');
+  const path = ps =>
+    ps.map((p, i) => `${i ? 'L' : 'M'}${x(p).toFixed(1)} ${y(p.v).toFixed(1)}`).join('');
+  const line = path(points);
   const area = `${line}L${x(points.at(-1)).toFixed(1)} ${y(0)}L${x(points[0]).toFixed(1)} ${y(0)}Z`;
   const dots = points
     .map(
       (p, i) =>
-        `<g class="pt" tabindex="0" role="listitem" aria-label="${esc(`${p.x}: ${fmt(p.v)}`)}" data-tip="${esc(p.label || p.x)}" data-tip-v="${esc(fmt(p.v))}"><circle cx="${x(p)}" cy="${y(p.v)}" r="14" fill="transparent"/><circle cx="${x(p)}" cy="${y(p.v)}" r="5" class="dot"/>${label(i) ? `<text x="${x(p)}" y="${y(p.v) - 12}" class="cap"${i === 0 ? ' style="text-anchor:start"' : i === points.length - 1 ? ' style="text-anchor:end"' : ''}>${esc(fmt(p.v))}</text>` : ''}<text x="${x(p)}" y="${H - B + 20}" class="xl">${esc(p.x)}</text></g>`,
+        `<g class="pt" tabindex="0" role="listitem" aria-label="${esc(`${p.x}: ${second ? `${name} ${fmt(p.v)}, ${second.name} ${fmt(second.points[i].v)}` : fmt(p.v)}`)}" data-tip="${esc(p.label || p.x)}" data-tip-v="${esc(second ? `${name} ${fmt(p.v)} · ${second.name} ${fmt(second.points[i].v)}` : fmt(p.v))}">${second ? `<circle cx="${x(p)}" cy="${y(second.points[i].v)}" r="4" class="dot s2"/>` : ''}<circle cx="${x(p)}" cy="${y(p.v)}" r="14" fill="transparent"/><circle cx="${x(p)}" cy="${y(p.v)}" r="5" class="dot"/>${label(i) ? `<text x="${x(p)}" y="${y(p.v) - 12}" class="cap"${i === 0 ? ' style="text-anchor:start"' : i === points.length - 1 ? ' style="text-anchor:end"' : ''}>${esc(fmt(p.v))}</text>` : ''}${xTick(i) ? `<text x="${x(p)}" y="${H - B + 20}" class="xl">${esc(p.x)}</text>` : ''}</g>`,
     )
     .join('');
   return `<figure class="viz" aria-labelledby="${id}-t">
 <figcaption><span class="viz-t" id="${id}-t">${esc(title)}${extra}</span>${sub ? `<span class="viz-sub">${esc(sub)}</span>` : ''}</figcaption>
-<svg class="cols line" viewBox="0 0 ${W} ${H}" role="list" aria-label="${esc(title)}">${grid}<path d="${area}" class="area"/><path d="${line}" class="ln" pathLength="1"/>${dots}</svg>
-<details class="viz-tbl"><summary>Show as table</summary><div class="tbl-wrap" role="region" tabindex="0" aria-label="${esc(title)}, table"><table><caption class="sr">${esc(title)}</caption><thead><tr><th scope="col">${esc(xLabel)}</th><th scope="col" class="num">${esc(yLabel)}</th><th scope="col" class="num">Change</th></tr></thead><tbody>${points.map((p, i) => `<tr><th scope="row">${esc(p.label || p.x)}</th><td class="num">${fmt(p.v)}</td><td class="num">${i ? `${p.v >= points[i - 1].v ? '+' : '−'}${Math.abs(((p.v - points[i - 1].v) / points[i - 1].v) * 100).toFixed(1)}%` : '—'}</td></tr>`).join('')}</tbody></table></div></details>
+<svg class="cols line" viewBox="0 0 ${W} ${H}" role="list" aria-label="${esc(title)}">${grid}<path d="${area}" class="area"/>${second ? `<path d="${path(second.points)}" class="ln s2" pathLength="1"/>` : ''}<path d="${line}" class="ln" pathLength="1"/>${dots}</svg>${second ? `<ul class="legend"><li><i style="--c:var(--c1)" aria-hidden="true"></i>${esc(name)}</li><li><i style="--c:var(--c2)" aria-hidden="true"></i>${esc(second.name)}</li></ul>` : ''}
+<details class="viz-tbl"><summary>Show as table</summary><div class="tbl-wrap" role="region" tabindex="0" aria-label="${esc(title)}, table"><table><caption class="sr">${esc(title)}</caption><thead><tr><th scope="col">${esc(xLabel)}</th><th scope="col" class="num">${esc(yLabel)}</th>${second ? `<th scope="col" class="num">${esc(second.name)}</th>` : ''}<th scope="col" class="num">${second ? `Change in ${esc(name.toLowerCase())}` : 'Change'}</th></tr></thead><tbody>${points.map((p, i) => `<tr><th scope="row">${esc(p.label || p.x)}</th><td class="num">${fmt(p.v)}</td>${second ? `<td class="num">${fmt(second.points[i].v)}</td>` : ''}<td class="num">${i ? `${p.v >= points[i - 1].v ? '+' : '−'}${Math.abs(((p.v - points[i - 1].v) / points[i - 1].v) * 100).toFixed(1)}%` : '—'}</td></tr>`).join('')}</tbody></table></div></details>
 </figure>`;
 };
 const niceStep = raw => {
