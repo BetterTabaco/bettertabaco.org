@@ -1,5 +1,9 @@
 # DEVLOG
 
+## 2026-12-09 — Bikol wording fixes from the maintainer
+
+- Five Tabaco Bikol strings corrected by the maintainer: *sundan* (not *sunda*) for “follow” in two places, *daeng* (not *mayong*) for “without”, *Gabay* (not *Giya*) for “guide”, and *pirming* (not *parating*) for “frequently”. Home page and footer only; Filipino unchanged. “Dark mode” is still untranslated in both languages.
+
 ## 2026-12-07 — Governor Rosal no longer "Unconfirmed"
 
 - The maintainer decided to show Noel E. Rosal as Governor of Albay without the *Unconfirmed* tag: he won and was proclaimed in May 2025, and news through November 2026 still calls him governor. The COC cancellation, appeal and DILG review stay in an ⓘ note with the same sources. If a final ruling removes him, update `OFFICIALS.higher`. Closes #11.

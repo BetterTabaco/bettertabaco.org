@@ -158,7 +158,7 @@ export const I18N = {
     'Tabaco City, Albay · community-run, unofficial':
       'Syudad nin Tabaco, Albay · gibo kan komunidad, bakong opisyal',
     'Unofficial, community-run guide to Tabaco City, Albay: services, emergency hotlines, officials, barangays, budget and city data.':
-      'Giya sa Syudad nin Tabaco, Albay, gibo kan komunidad asin bakong opisyal: mga serbisyo, emergency hotline, mga opisyal, barangay, badyet asin datos kan syudad.',
+      'Gabay sa Syudad nin Tabaco, Albay, gibo kan komunidad asin bakong opisyal: mga serbisyo, emergency hotline, mga opisyal, barangay, badyet asin datos kan syudad.',
     'Welcome to': 'Maogmang pag-abot sa',
     'Access government services, information, and resources for the people of Tabaco City, Albay.':
       'Mga serbisyo, impormasyon asin gikanan kan gobyerno para sa mga taga-Syudad nin Tabaco, Albay.',
@@ -172,7 +172,7 @@ export const I18N = {
     Hotlines: 'Hotline',
     'Popular Services': 'Mga Parating Serbisyo',
     'Quick access to frequently requested city services':
-      'Madaliang dalan sa mga serbisyong parating hinahagad',
+      'Madaliang dalan sa mga serbisyong pirming hinahagad',
     'View All Services': 'Gabos na Serbisyo',
     'Tabaco at a Glance': 'An Tabaco sa Saro na Hiling',
     'View Statistics': 'Hilingon an Estadistika',
@@ -190,10 +190,10 @@ export const I18N = {
     'Latest Updates': 'Mga Bagong Bareta',
     'Official news': 'Opisyal na bareta',
     'We don’t repost news. For announcements, advisories and anything official, follow the city’s own channels:':
-      'Dai kami nagpopost nin bareta. Para sa mga anunsyo, abiso asin ano man na opisyal, sunda an sadiring mga channel kan syudad:',
+      'Dai kami nagpopost nin bareta. Para sa mga anunsyo, abiso asin ano man na opisyal, sundan an sadiring mga channel kan syudad:',
     'Brief History of Tabaco': 'Halipot na Kasaysayan kan Tabaco',
     'Full timeline': 'Bilog na kasaysayan',
-    'Follow the Public Money': 'Sunda an Kuarta kan Banwaan',
+    'Follow the Public Money': 'Sundan an Kuarta kan Banwaan',
     'Budgets, contracts, salaries and local laws, from official records.':
       'Badyet, kontrata, sweldo asin lokal na ley, hale sa opisyal na rekord.',
     'Budget & spending': 'Badyet asin gastos',
@@ -222,7 +222,7 @@ export const I18N = {
     'Save Tabaco’s emergency numbers on your phone.':
       'I-save sa saimong telepono an mga emergency number kan Tabaco.',
     'The emergency page works even without internet or signal.':
-      'Nagagamit an emergency page maski mayong internet o signal.',
+      'Nagagamit an emergency page maski daeng internet o signal.',
     'Open and save': 'Buksan asin i-save',
     'Hide this message': 'Itago an mensaheng ini',
     Business: 'Negosyo',
