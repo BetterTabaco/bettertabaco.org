@@ -42,7 +42,7 @@ The alerts check needs no AI and costs nothing, so it is the one to repeat. A sc
 
 | What changed | Edit | Shows on |
 |---|---|---|
-| Mayon alert level, or a new city advisory | `ADVISORY` in `src/data.mjs`: `title`, `date`, `level`, `url` (the city's advisory link) | Home page (all languages), Contact, Hazards (highlighted level), Emergency page (note and highlighted level) |
+| Mayon alert level, or a new city advisory | `ADVISORY` in `src/data.mjs`: `title`, `date`, `level`, `url` (the city's advisory link), `checked` (the day you confirmed it) | Home page (all languages), Contact, Hazards (highlighted level), Emergency page (note and highlighted level) |
 | A hotline number | `HOTLINES` in `src/data.mjs`, with its source | Hotline bar on every page, Contact, Emergency page, wallet card |
 | Evacuation centers | `EVAC` in `src/data.mjs` | Contact, Hazards, Emergency page |
 | You re-checked the facts | `CHECKED` in `src/data.mjs` | "checked" dates across the site |

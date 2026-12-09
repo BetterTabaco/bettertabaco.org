@@ -310,7 +310,7 @@ ${cite(['proc973', 'philatlas', 'do074', 'dbmIra14'])}
 <li><a class="svc-card" href="/hazards/#mayon"><span class="ico-box">${ico('mountain')}</span><span><b>${L(`Mayon alert levels`)}</b><small>What each PHIVOLCS level means and what to do</small></span></a></li>
 <li><a class="svc-card" href="/hazards/#evac"><span class="ico-box">${ico('alert')}</span><span><b>${L(`Evacuation centers`)}</b><small>${D.EVAC.length} city evacuation centers listed by CDRRMO</small></span></a></li>
 </ul>
-<p class="advisory">${ico('info')}<span>Last city advisory we saw (checked ${dateLong(D.CHECKED)}): <a href="${D.ADVISORY.url}" rel="noopener">${esc(D.ADVISORY.title)}, posted ${dateLong(D.ADVISORY.date)}</a>. Alert levels change. Always confirm the current level with <a href="https://www.phivolcs.dost.gov.ph/" rel="noopener">PHIVOLCS</a>.</span></p>
+<p class="advisory">${ico('info')}<span>Last city advisory we saw (checked ${dateLong(D.ADVISORY.checked)}): <a href="${D.ADVISORY.url}" rel="noopener">${esc(D.ADVISORY.title)}, posted ${dateLong(D.ADVISORY.date)}</a>. Alert levels change. Always confirm the current level with <a href="https://www.phivolcs.dost.gov.ph/" rel="noopener">PHIVOLCS</a>.</span></p>
 </div></section>
 
 <section class="sec alt" aria-labelledby="upd-h"><div class="wrap">
@@ -418,10 +418,10 @@ ${group('Emergency &amp; rescue', D.HOTLINES.emergency, 'emergency')}
 <section aria-labelledby="hazard" class="note info" style="margin:-8px 0 40px;display:block"><h2 id="hazard" style="font-size:1.15rem;margin-bottom:6px">Mayon Volcano, typhoons and floods</h2>
 <p>For volcano, weather and typhoon alerts, go straight to the official sources:</p>
 <ul class="chips" style="margin:10px 0 0"><li><a href="https://www.phivolcs.dost.gov.ph/" rel="noopener">PHIVOLCS volcano bulletins</a></li><li><a href="https://www.pagasa.dost.gov.ph/" rel="noopener">PAGASA weather &amp; typhoons</a></li><li><a href="https://tabacocity.com.ph/advisories/" rel="noopener">City advisories</a></li></ul>
-<p style="margin-top:14px"><strong>Latest city advisory we saw:</strong> <a href="${D.ADVISORY.url}" rel="noopener">${esc(D.ADVISORY.title)}, posted ${dateLong(D.ADVISORY.date)}</a>. Alert levels change; always check PHIVOLCS for the current one.</p>
+<p style="margin-top:14px"><strong>Latest city advisory we saw:</strong> <a href="${D.ADVISORY.url}" rel="noopener">${esc(D.ADVISORY.title)}, posted ${dateLong(D.ADVISORY.date)}</a> (checked ${dateLong(D.ADVISORY.checked)}). Alert levels change; always check PHIVOLCS for the current one.</p>
 <h3 id="evacuation" style="font-size:1rem;margin:16px 0 6px">City-owned evacuation centers (${D.EVAC.length})</h3>
 <ul class="evac">${D.EVAC.map(e => `<li>${esc(e)}</li>`).join('')}</ul>
-<p class="src" style="margin-top:10px">For rescue or evacuation, call CDRRMO Tabaco above. Source: <a href="https://tabacocity.com.ph/cdrrmo-cdu/" rel="noopener">tabacocity.com.ph — CDRRMO</a>; <a href="${D.ADVISORY.url}" rel="noopener">city advisory, ${dateLong(D.ADVISORY.date)}</a>. Checked ${dateLong(D.CHECKED)}.</p></section>
+<p class="src" style="margin-top:10px">For rescue or evacuation, call CDRRMO Tabaco above. Source: <a href="https://tabacocity.com.ph/cdrrmo-cdu/" rel="noopener">tabacocity.com.ph — CDRRMO</a>; <a href="${D.ADVISORY.url}" rel="noopener">city advisory, ${dateLong(D.ADVISORY.date)}</a>. Advisory checked ${dateLong(D.ADVISORY.checked)}; numbers checked ${dateLong(D.CHECKED)}.</p></section>
 ${group('Health', D.HOTLINES.health, 'health')}
 ${group('Water &amp; power', D.HOTLINES.utilities, 'utilities')}
 ${group('National hotlines', D.HOTLINES.national, 'national')}
@@ -863,7 +863,7 @@ const hazards = () =>
     'Tabaco sits at the foot of Mayon Volcano and faces the Pacific typhoon belt. This page explains the official warning levels. For the <strong>current</strong> level, always check PHIVOLCS, PAGASA and CDRRMO Tabaco.',
   ) +
   `<div class="sec"><div class="wrap">
-<div class="note warn" style="margin-bottom:28px">${ico('alert')}<p><strong>In an emergency, call CDRRMO Tabaco at <a href="tel:${tel(em('CDRRMO'))}">${esc(em('CDRRMO'))}</a> or 911.</strong> Last city advisory we saw (checked ${dateLong(D.CHECKED)}): <a href="${D.ADVISORY.url}" rel="noopener">${esc(D.ADVISORY.title)}, posted ${dateLong(D.ADVISORY.date)}</a>. Levels change; this page does not update itself.</p></div>
+<div class="note warn" style="margin-bottom:28px">${ico('alert')}<p><strong>In an emergency, call CDRRMO Tabaco at <a href="tel:${tel(em('CDRRMO'))}">${esc(em('CDRRMO'))}</a> or 911.</strong> Last city advisory we saw (checked ${dateLong(D.ADVISORY.checked)}): <a href="${D.ADVISORY.url}" rel="noopener">${esc(D.ADVISORY.title)}, posted ${dateLong(D.ADVISORY.date)}</a>. Levels change; this page does not update itself.</p></div>
 <nav aria-label="On this page"><ul class="chips"><li><a href="#mayon">Mayon alert levels</a></li><li><a href="#typhoon">Typhoon wind signals</a></li><li><a href="#evac">Evacuation centers</a></li><li><a href="#updates">Live updates</a></li></ul></nav>
 
 <section aria-labelledby="mayon" style="margin-bottom:48px"><h2 id="mayon">Mayon Volcano alert levels</h2>

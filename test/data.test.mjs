@@ -108,3 +108,11 @@ test('audit opinions and balance sheet: one row per year, in order, well formed'
   bs.forEach((y, i) => i && assert.equal(y, bs[i - 1] + 1, `BALANCE: gap before ${y}`));
   for (const [y, a, l] of D.BALANCE) assert.ok(a > 0 && l > 0 && l < a, `${y}: assets/liabilities`);
 });
+
+test('the advisory has dates in order: posted, then checked, not before the full check', () => {
+  const iso = /^\d{4}-\d{2}-\d{2}$/;
+  assert.match(D.ADVISORY.date, iso);
+  assert.match(D.ADVISORY.checked, iso);
+  assert.ok(D.ADVISORY.checked >= D.ADVISORY.date, 'checked before the advisory was posted');
+  assert.ok(D.ADVISORY.checked >= D.CHECKED, 'alert check older than the full check');
+});

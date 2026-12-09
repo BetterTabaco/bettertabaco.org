@@ -1,5 +1,9 @@
 # DEVLOG
 
+## 2026-12-10 — Alert check date shown separately
+
+- **`ADVISORY.checked`:** the advisory lines on Home, Contact, Hazards and the offline emergency page now say when the alert facts were last confirmed (10 December 2026), separate from `CHECKED` (all facts, still 5 December). Mayon is still Alert Level 3 (PHIVOLCS), there is no cyclone in the Philippine area, and the city's latest advisory (9 December) is routine daily monitoring. Prompted by the home agent's daily source watch (`bettertabaco-last-check.md` in `juuerlrsr/home`); confirmed on PHIVOLCS and the city site before editing.
+
 ## 2026-12-09 — Archiving the city website; San Miguel Island pin
 
 - **Archive (#38):** the city site is about 2.2 GB (159 pages; ~2,100 PDFs, mostly procurement; images; videos). Instead of copying it, we submit its pages and documents to the Wayback Machine. New `scripts/archive-wayback.mjs` works through three lists in `archive/` (pages and non-procurement documents; procurement PDFs we link; other procurement PDFs), resumes where it stopped, and records every snapshot in `archive/ARCHIVED.tsv`. Bidders' sworn statements are left out (personal details). The home agent runs it on its scheduled runs (the maintainer's laptop is not used); it keeps its progress in `juuerlrsr/home`.

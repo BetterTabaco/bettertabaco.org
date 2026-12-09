@@ -365,7 +365,7 @@ ${call('Philippine Red Cross', '143', 'Emergency hotline')}
 
 <section data-sec="mayon" data-k="${EMG_SECTIONS.mayon}" aria-labelledby="mayon">
 <h2 id="mayon">Mayon Volcano</h2>
-<p class="note"><strong>Last city advisory we saw:</strong> ${esc(A.title)} (${dateLong(A.date)}). This saved page does <strong>not</strong> update itself: confirm the current level on the radio, with your barangay, or at phivolcs.dost.gov.ph.</p>
+<p class="note"><strong>Last city advisory we saw:</strong> ${esc(A.title)} (${dateLong(A.date)}; checked ${dateLong(A.checked)}). This saved page does <strong>not</strong> update itself: confirm the current level on the radio, with your barangay, or at phivolcs.dost.gov.ph.</p>
 <p>The <strong>6-km Permanent Danger Zone</strong> is closed at every level. What each level means:</p>
 <ol class="levels">${D.ALERT_LEVELS.map(a => `<li data-item${a.n === A.level ? ' class="now"' : ''}><b>Level ${a.n}: ${esc(a.name)}${a.n === A.level ? ' (last advisory)' : ''}</b>${esc(a.act)}</li>`).join('')}</ol>
 </section>
