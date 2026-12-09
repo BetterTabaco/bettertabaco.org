@@ -20,13 +20,6 @@ node scripts/archive-wayback.mjs            # work through the lists in order; s
 node scripts/archive-wayback.mjs --report   # update ARCHIVED.tsv and print progress
 ```
 
-On the maintainer's laptop a Windows scheduled task, **"BetterTabaco - Wayback archive (idle only)"**,
-runs it only when the laptop has been idle for 10 minutes and is plugged in, and stops it as soon as
-the laptop is used. Each save takes about a minute, so the full set takes roughly 40 hours of idle time.
-Remove the task when everything is archived:
-
-```
-Unregister-ScheduledTask -TaskName 'BetterTabaco - Wayback archive (idle only)'
-```
+The **home agent** (`juuerlrsr/home`) runs this on its scheduled runs, not the maintainer's laptop. It reads the URL lists here and keeps its own progress record in `juuerlrsr/home`, so it never writes to this repo. Each save takes about a minute; the full set is roughly 40 hours of runs. Earlier saves (before the hand-over) are in `ARCHIVED.tsv`; skip those.
 
 To keep a record, run `--report` and commit `ARCHIVED.tsv` in a pull request now and then.

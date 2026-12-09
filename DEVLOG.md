@@ -2,7 +2,7 @@
 
 ## 2026-12-09 — Archiving the city website; San Miguel Island pin
 
-- **Archive (#38):** the city site is about 2.2 GB (159 pages; ~2,100 PDFs, mostly procurement; images; videos). Instead of copying it, we submit its pages and documents to the Wayback Machine. New `scripts/archive-wayback.mjs` works through three lists in `archive/` (pages and non-procurement documents; procurement PDFs we link; other procurement PDFs), resumes where it stopped, and records every snapshot in `archive/ARCHIVED.tsv`. Bidders' sworn statements are left out (personal details). It runs from an idle-only scheduled task on the maintainer's laptop.
+- **Archive (#38):** the city site is about 2.2 GB (159 pages; ~2,100 PDFs, mostly procurement; images; videos). Instead of copying it, we submit its pages and documents to the Wayback Machine. New `scripts/archive-wayback.mjs` works through three lists in `archive/` (pages and non-procurement documents; procurement PDFs we link; other procurement PDFs), resumes where it stopped, and records every snapshot in `archive/ARCHIVED.tsv`. Bidders' sworn statements are left out (personal details). The home agent runs it on its scheduled runs (the maintainer's laptop is not used); it keeps its progress in `juuerlrsr/home`.
 - **San Miguel Island pin (#32, by Hydr0xyTR):** an approximate centre pin from Wikipedia's coordinates; the note says it is not a boat landing. Part of #22.
 
 ## 2026-12-09 — COA audit opinions and balance sheet on the budget page

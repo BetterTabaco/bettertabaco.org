@@ -62,7 +62,7 @@ Search for the `// ----------` banners to jump between pages.
 | `check-ui.mjs` | Browser checks with real clicks and typing: map, filter, both searches, layout regressions (`npm run check:ui`) |
 | `check-a11y.mjs` | Accessibility check of every page, light and dark (`npm run check:a11y`) |
 | `lib/browser.mjs` | Shared helper: serves `dist/` and drives headless Chrome or Edge |
-| `archive-wayback.mjs` | Submits city pages and documents to the Wayback Machine, resuming where it stopped; `--report` writes `archive/ARCHIVED.tsv`. Runs from an idle-only scheduled task (see `archive/README.md`) |
+| `archive-wayback.mjs` | Submits city pages and documents to the Wayback Machine, resuming where it stopped; `--report` writes `archive/ARCHIVED.tsv`. Run by the home agent (see `archive/README.md`) |
 | `watch-sources.mjs` | Source watch (`npm run watch`): Mayon alert level (PHIVOLCS), typhoon signals for Albay (PAGASA), city advisories and news, hotline numbers still on the city's pages, and every source link. Reports only; never changes the site. `--alerts` for the quick alert check, `--json` for a scheduled agent |
 | `certs/` | A public GlobalSign certificate that PHIVOLCS servers leave out, so their pages can be verified |
 | `fetch-bac.mjs` | Refreshes `src/bac.json` from the city's procurement posts |
