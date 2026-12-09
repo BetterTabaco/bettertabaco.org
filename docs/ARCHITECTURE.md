@@ -46,7 +46,7 @@ Every fact on the site lives here as plain JavaScript objects: officials, hotlin
 - **`info`** holds a clarification, shown in an ⓘ popover.
 - **`check`** marks a fact we couldn't confirm, with the reason; it shows as an *Unconfirmed* tag.
 - **`GAPS`** lists what we couldn't find. It's shown on the site, and each gap has a GitHub issue.
-- **`ADVISORY`** and **`CHECKED`** hold the latest city advisory and the last date the facts were checked.
+- **`ADVISORY`** and **`CHECKED`** hold the latest city advisory and the last date the facts were checked. `ADVISORY.checked` is the last date the alert facts alone were confirmed (it can be newer than `CHECKED`).
 
 Data is code rather than a CMS on purpose: every change is reviewed in a pull request and recorded in Git history.
 

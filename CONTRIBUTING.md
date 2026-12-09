@@ -212,7 +212,7 @@ This section lets anyone take over the project.
 - **Data refresh, at least every 3 months:**
   - Re-check the facts in `src/data.mjs` against their sources.
   - Run `node scripts/fetch-bac.mjs`.
-  - Update `ADVISORY` if the city posted a new hazard advisory.
+  - Update `ADVISORY` if the city posted a new hazard advisory. If only the alerts were re-checked (Mayon level, cyclone, city advisory), update just `ADVISORY.checked`.
   - Update `CHECKED`.
   - Note what changed in DEVLOG.md.
 - **After elections** (next national and local: May 2028; barangay and SK: November 2028), update `OFFICIALS`, `HEADS` and salaries, and the term dates in `build.mjs`.
