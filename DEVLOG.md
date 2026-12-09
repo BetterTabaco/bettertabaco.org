@@ -1,5 +1,13 @@
 # DEVLOG
 
+## 2026-12-09 — COA audit opinions and balance sheet on the budget page
+
+- **Audit opinions, 2017–2025:** a table under “What the auditors found”: COA’s opinion on Tabaco was **Qualified** every year, how many problems COA listed, and the gap between property in the books and the physical count. Each row links to the COA PDF page. Issue #34.
+- **New cards:** the 2025 and 2024 findings (property records; real property tax receivables). The 2023 “88 lots” card now also cites COA’s 2023 report for the 76 unrecorded lots, and its ⓘ note now shows (card notes were never rendered before).
+- **Chart:** “What the city owns and owes, 2002–2025”, assets and liabilities in billions. `lineChart` takes an optional second line.
+- **How we got the figures:** BetterGov.ph’s Philippine Public Audits (audits.bettergov.ph, MIT) extracts COA’s Annual Financial Reports on LGUs. We downloaded the COA PDFs from its mirror, matched their SHA-256 checksums, and checked each opinion row (2017–2025) and four balance-sheet years (2010, 2020, 2024, 2025) against **images** of the pages, because the PDF text layer misaligns columns. All matched, except: the dataset’s third 2017 finding belongs to Bacacay (the next row), so we use COA’s text, not the dataset’s. 2009 comes from the 2010 report’s comparison column.
+- **Not used:** the dataset’s income class for Tabaco (4th; outdated, the city is 3rd class from 2025), and COA revenue figures (accrual basis; they differ from the DBM cash figures on the same page).
+
 ## 2026-12-09 — Bikol wording fixes from the maintainer
 
 - Five Tabaco Bikol strings corrected by the maintainer: *sundan* (not *sunda*) for “follow” in two places, *daeng* (not *mayong*) for “without”, *Gabay* (not *Giya*) for “guide”, and *pirming* (not *parating*) for “frequently”. Home page and footer only; Filipino unchanged. “Dark mode” is still untranslated in both languages.

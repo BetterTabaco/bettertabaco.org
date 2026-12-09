@@ -567,6 +567,51 @@ const slugOf = n =>
     .replace(/^-|-$/g, '');
 
 // ---------- Budget ----------
+// COA audit opinions by year, then what the city owns and owes (from COA's Annual Financial Reports).
+const auditBlock = () => {
+  const O = D.AUDIT_OPINIONS,
+    first = O[0].y,
+    last = O.at(-1).y,
+    allQ = O.every(o => o.op === 'Qualified'),
+    B = D.BALANCE,
+    bn = v => v / 1e6,
+    fmtB = v => `₱${num(v, 2)}B`,
+    pdf = o => `https://audits-assets.bettergov.ph/pdfs/lgu/${o.y}_Volume_II.pdf#page=${o.page}`;
+  return `<p class="prose">Every year the Commission on Audit (COA) checks the city’s financial statements and gives an opinion${term('qualified')}. ${allQ ? `From ${first} to ${last} its opinion on Tabaco was <b>Qualified</b> every year: the statements are fair except for the problems COA lists.` : ''} The problem COA raised every year was the same: the property in the city’s books does not match a physical count.</p>
+<div class="tbl-wrap" role="region" aria-labelledby="aud-cap" tabindex="0" style="margin-top:16px"><table>
+<caption id="aud-cap">COA audit opinion on Tabaco City, ${first}–${last}<small>From COA’s Annual Financial Report on Local Government Units, Volume II. “Reasons” is how many problems COA listed. “Property gap” is the difference between property in the books and the physical count (2017: no count was submitted). Pages are of the PDF.</small></caption>
+<thead><tr><th scope="col">Year</th><th scope="col">Opinion</th><th scope="col" class="num">Reasons</th><th scope="col" class="num">Property gap</th><th scope="col">COA page</th></tr></thead>
+<tbody>${[...O]
+    .reverse()
+    .map(
+      o =>
+        `<tr><th scope="row">${o.y}</th><td>${esc(o.op)}</td><td class="num">${o.reasons}</td><td class="num">${o.ppe == null ? '—' : pesoM(o.ppe)}</td><td><a href="${pdf(o)}" rel="noopener" aria-label="COA ${o.y} report, Volume II, PDF page ${o.page}">p.&nbsp;${o.page}</a></td></tr>`,
+    )
+    .join('')}</tbody></table></div>
+${cite(['coaAfr', 'auditsBg'])}
+<div class="viz-card" data-reveal style="margin-top:24px">${lineChart({
+    id: 'bal',
+    title: `What the city owns and owes, ${B[0][0]}–${B.at(-1)[0]}`,
+    sub: 'Billions of pesos at year end, from the city’s audited financial statements',
+    points: B.map(([y, a]) => ({ x: String(y), date: `${y}-12-31`, v: bn(a) })),
+    second: {
+      name: 'Liabilities (owes)',
+      points: B.map(([y, , l]) => ({ x: String(y), date: `${y}-12-31`, v: bn(l) })),
+    },
+    name: 'Assets (owns)',
+    fmt: fmtB,
+    label: i => i === 0 || i === B.length - 1,
+    xTick: i => i % 4 === 0 || i === B.length - 1,
+    yLabel: 'Assets (owns)',
+    extra: note(
+      'About these figures',
+      `Assets and liabilities from COA’s Annual Financial Reports on LGUs (Volume I), as extracted by BetterGov.ph’s Philippine Public Audits. We checked 2010, 2020, 2024 and 2025 against the COA pages; all match. 2009 comes from the comparison column of the 2010 report. Most of the assets are land, buildings and roads, whose recorded values COA could not fully confirm (see the table above). These are accounting figures, so they differ from the cash-based income and spending above.`,
+      ['coaAfr', 'auditsBg'],
+    ),
+  })}</div>
+${cite(['coaAfr', 'auditsBg'])}`;
+};
+
 const budget = () => {
   const maxI = F.income.map(r => ({
     label: r.item,
@@ -636,7 +681,8 @@ ${cite(['besf21', 'besf23', 'besf24', 'besf25', 'besf', 'besf27', 'besf27p', 'be
 ${cite(F.src)}
 
 <section aria-labelledby="audit-h" style="margin-top:48px"><h2 id="audit-h">What the auditors found</h2>
-<ul class="grid" data-stagger ${ul}>${D.AUDIT.map(a => `<li class="card"><h3>${esc(a.title)}${a.check ? unconfirmed(a.check, a.src, a.title) : ''}</h3><p>${esc(a.text)}</p>${cite(a.src)}</li>`).join('')}</ul></section>
+${auditBlock()}
+<ul class="grid" data-stagger ${ul} style="margin-top:24px">${D.AUDIT.map(a => `<li class="card"><h3>${esc(a.title)}${a.check ? unconfirmed(a.check, a.src, a.title) : a.info ? note(a.title, a.info, a.src) : ''}</h3><p>${esc(a.text)}</p>${cite(a.src)}</li>`).join('')}</ul></section>
 
 <section aria-labelledby="miss-h" style="margin-top:48px"><h2 id="miss-h">Not yet published</h2>
 <div class="note">${ico('alert')}<p>We could not find Tabaco’s 2025, 2026 or 2027 approved budget (appropriation ordinance) online. The City Council is deliberating the 2027 budget as of December 2026. The city’s <a href="https://tabacocity.com.ph/transparency-coming-soon/" rel="noopener">transparency page</a> says “coming soon”. If you have a public copy, <a href="/about/#help">send it our way</a>.</p></div>

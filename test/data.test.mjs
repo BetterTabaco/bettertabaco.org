@@ -93,3 +93,18 @@ test('the budget breakdown adds up and matches the yearly history', () => {
   const latest = D.FIN_HISTORY.filter(r => !r.missing && !r.proj).at(-1);
   assert.equal(latest.x, String(F.year), 'FINANCE should show the latest actual year');
 });
+
+test('audit opinions and balance sheet: one row per year, in order, well formed', () => {
+  const ys = D.AUDIT_OPINIONS.map(o => o.y);
+  ys.forEach((y, i) => i && assert.equal(y, ys[i - 1] + 1, `AUDIT_OPINIONS: gap before ${y}`));
+  for (const o of D.AUDIT_OPINIONS) {
+    assert.ok(
+      ['Unmodified', 'Qualified', 'Adverse', 'Disclaimer'].includes(o.op),
+      `${o.y}: opinion`,
+    );
+    assert.ok(Number.isInteger(o.reasons) && Number.isInteger(o.page), `${o.y}: reasons/page`);
+  }
+  const bs = D.BALANCE.map(r => r[0]);
+  bs.forEach((y, i) => i && assert.equal(y, bs[i - 1] + 1, `BALANCE: gap before ${y}`));
+  for (const [y, a, l] of D.BALANCE) assert.ok(a > 0 && l > 0 && l < a, `${y}: assets/liabilities`);
+});
