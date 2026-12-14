@@ -1,5 +1,9 @@
 # DEVLOG
 
+## 2026-12-14 — Hourly alert check on GitHub Actions (#28)
+
+- New `.github/workflows/watch-sources.yml` runs the source watch every hour (alerts: Mayon level, typhoon signals, city advisories) and the full check on Sundays. When the site is out of date it opens an issue, or comments on the open one only when the report changed. It never edits the site. Based on the home agent's draft (juuerlrsr/home#5); changed from daily to hourly after the Mayon change went unnoticed on the site for three days.
+
 ## 2026-12-14 — Mayon lowered to Alert Level 2
 
 - **Mayon is at Alert Level 2 (Decreased Unrest)**, down from Level 3. PHIVOLCS's daily Mayon bulletins read Level 3 up to 10 December and Level 2 from 11 December; PHIVOLCS also posted a bulletin announcing the lowering (its page shows the date as 5 August 2026, which conflicts with the daily bulletins, so we cite the 14 December daily bulletin instead). The city has posted nothing about the change yet (newest advisory 9 December).

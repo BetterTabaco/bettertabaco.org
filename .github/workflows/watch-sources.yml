@@ -1,0 +1,65 @@
+# Source watch: checks Mayon's alert level (PHIVOLCS), typhoon signals (PAGASA) and new city
+# advisories every hour, and the hotlines and every source link once a week. When something on
+# the site is out of date (exit code 2), it opens an issue, or comments on the open one when the
+# report has changed. It never edits the site: fix through a pull request (docs/EMERGENCY-RUNBOOK.md).
+# Free on a public repo; uses only the built-in token. Drafted by the home agent (juuerlrsr/home#5).
+name: watch-sources
+on:
+  schedule:
+    - cron: '17 * * * *' # every hour: alerts only
+    - cron: '47 16 * * 6' # Sunday 00:47 UTC+8: full check
+  workflow_dispatch:
+    inputs:
+      full: { description: 'Full check (not just alerts)', type: boolean, default: false }
+  pull_request:
+    paths: ['.github/workflows/watch-sources.yml', 'scripts/watch-sources.mjs']
+permissions:
+  contents: read
+  issues: write
+concurrency: watch-sources
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Run the source watch
+        id: watch
+        run: |
+          FLAG="--alerts"
+          if [ "${{ github.event.schedule }}" = "47 16 * * 6" ] || [ "${{ inputs.full }}" = "true" ]; then FLAG=""; fi
+          set +e
+          node scripts/watch-sources.mjs $FLAG > report.txt 2>&1
+          code=$?
+          cat report.txt
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          { echo "Exit code $code"; echo '```'; cat report.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Script failed (no issue; see the run summary)
+        if: steps.watch.outputs.code == '1'
+        run: echo "::warning::The source watch failed or a source was unreachable; see the run summary."
+      - name: Open or update the issue when something is urgent
+        # Not on pull requests: those only test that the watch runs.
+        if: steps.watch.outputs.code == '2' && github.event_name != 'pull_request'
+        run: |
+          TITLE="Source watch: the site may be out of date"
+          REPORT="$(cat report.txt)"
+          SUM="$(tail -n +2 report.txt | sha256sum | cut -c1-16)" # without the timestamp line
+          BODY="$(printf 'Automatic check, %s UTC ([run](%s)).\n\n```\n%s\n```\n\nConfirm with the official source, fix through a pull request (docs/EMERGENCY-RUNBOOK.md), then close this issue.\n<!-- report:%s -->\n' \
+            "$(date -u '+%F %H:%M')" "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" "$REPORT" "$SUM")"
+          N="$(gh issue list --state open --search "\"$TITLE\" in:title" --json number --jq '.[0].number // empty')"
+          if [ -z "$N" ]; then
+            gh issue create --title "$TITLE" --body "$BODY"
+            exit 0
+          fi
+          # Comment only when the report differs from the last one posted, so an unfixed problem
+          # doesn't add a comment every hour.
+          LAST="$(gh issue view "$N" --json body,comments --jq '([.body] + [.comments[].body]) | last')"
+          if printf '%s' "$LAST" | grep -qF -- "<!-- report:$SUM -->"; then
+            echo "Issue #$N already has this report."
+          else
+            gh issue comment "$N" --body "$BODY"
+          fi
