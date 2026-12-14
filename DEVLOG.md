@@ -1,5 +1,10 @@
 # DEVLOG
 
+## 2026-12-14 — The city-site archive moves to its own repository
+
+- New public repo **BetterTabaco/tabaco-archive** (#38). Two free GitHub Actions: a daily text snapshot of tabacocity.com.ph from its WordPress API (159 pages, 1,006 posts, 17 advisories, offices, programs, and the list of 2,863 uploaded files), so Git history shows every change the city makes; and Wayback Machine submissions every 2 hours (about 3,340 links, including the 22 budget and audit documents this site cites), recorded in `wayback/ARCHIVED.tsv`.
+- Moved there from this repo: `scripts/archive-wayback.mjs`, the URL lists and `ARCHIVED.tsv` (13 snapshots). `archive/README.md` now points to the new repo. The home agent no longer needs to run the archiving (juuerlrsr/home#4). A separate repo keeps bot commits out of this one and off Cloudflare's build quota.
+
 ## 2026-12-14 — Hourly alert check on GitHub Actions (#28)
 
 - New `.github/workflows/watch-sources.yml` runs the source watch every hour (alerts: Mayon level, typhoon signals, city advisories) and the full check on Sundays. When the site is out of date it opens an issue, or comments on the open one only when the report changed. It never edits the site. Based on the home agent's draft (juuerlrsr/home#5); changed from daily to hourly after the Mayon change went unnoticed on the site for three days.
