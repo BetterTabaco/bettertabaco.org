@@ -29,7 +29,7 @@ npm run watch               # full check: also hotline numbers, city news, every
 | Mayon at Alert Level 2 or higher, or a tropical cyclone inside PAR | Every few hours while someone is maintaining | Daily |
 | Mayon at Level 3+, or Albay under a wind signal | As often as you can: levels and signals can change within hours | Daily |
 
-The alerts check needs no AI and costs nothing, so it is the one to repeat. A scheduled run is planned (see section 6).
+The alerts check needs no AI and costs nothing, so it is the one to repeat. It now runs every hour on GitHub Actions (see section 6).
 
 ### What it can't tell you
 
@@ -77,8 +77,14 @@ Check these by hand, in this order:
 3. **City advisories:** https://tabacocity.com.ph/ (the advisories section) and the city's and CDRRMO's Facebook pages.
 4. **Hotlines:** the city's home page and https://tabacocity.com.ph/cdrrmo-cdu/.
 
-## 6. Scheduled checks (planned)
+## 6. Scheduled checks
 
-The maintainer plans to run the source watch from a separate Claude Code cloud agent, like the `juuerlrsr/home` agent: run `npm run watch -- --json` on a schedule, and open an issue for anything urgent or needing a look. It must never edit the site itself, and its issues get their own label (not `home:*`).
+`.github/workflows/watch-sources.yml` runs the source watch on GitHub Actions (free on this public repo, no AI):
 
-Hourly agent runs cost usage. A cheaper option for frequent alert checks is a GitHub Actions job that runs `npm run watch -- --alerts` (free on this public repo) and only involves a person or agent when it exits `2`. Neither is set up yet.
+- **Every hour** (minute 17): the alerts check.
+- **Sundays at 00:47 UTC+8:** the full check (hotlines and every source link too).
+- **By hand:** Actions → watch-sources → *Run workflow* (tick *Full check* for everything).
+
+When the site is out of date (exit code `2`), it opens an issue titled **“Source watch: the site may be out of date”** with the report, or comments on the open one when the report has changed (the same unfixed problem doesn't add a comment every hour). GitHub notifies the repo's watchers. It never edits the site: confirm with the official source, fix through a pull request (sections 2–3), then close the issue. A failed run (exit `1`, often a source blocking GitHub's servers) only adds a warning to the run summary.
+
+The home agent (`juuerlrsr/home`) also runs a nightly check and writes `bettertabaco-last-check.md` there; it plans to stop once this workflow has worked for about a week.
