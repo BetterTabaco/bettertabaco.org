@@ -2,5 +2,3 @@ dist/
 node_modules/
 .wrangler/
 
-archive/state.tsv
-archive/.lock
