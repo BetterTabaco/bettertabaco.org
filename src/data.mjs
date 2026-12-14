@@ -6,17 +6,19 @@
 
 export const CHECKED = '2026-12-05';
 
-// The latest city advisory about Mayon (or another hazard) that we have seen. Shown on Home,
+// The latest official advisory about Mayon (or another hazard) that we have seen: the city's, or
+// PHIVOLCS's when it changes the level before the city posts (`by` says which). Shown on Home,
 // Contact and Hazards. `level` highlights that row in the Mayon alert-level table (null = none).
 // Update all fields when the city posts a new advisory. `checked` is the last day the alert facts
 // (Mayon level on PHIVOLCS, no cyclone on PAGASA, the city's latest advisory) were confirmed; it can
 // move ahead of CHECKED, which covers every fact on the site.
 export const ADVISORY = {
-  title: 'Mayon Volcano, Alert Level 3',
-  date: '2026-12-01',
-  checked: '2026-12-10',
-  level: 3,
-  url: 'https://tabacocity.com.ph/?tabaco_advisory=mayon-volcano-alert-level-3',
+  title: 'Mayon Volcano, Alert Level 2 (Decreased Unrest), lowered from Level 3',
+  by: 'PHIVOLCS',
+  date: '2026-12-14',
+  checked: '2026-12-14',
+  level: 2,
+  url: 'https://wovodat.phivolcs.dost.gov.ph/bulletin/activity-mvo?bid=15286&lang=en',
 };
 
 export const SRC = {
