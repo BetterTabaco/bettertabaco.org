@@ -113,6 +113,8 @@ test('the advisory has dates in order: posted, then checked, not before the full
   const iso = /^\d{4}-\d{2}-\d{2}$/;
   assert.match(D.ADVISORY.date, iso);
   assert.match(D.ADVISORY.checked, iso);
+  assert.ok(['city', 'PHIVOLCS'].includes(D.ADVISORY.by), 'ADVISORY.by must be city or PHIVOLCS');
+  assert.ok([null, 0, 1, 2, 3, 4, 5].includes(D.ADVISORY.level));
   assert.ok(D.ADVISORY.checked >= D.ADVISORY.date, 'checked before the advisory was posted');
   assert.ok(D.ADVISORY.checked >= D.CHECKED, 'alert check older than the full check');
 });

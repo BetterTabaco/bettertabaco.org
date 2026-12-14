@@ -1,5 +1,11 @@
 # DEVLOG
 
+## 2026-12-14 — Mayon lowered to Alert Level 2
+
+- **Mayon is at Alert Level 2 (Decreased Unrest)**, down from Level 3. PHIVOLCS's daily Mayon bulletins read Level 3 up to 10 December and Level 2 from 11 December; PHIVOLCS also posted a bulletin announcing the lowering (its page shows the date as 5 August 2026, which conflicts with the daily bulletins, so we cite the 14 December daily bulletin instead). The city has posted nothing about the change yet (newest advisory 9 December).
+- `ADVISORY` now points to the PHIVOLCS bulletin, with a new `by` field (`'PHIVOLCS'` or `'city'`) so the advisory lines say whose advisory it is. The Level 2 row is highlighted on Hazards and the emergency page. When the city posts its own advisory, switch `by` back to `'city'`.
+- Found by the home agent's source watch (urgent from 12 December, `bettertabaco-last-check.md` in `juuerlrsr/home`); the site lagged three days because the daily check ran only in an open Claude session. An hourly GitHub Action for the alerts check is being added (#28).
+
 ## 2026-12-10 — Alert check date shown separately
 
 - **`ADVISORY.checked`:** the advisory lines on Home, Contact, Hazards and the offline emergency page now say when the alert facts were last confirmed (10 December 2026), separate from `CHECKED` (all facts, still 5 December). Mayon is still Alert Level 3 (PHIVOLCS), there is no cyclone in the Philippine area, and the city's latest advisory (9 December) is routine daily monitoring. Prompted by the home agent's daily source watch (`bettertabaco-last-check.md` in `juuerlrsr/home`); confirmed on PHIVOLCS and the city site before editing.
