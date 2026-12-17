@@ -1,65 +1,73 @@
 # Source watch: checks Mayon's alert level (PHIVOLCS), typhoon signals (PAGASA) and new city
-# advisories every hour, and the hotlines and every source link once a week. When something on
-# the site is out of date (exit code 2), it opens an issue, or comments on the open one when the
-# report has changed. It never edits the site: fix through a pull request (docs/EMERGENCY-RUNBOOK.md).
-# Free on a public repo; uses only the built-in token. Drafted by the home agent (juuerlrsr/home#5).
+# advisories every hour, and the hotlines and every source link once a week (Sunday morning UTC+8).
+# When something on the site is out of date (exit code 2), it opens an issue, or comments on the open
+# one when the report has changed. It never edits the site: fix through a pull request
+# (docs/EMERGENCY-RUNBOOK.md). Free on a public repo; uses only the built-in token.
+#
+# GitHub skips many scheduled runs (in December 2026 only 5 of 72 hourly runs fired), so each run
+# checks once an hour for about 5 hours, then starts the next run itself. The schedule is a backup
+# that restarts the chain if it ever stops.
 name: watch-sources
 on:
   schedule:
-    - cron: '17 * * * *' # every hour: alerts only
-    - cron: '47 16 * * 6' # Sunday 00:47 UTC+8: full check
+    - cron: '17 */6 * * *'
   workflow_dispatch:
     inputs:
-      full: { description: 'Full check (not just alerts)', type: boolean, default: false }
+      full: { description: 'Full check first (not just alerts)', type: boolean, default: false }
   pull_request:
     paths: ['.github/workflows/watch-sources.yml', 'scripts/watch-sources.mjs']
 permissions:
   contents: read
   issues: write
+  actions: write # to start the next run
 concurrency: watch-sources
 jobs:
   watch:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 340
     env:
       GH_TOKEN: ${{ github.token }}
+      TITLE: 'Source watch: the site may be out of date'
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - name: Run the source watch
-        id: watch
+      - name: Check every hour
         run: |
-          FLAG="--alerts"
-          if [ "${{ github.event.schedule }}" = "47 16 * * 6" ] || [ "${{ inputs.full }}" = "true" ]; then FLAG=""; fi
-          set +e
-          node scripts/watch-sources.mjs $FLAG > report.txt 2>&1
-          code=$?
-          cat report.txt
-          echo "code=$code" >> "$GITHUB_OUTPUT"
-          { echo "Exit code $code"; echo '```'; cat report.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-      - name: Script failed (no issue; see the run summary)
-        if: steps.watch.outputs.code == '1'
-        run: echo "::warning::The source watch failed or a source was unreachable; see the run summary."
-      - name: Open or update the issue when something is urgent
-        # Not on pull requests: those only test that the watch runs.
-        if: steps.watch.outputs.code == '2' && github.event_name != 'pull_request'
-        run: |
-          TITLE="Source watch: the site may be out of date"
-          REPORT="$(cat report.txt)"
-          SUM="$(tail -n +2 report.txt | sha256sum | cut -c1-16)" # without the timestamp line
-          BODY="$(printf 'Automatic check, %s UTC ([run](%s)).\n\n```\n%s\n```\n\nConfirm with the official source, fix through a pull request (docs/EMERGENCY-RUNBOOK.md), then close this issue.\n<!-- report:%s -->\n' \
-            "$(date -u '+%F %H:%M')" "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" "$REPORT" "$SUM")"
-          N="$(gh issue list --state open --search "\"$TITLE\" in:title" --json number --jq '.[0].number // empty')"
-          if [ -z "$N" ]; then
-            gh issue create --title "$TITLE" --body "$BODY"
-            exit 0
-          fi
-          # Comment only when the report differs from the last one posted, so an unfixed problem
-          # doesn't add a comment every hour.
-          LAST="$(gh issue view "$N" --json body,comments --jq '([.body] + [.comments[].body]) | last')"
-          if printf '%s' "$LAST" | grep -qF -- "<!-- report:$SUM -->"; then
-            echo "Issue #$N already has this report."
-          else
-            gh issue comment "$N" --body "$BODY"
-          fi
+          # Opens the issue, or comments when the report changed (an unfixed problem doesn't add a
+          # comment every hour).
+          report_issue() {
+            SUM="$(tail -n +2 report.txt | sha256sum | cut -c1-16)" # without the timestamp line
+            BODY="$(printf 'Automatic check, %s UTC ([run](%s)).\n\n```\n%s\n```\n\nConfirm with the official source, fix through a pull request (docs/EMERGENCY-RUNBOOK.md), then close this issue.\n<!-- report:%s -->\n' \
+              "$(date -u '+%F %H:%M')" "$RUN_URL" "$(cat report.txt)" "$SUM")"
+            N="$(gh issue list --state open --search "\"$TITLE\" in:title" --json number --jq '.[0].number // empty')"
+            if [ -z "$N" ]; then gh issue create --title "$TITLE" --body "$BODY"; return; fi
+            LAST="$(gh issue view "$N" --json body,comments --jq '([.body] + [.comments[].body]) | last')"
+            if printf '%s' "$LAST" | grep -qF -- "<!-- report:$SUM -->"; then echo "Issue #$N already has this report."
+            else gh issue comment "$N" --body "$BODY"; fi
+          }
+          ROUNDS=5
+          [ "${{ github.event_name }}" = "pull_request" ] && ROUNDS=1
+          FULL_DONE=""
+          for i in $(seq 1 $ROUNDS); do
+            git pull -q --ff-only 2>/dev/null || true # compare with the site as it is now
+            FLAG="--alerts"
+            # Full check: once, on Sunday 00:00–05:59 UTC+8 (Saturday 16:00–21:59 UTC), or when asked.
+            if [ -z "$FULL_DONE" ] && { { [ "$(date -u +%u)" = "6" ] && [ "$(date -u +%H)" -ge 16 ] && [ "$(date -u +%H)" -le 21 ]; } || { [ "$i" = 1 ] && [ "${{ inputs.full }}" = "true" ]; }; }; then
+              FLAG=""; FULL_DONE=1
+            fi
+            set +e
+            node scripts/watch-sources.mjs $FLAG > report.txt 2>&1
+            code=$?
+            set -e
+            echo "::group::Check $i ($(date -u '+%H:%M') UTC${FLAG:+, alerts}): exit $code"; cat report.txt; echo "::endgroup::"
+            { echo "### Check $i, $(date -u '+%F %H:%M') UTC: exit $code"; echo '```'; cat report.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+            if [ "$code" = 1 ]; then echo "::warning::Check $i failed or a source was unreachable; see the run summary."; fi
+            if [ "$code" = 2 ] && [ "${{ github.event_name }}" != "pull_request" ]; then report_issue; fi
+            if [ "$i" -lt "$ROUNDS" ]; then sleep 3600; fi
+          done
+      - name: Start the next run
+        # Not after a manual cancel, so cancelling a run stops the chain.
+        if: "!cancelled() && github.event_name != 'pull_request'"
+        run: gh workflow run watch-sources.yml --ref main

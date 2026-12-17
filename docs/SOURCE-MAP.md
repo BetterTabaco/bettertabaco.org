@@ -95,7 +95,7 @@ Search for the `// ----------` banners to jump between pages.
 | `package.json` | Commands (`build`, `dev`, `test`, `check:*`, `format`) and two pinned dev tools: esbuild and Prettier |
 | `.prettierrc.json`, `.prettierignore` | Formatting rules; generated data, `dist/` and Markdown are skipped |
 | `.github/workflows/check.yml` | CI on every pull request: install, formatting, build, tests, browser and accessibility checks |
-| `.github/workflows/watch-sources.yml` | Runs `watch-sources.mjs`: alerts every hour, full check on Sundays; opens or updates an issue when the site is out of date. See docs/EMERGENCY-RUNBOOK.md §6 |
+| `.github/workflows/watch-sources.yml` | Runs `watch-sources.mjs`: alerts every hour (each run loops ~5 hours, then starts the next), full check on Sundays; opens or updates an issue when the site is out of date. See docs/EMERGENCY-RUNBOOK.md §6 |
 | `.github/ISSUE_TEMPLATE/` | Issue forms: data correction, missing info, bug, translation, idea |
 | `.node-version` | Node 22, for Cloudflare Pages |
 | `DEVLOG.md` | What changed and why, plus open questions |

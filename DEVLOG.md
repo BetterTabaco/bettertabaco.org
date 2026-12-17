@@ -1,5 +1,9 @@
 # DEVLOG
 
+## 2026-12-17 — The hourly alert check really runs hourly
+
+- GitHub ran only 5 of the 72 hourly scheduled checks between 14 and 17 December (it skips scheduled runs when busy). `watch-sources.yml` now checks once an hour inside a run of about 5 hours, then starts the next run itself (allowed with the built-in token); the schedule (every 6 hours) only restarts the chain if it stops. Each check compares with the latest `main`, so a fix merged mid-run doesn't raise a false alarm. The same fix went into BetterTabaco/tabaco-archive's Wayback job.
+
 ## 2026-12-14 — The city-site archive moves to its own repository
 
 - New public repo **BetterTabaco/tabaco-archive** (#38). Two free GitHub Actions: a daily text snapshot of tabacocity.com.ph from its WordPress API (159 pages, 1,006 posts, 17 advisories, offices, programs, and the list of 2,863 uploaded files), so Git history shows every change the city makes; and Wayback Machine submissions every 2 hours (about 3,340 links, including the 22 budget and audit documents this site cites), recorded in `wayback/ARCHIVED.tsv`.
