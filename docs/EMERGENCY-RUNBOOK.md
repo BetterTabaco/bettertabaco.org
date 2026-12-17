@@ -81,9 +81,9 @@ Check these by hand, in this order:
 
 `.github/workflows/watch-sources.yml` runs the source watch on GitHub Actions (free on this public repo, no AI):
 
-- **Every hour** (minute 17): the alerts check.
-- **Sundays at 00:47 UTC+8:** the full check (hotlines and every source link too).
-- **By hand:** Actions → watch-sources → *Run workflow* (tick *Full check* for everything).
+- **Every hour:** the alerts check. GitHub skips many scheduled runs, so each run checks once an hour for about 5 hours, then starts the next run itself; a schedule every 6 hours restarts the chain if it stops. To stop it, cancel the running run.
+- **Sunday morning UTC+8:** the full check (hotlines and every source link too), once.
+- **By hand:** Actions → watch-sources → *Run workflow* (tick *Full check first* for everything). Starting one by hand also restarts the chain.
 
 When the site is out of date (exit code `2`), it opens an issue titled **“Source watch: the site may be out of date”** with the report, or comments on the open one when the report has changed (the same unfixed problem doesn't add a comment every hour). GitHub notifies the repo's watchers. It never edits the site: confirm with the official source, fix through a pull request (sections 2–3), then close the issue. A failed run (exit `1`, often a source blocking GitHub's servers) only adds a warning to the run summary.
 
