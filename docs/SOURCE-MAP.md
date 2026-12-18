@@ -62,7 +62,9 @@ Search for the `// ----------` banners to jump between pages.
 | `check-ui.mjs` | Browser checks with real clicks and typing: map, filter, both searches, layout regressions (`npm run check:ui`) |
 | `check-a11y.mjs` | Accessibility check of every page, light and dark (`npm run check:a11y`) |
 | `lib/browser.mjs` | Shared helper: serves `dist/` and drives headless Chrome or Edge |
-| `watch-sources.mjs` | Source watch (`npm run watch`): Mayon alert level (PHIVOLCS), typhoon signals for Albay (PAGASA), city advisories and news, hotline numbers still on the city's pages, and every source link. Reports only; never changes the site. `--alerts` for the quick alert check, `--json` for a scheduled agent |
+| `watch-sources.mjs` | Source watch (`npm run watch`): Mayon alert level (PHIVOLCS), typhoon signals for Albay (PAGASA), city advisories and news, hotline numbers still on the city's pages, and every source link. Reports only; never changes the site. `--alerts` for the quick alert check, `--json` for a scheduled agent, `--save=file` to also save the JSON |
+| `update-mayon.mjs` | Updates `ADVISORY` and the DEVLOG when two saved reports show Mayon's level has certainly changed; run by `watch-sources.yml` |
+| `lib/mayon.mjs` | Reads the level from PHIVOLCS pages and decides whether a change is certain (tested in `test/mayon.test.mjs`) |
 | `certs/` | A public GlobalSign certificate that PHIVOLCS servers leave out, so their pages can be verified |
 | `fetch-bac.mjs` | Refreshes `src/bac.json` from the city's procurement posts |
 | `make-map.mjs` | Refreshes `src/map/tabaco.topo.json` |
@@ -95,7 +97,7 @@ Search for the `// ----------` banners to jump between pages.
 | `package.json` | Commands (`build`, `dev`, `test`, `check:*`, `format`) and two pinned dev tools: esbuild and Prettier |
 | `.prettierrc.json`, `.prettierignore` | Formatting rules; generated data, `dist/` and Markdown are skipped |
 | `.github/workflows/check.yml` | CI on every pull request: install, formatting, build, tests, browser and accessibility checks |
-| `.github/workflows/watch-sources.yml` | Runs `watch-sources.mjs`: alerts every hour (each run loops ~5 hours, then starts the next), full check on Sundays; opens or updates an issue when the site is out of date. See docs/EMERGENCY-RUNBOOK.md §6 |
+| `.github/workflows/watch-sources.yml` | Runs `watch-sources.mjs`: alerts every hour (each run loops ~5 hours, then starts the next), full check on Sundays; opens or updates an issue when the site is out of date, and updates Mayon's alert level through a pull request once a change is certain. See docs/EMERGENCY-RUNBOOK.md §6 |
 | `.github/ISSUE_TEMPLATE/` | Issue forms: data correction, missing info, bug, translation, idea |
 | `.node-version` | Node 22, for Cloudflare Pages |
 | `DEVLOG.md` | What changed and why, plus open questions |

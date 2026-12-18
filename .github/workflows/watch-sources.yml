@@ -1,8 +1,8 @@
 # Source watch: checks Mayon's alert level (PHIVOLCS), typhoon signals (PAGASA) and new city
 # advisories every hour, and the hotlines and every source link once a week (Sunday morning UTC+8).
 # When something on the site is out of date (exit code 2), it opens an issue, or comments on the open
-# one when the report has changed. It never edits the site: fix through a pull request
-# (docs/EMERGENCY-RUNBOOK.md). Free on a public repo; uses only the built-in token.
+# one when the report has changed. Fix through a pull request (docs/EMERGENCY-RUNBOOK.md). The one
+# thing it updates by itself is Mayon's alert level, once the change is certain (publish_mayon). Free on a public repo; uses only the built-in token.
 #
 # GitHub skips many scheduled runs (in December 2026 only 5 of 72 hourly runs fired), so each run
 # checks once an hour for about 5 hours, then starts the next run itself. The schedule is a backup
@@ -15,11 +15,16 @@ on:
     inputs:
       full: { description: 'Full check first (not just alerts)', type: boolean, default: false }
   pull_request:
-    paths: ['.github/workflows/watch-sources.yml', 'scripts/watch-sources.mjs']
+    paths:
+      - .github/workflows/watch-sources.yml
+      - scripts/watch-sources.mjs
+      - scripts/update-mayon.mjs
+      - scripts/lib/mayon.mjs
 permissions:
-  contents: read
+  contents: write # to push a Mayon update branch
+  pull-requests: write
   issues: write
-  actions: write # to start the next run
+  actions: write # to start the next run, and the check on a Mayon update
 # One chain run at a time. Backup and pull request runs have their own groups, so they never wait
 # behind the chain or replace its next run.
 concurrency: watch-sources${{ github.event_name == 'schedule' && '-backup' || github.event_name == 'pull_request' && format('-{0}', github.ref) || '' }}
@@ -64,6 +69,45 @@ jobs:
             if printf '%s' "$LAST" | grep -qF -- "<!-- report:$SUM -->"; then echo "Issue #$N already has this report."
             else gh issue comment "$N" --body "$BODY"; fi
           }
+          # Updates Mayon's level through a pull request: only when two checks an hour apart agree, and
+          # only after the normal check passes. If any step fails, main is untouched and the issue
+          # says so. An existing branch means an earlier try failed, so it waits for a person.
+          find_check() { # the id of the check run for commit $1, once GitHub lists it
+            for _ in $(seq 1 24); do
+              id="$(gh run list --workflow check.yml --commit "$1" --event workflow_dispatch --json databaseId --jq '.[0].databaseId // empty')"
+              if [ -n "$id" ]; then echo "$id"; return 0; fi
+              sleep 5
+            done
+            return 1
+          }
+          publish_mayon() {
+            title="$(node scripts/update-mayon.mjs before.json now.json)" || { echo "$title"; return 0; }
+            branch="auto/mayon-$(git diff -- src/data.mjs | grep -o '^+.*bid=[0-9]*' | grep -o '[0-9]*$')"
+            if git ls-remote --exit-code --heads origin "$branch" >/dev/null; then
+              echo "$branch already exists; waiting for a person."; git checkout -q -- .; return 0
+            fi
+            # Joined with && on purpose: bash ignores "set -e" inside an if, and a failed check must
+            # never reach the merge.
+            if git checkout -q -B "$branch" &&
+              git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+                commit -q -m "$title" -- src/data.mjs DEVLOG.md &&
+              git push -q origin "$branch" &&
+              sha="$(git rev-parse HEAD)" &&
+              gh pr create --base main --head "$branch" --title "$title" \
+                --body "Automatic update ([run]($RUN_URL)): two checks an hour apart, each with PHIVOLCS's ticker and daily bulletin agreeing. Merges by itself once the check passes." &&
+              gh workflow run check.yml --ref "$branch" &&
+              id="$(find_check "$sha")" &&
+              gh run watch "$id" --exit-status --interval 15 >/dev/null &&
+              gh pr merge "$branch" --merge --match-head-commit "$sha"
+            then
+              git push -q origin --delete "$branch" || true
+              NOTE="Updated the site automatically: $title. Please confirm it on https://bettertabaco.org/hazards/, then close this issue."
+            else NOTE="Couldn't publish the Mayon update by itself ($title). It may be ready on the branch \`$branch\`: open or merge its pull request by hand. [Run]($RUN_URL)"; fi
+            git checkout -q -f main; git pull -q --ff-only || true
+            echo "::warning::$NOTE"
+            N="$(gh issue list --state open --search "\"$TITLE\" in:title" --json number --jq '.[0].number // empty')"
+            if [ -n "$N" ]; then gh issue comment "$N" --body "$NOTE"; fi
+          }
           ROUNDS=5
           [ "${{ github.event_name }}" = "pull_request" ] && ROUNDS=1
           FULL_DONE=""
@@ -75,13 +119,15 @@ jobs:
               FLAG=""; FULL_DONE=1
             fi
             set +e
-            node scripts/watch-sources.mjs $FLAG > report.txt 2>&1
+            rm -f now.json
+            node scripts/watch-sources.mjs $FLAG --save=now.json > report.txt 2>&1
             code=$?
             set -e
             echo "::group::Check $i ($(date -u '+%H:%M') UTC${FLAG:+, alerts}): exit $code"; cat report.txt; echo "::endgroup::"
             { echo "### Check $i, $(date -u '+%F %H:%M') UTC: exit $code"; echo '```'; cat report.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
             if [ "$code" = 1 ]; then echo "::warning::Check $i failed or a source was unreachable; see the run summary."; fi
-            if [ "$code" = 2 ] && [ "${{ github.event_name }}" != "pull_request" ]; then report_issue; fi
+            if [ "$code" = 2 ] && [ "${{ github.event_name }}" != "pull_request" ]; then report_issue; publish_mayon; fi
+            rm -f before.json; if [ -f now.json ]; then mv now.json before.json; fi
             if [ "$i" -lt "$ROUNDS" ]; then sleep 3600; fi
           done
       - name: Start the next run

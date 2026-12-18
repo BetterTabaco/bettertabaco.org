@@ -1,5 +1,9 @@
 # DEVLOG
 
+## 2026-12-18 — Mayon's alert level updates itself
+
+- `watch-sources.yml` now publishes a change of Mayon's level by itself, only when it is certain: two checks an hour apart, each with PHIVOLCS's ticker and its daily bulletin agreeing (`scripts/update-mayon.mjs`, `scripts/lib/mayon.mjs`, `test/mayon.test.mjs`). It goes through a pull request and the normal check. The maintainer asked for updates only when something definitely changed, so there is no daily refresh of the "checked" date. Typhoon signals and city advisories still only open an issue. See the runbook, section 6.
+
 ## 2026-12-18 — Backup alert-check runs no longer show as cancelled
 
 - The scheduled backup runs of `watch-sources.yml` waited behind the running chain, and GitHub cancelled them when the chain queued its next run (3 in a day; no checks were lost). A backup run now only looks whether the chain is running, restarts it if not, and ends. Backup and pull request runs have their own concurrency groups, so they can't replace the chain's next run. Same fix in BetterTabaco/tabaco-archive's Wayback job.
