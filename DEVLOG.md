@@ -1,5 +1,9 @@
 # DEVLOG
 
+## 2026-12-18 — Backup alert-check runs no longer show as cancelled
+
+- The scheduled backup runs of `watch-sources.yml` waited behind the running chain, and GitHub cancelled them when the chain queued its next run (3 in a day; no checks were lost). A backup run now only looks whether the chain is running, restarts it if not, and ends. Backup and pull request runs have their own concurrency groups, so they can't replace the chain's next run. Same fix in BetterTabaco/tabaco-archive's Wayback job.
+
 ## 2026-12-17 — The hourly alert check really runs hourly
 
 - GitHub ran only 5 of the 72 hourly scheduled checks between 14 and 17 December (it skips scheduled runs when busy). `watch-sources.yml` now checks once an hour inside a run of about 5 hours, then starts the next run itself (allowed with the built-in token); the schedule (every 6 hours) only restarts the chain if it stops. Each check compares with the latest `main`, so a fix merged mid-run doesn't raise a false alarm. The same fix went into BetterTabaco/tabaco-archive's Wayback job.
