@@ -4,6 +4,7 @@
 //   node scripts/watch-sources.mjs            full check (alerts, contacts, city news, source links)
 //   node scripts/watch-sources.mjs --alerts   alerts only: Mayon level, typhoon signals, city advisories
 //   node scripts/watch-sources.mjs --json     the same report as JSON (for a scheduled agent)
+//   node scripts/watch-sources.mjs --save=f  also save the JSON report to file f (update-mayon.mjs)
 //   node scripts/watch-sources.mjs --days=14  how far back to list city news (default 7)
 //
 // Exit codes: 0 nothing urgent; 2 something urgent (the site's alert level or a hotline may be
@@ -12,7 +13,9 @@
 // During emergencies and active hazards, see docs/EMERGENCY-RUNBOOK.md: how often to run this,
 // what to edit, and what it can't check (the typhoon parsing is untested on a live storm).
 import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { readBulletin, readList } from './lib/mayon.mjs';
 
 // PHIVOLCS servers don't send their intermediate certificate, so Node can't verify them. Rather
 // than turn verification off, add that public certificate (scripts/certs/) and run again.
@@ -29,6 +32,7 @@ const D = await import('../src/data.mjs');
 const args = process.argv.slice(2);
 const ALERTS_ONLY = args.includes('--alerts');
 const JSON_OUT = args.includes('--json');
+const SAVE = args.find(a => a.startsWith('--save='))?.slice(7);
 const DAYS = Number(args.find(a => a.startsWith('--days='))?.split('=')[1] ?? 7);
 const UA =
   'Mozilla/5.0 (compatible; BetterTabacoWatch/1.0; +https://github.com/BetterTabaco/bettertabaco.org)';
@@ -69,10 +73,9 @@ const day = iso => iso.slice(0, 10);
 
 async function mayon() {
   try {
-    const t = text(await get(WOVODAT));
-    const m = t.match(/Mayon\s*-\s*(\d)/);
-    if (!m) return attention('Mayon alert level', `Couldn't read the level from ${WOVODAT}`);
-    const level = Number(m[1]);
+    const { level, bid } = readList(await get(WOVODAT));
+    if (level === null)
+      return attention('Mayon alert level', `Couldn't read the level from ${WOVODAT}`);
     const site = D.ADVISORY.level;
     if (level !== site)
       urgent(
@@ -81,6 +84,10 @@ async function mayon() {
       );
     else info(`Mayon Alert Level ${level}`, 'Matches the site.');
     report.mayonLevel = level;
+    // The newest daily bulletin, to confirm a change before the site is updated automatically.
+    const url = `${WOVODAT.replace('list-of-bulletin', 'activity-mvo')}?bid=${bid}&lang=en`;
+    const bulletin = bid ? await get(url).then(readBulletin, () => null) : null;
+    report.mayon = { level, url, bulletin };
   } catch (e) {
     attention('Mayon alert level', `${WOVODAT}: ${why(e)}`);
   }
@@ -250,6 +257,7 @@ async function sourceLinks() {
 await Promise.all([mayon(), typhoon(), cityAdvisories()]);
 if (!ALERTS_ONLY) await Promise.all([contacts(), cityNews(), sourceLinks()]);
 
+if (SAVE) fs.writeFileSync(SAVE, JSON.stringify(report));
 if (JSON_OUT) console.log(JSON.stringify(report, null, 2));
 else {
   const show = (title, items) => {

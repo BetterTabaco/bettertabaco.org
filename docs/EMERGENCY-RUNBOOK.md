@@ -11,7 +11,7 @@ npm run watch -- --alerts   # about 10 seconds: Mayon level, typhoon signals, ci
 npm run watch               # full check: also hotline numbers, city news, every source link
 ```
 
-`scripts/watch-sources.mjs` only reports; it never edits the site.
+`scripts/watch-sources.mjs` only reports; it never edits the site. On GitHub Actions, a certain change of Mayon's level is then published automatically (section 6).
 
 | Exit code | Meaning |
 |---|---|
@@ -85,6 +85,15 @@ Check these by hand, in this order:
 - **Sunday morning UTC+8:** the full check (hotlines and every source link too), once.
 - **By hand:** Actions → watch-sources → *Run workflow* (tick *Full check first* for everything). Starting one by hand also restarts the chain.
 
-When the site is out of date (exit code `2`), it opens an issue titled **“Source watch: the site may be out of date”** with the report, or comments on the open one when the report has changed (the same unfixed problem doesn't add a comment every hour). GitHub notifies the repo's watchers. It never edits the site: confirm with the official source, fix through a pull request (sections 2–3), then close the issue. A failed run (exit `1`, often a source blocking GitHub's servers) only adds a warning to the run summary.
+When the site is out of date (exit code `2`), it opens an issue titled **“Source watch: the site may be out of date”** with the report, or comments on the open one when the report has changed (the same unfixed problem doesn't add a comment every hour). GitHub notifies the repo's watchers. Confirm with the official source, fix through a pull request (sections 2–3), then close the issue. A failed run (exit `1`, often a source blocking GitHub's servers) only adds a warning to the run summary.
+
+### Mayon's level updates itself
+
+The same workflow changes Mayon's level on the site without a person, but only when the change is certain: in **two checks an hour apart**, PHIVOLCS's alert ticker and its newest **daily bulletin** (dated today or yesterday) must both show the same new level. It then opens a pull request, waits for the **check** to pass, merges it, and comments on the issue. If nothing changed, it publishes nothing, so the "checked" date stays as it was.
+
+- **It can be up to about a day behind a sudden change**, because the ticker can change before the next daily bulletin. The issue opens at the first sign, so if you see it, don't wait: update by hand (sections 2–3).
+- **If a step fails,** `main` is untouched and the issue says which branch (`auto/mayon-…`) to merge by hand. Delete that branch to let it try again.
+- **It needs** the repo setting *Settings → Actions → General → Allow GitHub Actions to create and approve pull requests*.
+- **Never automatic:** typhoon signals, city advisories, hotlines. Those only open the issue.
 
 The home agent (`juuerlrsr/home`) also runs a nightly check and writes `bettertabaco-last-check.md` there; it plans to stop once this workflow has worked for about a week.
