@@ -81,7 +81,7 @@ Check these by hand, in this order:
 
 `.github/workflows/watch-sources.yml` runs the source watch on GitHub Actions (free on this public repo, no AI):
 
-- **Every hour:** the alerts check. GitHub skips many scheduled runs, so each run checks once an hour for about 5 hours, then starts the next run itself; a schedule every 6 hours restarts the chain if it stops. To stop it, cancel the running run.
+- **Every hour:** the alerts check. GitHub skips many scheduled runs, so each run checks once an hour for about 5 hours, then starts the next run itself; a scheduled backup run every 6 hours restarts the chain if it stopped, and otherwise ends in a few seconds. To stop the checks, disable the workflow (Actions → watch-sources → ⋯ → *Disable workflow*); if you only cancel the running run, the backup restarts the chain within hours.
 - **Sunday morning UTC+8:** the full check (hotlines and every source link too), once.
 - **By hand:** Actions → watch-sources → *Run workflow* (tick *Full check first* for everything). Starting one by hand also restarts the chain.
 
